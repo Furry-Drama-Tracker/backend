@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:6cdcf80a2e58d63eca08409838285d0f37081c9e6dcc1fedaac863de10bd8732",
+  "pageVersion": "sha256:1bf1fc30c1c0aa27ed4570f9ee9ad3952842ce49f5fe3a02187629e03de4b517",
   "claims": [
     {
       "id": "claim_ad8616456be14998a10dc7de860bbbf0",
@@ -153,10 +153,24 @@
           "version": "repo-lines-v1:sha256:003f74644291dd06086665d7d538fe149f70e443ee0adab4bf1c2ee0cd4fb65d:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTgxYzAyYjlkZDQyYmViMGMyMWRlOTNiMTFiNjZlODUzZTQwNTg4YWY2ZmFkYjY0MmM1ZjQ0OTkyZDdkM2IyMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA0MzA1ODRiODVmYTBkN2MzODA3YmMxMGM1ODY2MjUwZGE0N2ZmNjZmNmFlN2ZmOTRjZmFmNWMxZTUzYTk3ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2ZiNTFlY2YyODM2Yjk0NjY5ODY1MmJmOTQ0NmRjMTBjODE5ZjAwZWZmMGQwMDQ0MmJiMzNmMjY1MWRkOTEwZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjFjZDMzY2NhMGJlNTZmZmVlM2ZkYjNlMTE0ZTE5ZDVmY2Q0NTJlNzliNTg4MGZjMmI5MTUxYjcwOGZhMTQzNCJ9"
         }
       ]
+    },
+    {
+      "id": "claim_a5e2fd7d512c46d184c45f32f9186c30",
+      "statement": "Altcha 不是中间件也不是路由守卫，而是由 register_routes 注入到 Episodes/Reports/Feedback/FriendLinks 容器的 VerifyAltcha 函数字段，由各 handler 在业务校验序列中自行调用；调用点均写成 nil 即拒绝，因此装配遗漏是 fail-closed 而非静默放行。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/feedback.go#L44-L60",
+          "version": "repo-lines-v1:sha256:8017d899477590e942c8dffc71e08ada19bc0474967b67b406bce1b5b14120f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MjYwMGViYjU5NjYyOGYxN2VmZWMyNTVkNGRjMzM0Y2Y3MjQ5MzE0YmUwMGM5ZGQ0YzdjOTI4NzMzZjA3ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlN2FjMjFhNjA0MDI1MDk1ODVlMWI1YzhhZmQ5NGJkZTVmZWFmNDVkYzkzNmUwMjc5MmUwMzNkYTFlZGRiZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMTc1NThlYTk2ZDc1Zjc4NWE3MmNhN2NhZWM5MzM5Y2NkZDczOTA0NGQ3MGQ5NmM0ZTc1NjIyYmQ0ZWJlZjEifQ"
+        },
+        {
+          "resource": "repo://internal/server/register_routes.go#L138-L200",
+          "version": "repo-lines-v1:sha256:ad31b3fe89641d530f21bd169dfc591e84e49bcf43021cb1d9d902626ec3fa58:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTliNWU5MDE5YzhkYjg3ODNlYzljM2ZlYmIwYTJjOTg2MmY2MWEwNWMzMDhmZTg5NWU0YTliZWQwM2VkYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNmM5ZDRjZWFjN2IxMjg3ZGE1MGIxMzY5Y2ViMzNjZmJiNzQ4MzA0NmI0OTk1ODViNzY0NWNlODdmNDk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwOGNlMzRkMGQ5YTVmZWJmMzhmZDdmMTcyYTk0NjY3MWI2ZTBmZWYyZjkyZmE1Yzg4M2NkMGUxM2UzZmE0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNTE3NDJhZDQ0NTQ0OTY1NzA3NDBjNjQ5MjRlNWYxNTYzOTEwOTViNTNhZjMyOTA1NTFjZGExOWI3YTBlYjYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-17T17:20:26.784Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

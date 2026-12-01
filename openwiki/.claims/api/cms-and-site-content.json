@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:864e7051b4c3bfea05e0ebcfa3ca3c95c0f760538caba12b4e3070c09c8f998c",
+  "pageVersion": "sha256:6902ac928ec410021a8501aa8868750e7e604819e9412ae29e481aee6232d0ce",
   "claims": [
     {
       "id": "claim_99db9eec0b584b638ff12791e5258fc1",
@@ -73,44 +73,16 @@
       ]
     },
     {
-      "id": "claim_6691268db2d74685ab9d7206836642a7",
-      "statement": "Theme selection uses independent wallpaper and icon slots that fall back to the site default when unset, while the legacy single themeId plus apply flags are migrated into those slots and stale references are cleared.",
-      "evidence": [
-        {
-          "resource": "repo://internal/handler/themes.go#L294-L394",
-          "version": "repo-lines-v1:sha256:c86d456312b95875b6eafb1746a310b60481da5a914051fb0d0b3df0494ab7a5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhNGM2ZTQ5ODEyNWRiN2I2NmZjNTU2ZWUyMjc0MDI1YzEwMzdmMjgyYjJiZDkwYmViZjhiYjViMjc2M2FmN2Q3IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1OTJlNTg3NTdjNGE4YjBiZWFjZTUzYmU4OWE0Njk2MmNjZGViNjI2NzljNDAwYTBmZGJhMDFhNDRjNzE0ZjI4IiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2OTg4MGRmMTBhMjVjM2RkMjYzODAwY2ZmZDcyNGEzNDYyOTY5YzRjNzA0MDYwYjVjMWVmNThmYjA0MGE4MThkIn0"
-        }
-      ]
-    },
-    {
       "id": "claim_0d5b4d8c1f1e4079bd928e9612f01d65",
       "statement": "Theme review approval promotes a personal theme to an enabled system theme, rejection keeps it personal with a review note, and only one enabled system theme can hold the site-default flag.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/themes.go#L1064-L1132",
-          "version": "repo-lines-v1:sha256:4a928f3dd8cfb46e97b75fe34dd5cd3252a980755e684c569ece7906f11c08a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRhMjJhNzU1MWY1ZmQ0NmRjYmM3OTJlNGJiY2MyMzAxOGQwYjFjMGU3MDdhZjFjMzc3NTY4OGY4MTI1MjA5NDkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA1ZDNhZjJmOTI4MTA0MTdmYjRlNTIzN2RlYmM1YjVmMWMyNDE3NTE4ZTE1ZDU3ZjVmOGI2ODY1Y2ExNmNiOWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjNTA4MDEwNjQ1MzQ4ZTM1ODUwNjllMzUzN2UyZWM0NzAyNWY3YmYzM2RkNmJiYzM1OTBkMzk2MmI3ODZjZmYifQ"
-        },
-        {
-          "resource": "repo://internal/handler/themes.go#L995-L1037",
+          "resource": "repo://internal/handler/themes.go#L856-L898",
           "version": "repo-lines-v1:sha256:f56990cb393bc20ca49ecb8a2b22a1982384826aa485b3896bbafb2488051481:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ2ZGUyYjYwMjcwNmUxNDgyYzI1MGZkNWViNjhhNDNiZWMyYmQzYWMyMGZkZDdmYjBmMGRkYTFmZTA0NWQyNmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdmMTc3ZTJjZTYzYTZlOTg1OTY1NzI0YThkYTU5NmM5ZjBiMGMwY2UwYWZiMmZkNDQ0ZDk2N2Y5MzJkNzA4YzAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcxZTk1Zjk1ZDBiYjhhNDc0YmJkYzY5ODE1YTlkZmI3YTY0NThiYWQ0MjVhNmY4YzJkZmZiNTBhYTUzZDU4ODQifQ"
         },
         {
-          "resource": "repo://internal/model/theme.go#L25-L95",
-          "version": "repo-lines-v1:sha256:e28ea8dd2b88a02170acee7b923ac3dcf34e822a61088ddcb615b6b96293032f:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE5ZjgwNGExNGExNzVlMTQ1OTg0NDhiOGI4MmZiZDkyYTRmNjA2NTUwNWM5MjAxMDViODY5ZGUwYzc2NTM0YjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwY2ZiZTBkODZiNzk5ZDJjNGFjNzEzNTUzYTdkNzIxYjZhMmMyZTMyZjhiMTNhYWY3MWZmMjJjNzU1ZjZjNDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUxZWYxNTkwZDljMjJmMjM5ZTRkZWM4MTc3MzFjN2UxMzQ3Y2UwNjBmMjI0NzllNWQ0MjRkNzg3YzFmNjJmN2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNWRlNTgzOTExN2E3NWE2OGViOWU5NGM0OTk2MWI2OTgwNzJhNzQzMmNiYWU4NThkNzkyN2ZjODVlZTQyZWEifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_a40a4e8886764d398c684c02f496670f",
-      "statement": "The public icon listing returns enabled icons plus a flattened component-key-to-URL map, and batch SVG upload is superadmin-only with a maximum of 50 files per request and per-file failure reporting.",
-      "evidence": [
-        {
-          "resource": "repo://internal/handler/icons.go#L129-L145",
-          "version": "repo-lines-v1:sha256:bf2e989ef55f1b2d6638712641e63d0bee162ead9bf62b754d8a5b72bc7fc740:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQyZDhhYTk4MzZmZjBjNDI3NzAxOTE1MTJhZjY3MzNjYmM4YzU3NDRjOGQ0ZDI0OGM4ZGZjYmZlZmFjNjU2ZDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwZmQyNWU4OTY2ZTU4ZGJmZWU4ZjhiZDFiMmY5N2FlNDAxYWFkYTI1OWI4NDFmY2EwZjFhMDAyNWZhMDBjYjciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjU5NWVmYmQyYjA5NTQwY2Q0MDBlNzlmNjEwYTE3ZTRlYmNhM2VhM2Y2ODE1OGMwZWQ4NWVkZjk4YTFjMTNiMGEifQ"
-        },
-        {
-          "resource": "repo://internal/handler/icons.go#L172-L221",
-          "version": "repo-lines-v1:sha256:b7033711574d464fedd80fb23eef0debb2a998dc3cfe7a270366c8df1c33ff30:eyJzZWxlY3RlZExpbmVDb3VudCI6NTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZWU5MmZkODFlMmI5OWVlMTEyZDU2YjczMzFlYTViMjJjZWM4YWFkZjAzZGE4NDBkMjhkODExNzY4ZWUxOTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZhMTY0MzE2NDQ2MTVkMDc3M2ZlNWM4YTQ1NDczN2VkYWZlNGMzODQ2NzE4ZGNjNzgzODdiYTUwMjg5NWUzNTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhZjk1MTdmZjdjNDM1ZGNjMDkwMTc2MGJmNjliYmM4M2VmNmRjN2U2ZjkxYzAzYjNhNjc2NmM0NTk2MmVjZjIifQ"
+          "resource": "repo://internal/handler/themes.go#L941-L993",
+          "version": "repo-lines-v1:sha256:f5b75f78d595d3183d576bef80bb0833bcd4dd3735d41ae19203048263f16c36:eyJzZWxlY3RlZExpbmVDb3VudCI6NTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiZDMwMjAxZTllOGRlNTQ3MmRkZTM0NDhhNzUzMmQ5OWZiNjljMjcwZDdhOTc4YzE1Y2VjOWYzODdlYTdkMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQwNGM1YjhkMGRlMjZhYmNhNzkyMTg2ZjA5NzUyMWM2NTRkZDYwYzlkNTMxMDU4YTAwNmY0ZDhlNGU1MTk5ZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjNTA4MDEwNjQ1MzQ4ZTM1ODUwNjllMzUzN2UyZWM0NzAyNWY3YmYzM2RkNmJiYzM1OTBkMzk2MmI3ODZjZmYifQ"
         }
       ]
     },
@@ -143,11 +115,11 @@
       "statement": "Saving a non-empty feedback reply creates a feedback_reply notification and asynchronously emails the user only when their address is verified and the feedbackReply preference is enabled.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/feedback.go#L205-L260",
+          "resource": "repo://internal/handler/feedback.go#L227-L282",
           "version": "repo-lines-v1:sha256:f6f63f24cdf0cd3bf216f2449194d80d31f2ada7ec39f93487483fd090e7f115:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImNiZjRmYjI1MDBhYjU4OGUyODBjOWMwOWQ2ZWMwMThmNjcyYTUxYjAyYjBkNTU4YjQxNWVjZjcyN2NlZDUyOGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImFiMmE4NzM0NjM2OTM5MjMzOTI1NGIxYmNmOTE0NWU4MDEyNjgyMWJkMWRjZDlmYTE5YmFkZGQ4MTQ0NWE2ZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjExN2E5M2VmMTQ3OTdmZTUzYzIxZWE1MGFjMjFhY2E5OWQ3NjcyOTJhZWYwMDVmYjY4YzM5Njk1ZTc2ODljYmUifQ"
         },
         {
-          "resource": "repo://internal/handler/feedback.go#L310-L330",
+          "resource": "repo://internal/handler/feedback.go#L332-L352",
           "version": "repo-lines-v1:sha256:68c3e420c80b93551a2e1c5f88a9b59cfcfe7e0f3c3e7c1778450b0474246c07:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFlOGRjNjY0MzM0OTIyNDUxNWU3MzI0OTcyZmRiMzRlZTVhZDZmNTZlYzliNjA5NmQ2ZWQ3NDUzMmM4ODc5NTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4MzBkNTRhMGJmYjE5ZjFkZTRjYThhOTBiZjFjYmM5YTBhMzMzNDZlM2U0ZjFhMWU5MjYwOWNmZjc4ZGJiZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ2YjcwZmNhMmIxZDAxYjdiOTQ3MWNiZTU3YTdkMTk2MTNmOWQ2ZDg1MzAzYWNlZWQwMTI3MmE4ZmNmNjFjZDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDI5NWM5Yzc4OWU5ZTYxOTFkNTU0ZTFlNjc1ZGEzN2M2ZTdkNGEzNGM0ZDIyZDgyNDAyMDgwYjcwNmMxYjUifQ"
         }
       ]
@@ -189,34 +161,62 @@
           "version": "repo-lines-v1:sha256:2e3c46ad9be0a447da9a08fc9d85ffd35040e518bf236ce96fd35d22596d928b:eyJzZWxlY3RlZExpbmVDb3VudCI6MzUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZjJjNDI4YTBmODE4NjE1YjA0OGUwYmEwZWY5YzA5ZjZkY2QxYmRhMTRiNWEzMzFiYzk0MmQ0ZjMxZmZhNjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmODdkNjY0MmQwMjk3ZmFlM2NkYzhhZTAxYWI4YWNjZWNmZDQ4NDQ3NWExMzc4MDdhY2RjYTNmOGU1ZTc5MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMzMzllODliOTg1MGVlMjg5MTNlZTlhMzZiNWNiODNlMDNjMTMxZjlkMDZlZWMwZTIyM2NiZTViOWM2Yjk1ZjUifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes.go#L1879-L1884",
+          "resource": "repo://internal/handler/episodes.go#L1947-L1952",
           "version": "repo-lines-v1:sha256:6b6cfbeb204fdee9accc7c15aac93e7e13b67989b922672828a583b58cbe86b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQzODQ5Yjc2OTU3NGViMjY3Zjk2MDAyZmMzNGRkZTFhZWY0NjgzODY2MmFiNTU1ZWVhMzk5OGYxZDEwN2ZiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQxNGFlY2VjNmFhYTE3OTk1YjEwNTBhNzdhZDZmY2RhZmI3NjA3ZjRkZmJlMGE5ZGI5MDYwOTZmNmY5ZjhiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE5ZDc1NWEyYWMzODkxNjAwMGYyOGI2YWFiZTU3NTA0OGEyYzEzYWQ2MDBhZjkzNWE5ODM1NjQ3Y2FmZGRmZCJ9"
         }
       ]
     },
     {
-      "id": "claim_f9b61cf9a5074ca89e305c6af5b557fd",
-      "statement": "图标包上传端点 POST /api/icons/upload 的路由注册在 Icons.Register 中被注释停用：端点对客户端表现为不存在，IconsDir 不再被新上传写入；GET /list、GET /all、PUT /:id、DELETE /:id 仍正常挂载，恢复只需取消该行注释。",
+      "id": "claim_6f41cdd9602f4936b9746772ce22b432",
+      "statement": "2026-11 起主题只剩壁纸一种内容，ThemeType 仅返回 wallpaper 或 legacy，Theme.Icons 与 /themes/upload-icon 上传端点已物理删除。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/icons.go#L41-L56",
-          "version": "repo-lines-v1:sha256:3324902c288b0cd1339f08d19eeb4fc82518f39330b216e6c3d8a24807294dcf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAzZmQ1YzE2NjFjMjYwZGQzYzQyMGU1YjZhNmE0ODVjM2MzOWRiM2E0M2ZiNDJlYzIyMjk1OGY4YmZhODFjZTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY2ZDNkYWM2OGVhZDgwNzZmNjlhODI5NDg5ZjFkZmIzZDdiMmU1MDc5ODk5NTQ1MmFmZTQ1MDAwNjBkNWYzZTIifQ"
+          "resource": "repo://internal/handler/themes.go#L40-L60",
+          "version": "repo-lines-v1:sha256:948f2a3f3869c056564b9297c215b3f721281146f5caea7abf3f7267edc52559:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFjNTg0N2FkOGVhOGZjOTZiODE3MDZmMjY1OWQ3YTYwNmQ5YzQzZTUyZTViMGZiMTUxMTc0MDQ3ZTM4MjMyYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcxZDY5YWRjOTU4NDlhNmVkYjNiZjZmMDUxZmYyYmMwZDA0ODkwMTMwNDYwYTJjMjA4MDJlODZkZmNlOWM3ODciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM1Yjk4OGE5OGVkMGEzODc5MTRiODFmNzQzMjJmZTQ5NDM5Nzk5YTIyYjZkNDFhMGI4M2FiZDU1NzUzNGUwM2UifQ"
+        },
+        {
+          "resource": "repo://internal/model/theme.go#L60-L73",
+          "version": "repo-lines-v1:sha256:be7a047ce1ed7f0027c75c4425dabaf540a933d9319dfd36ecf072eeea26a5f0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQwZDk4NmIwZGY3ZTljNDdhYTc4MmIwNjYwOTQ2OWJjOGVlY2E0NzYxMmI4MzhjZjgyOWRkYTRiY2RkZDMzMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg5YjZiYTAzMmY0ZmVlYmM5ZTgxZjJmZTYxYTk3OTg2MDI3YjZlYjMwZGU4NDI2NmU1NmI3YjZhYmJjZGQ1M2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
     },
     {
-      "id": "claim_cd1795972b0e4043a4aca45073f6909c",
-      "statement": "主题图标上传端点 POST /api/themes/upload-icon 的路由注册在 Themes.Register 中被注释停用，而壁纸上传 POST /api/themes/upload-wallpaper 与主题选择/读取端点（含主题 JSON 的 icons 字段）全部保持原样，既有图标主题不受影响。",
+      "id": "claim_f7c661dcc2184efd9f1898719ce82ac9",
+      "statement": "PUT /selection 只接受单一壁纸槽：wallpaperThemeId 空串表示清空、两个兼容键都缺失时返回 400 THM0008，旧客户端携带的 iconsThemeId 被静默忽略。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/themes.go#L54-L72",
-          "version": "repo-lines-v1:sha256:ff914b8432a6d48dfbab723675d03bbf81e12d22ddbc2258f9511139ac08993e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjUxNjZiM2FiZDUwZDk2Yjc1NzM0YTcyNjdlODhjYjIwOGM1YmYyYTY0MjZiOGNhMTM0NDA5NjNiYmQ2YTQxMGIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5YjVhYWI1YTg0OTJmNWZmMTk2MTU5NTZhYmRkOWVlZTQzNDEyNDY2NDk3N2VjNDg4ZDAzZDVlZjAxNDAwZWEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc5MDZhMGIyMWFmZTdhNjEwYTgwYjNlZTk1NWMyZjc5YjYxZGU5NjhlMWY0ZTYxMTcxNTY3NmFlMzU3ZjViNjQifQ"
+          "resource": "repo://internal/handler/themes.go#L339-L400",
+          "version": "repo-lines-v1:sha256:786f53a8393f7e441aff80e16bde6df4dab5d774aaa905897fa425593dd8c8dc:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE2ODUwNDM4YjE5ZmJiNmZhZDg5MzRmZjM0NzA0ZDg1ODVjYjU1MzlmMDZlZDI1YjQwODg2YTY1MmRiNmE0ZDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM3MDQ2MGVmZDkwNzJjNDUyNTVkZjU5NDEwNmQ5NGUxYmIxYmJkZTAzMzkxODg4MjBjNGU3MjQxODllMThlNDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkxNWZmNWViMGJiYzgxZTUwMmZmZjQ1MTU3MTgyYmFmNWI3MWEwNTQwZmUyZDVjZjE3OGI0NzczNWNkNGY5NGQifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_5b3e3ec2171a4db29402f965ca36aa03",
+      "statement": "GET /my/selection 在壁纸槽未设置时回退站点默认主题并标记 wallpaperIsDefault=true，同时把遗留 themeId 落到壁纸槽并通过 UpdateThemeSlots 一次 $unset 掉 themeId/themeApplyWallpaper/themeApplyIcons/themeIconsId。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/themes.go#L270-L318",
+          "version": "repo-lines-v1:sha256:0e52466211ba59cfbc2465f3f0c2890d2981c836883d2c11a96f1d0a426194f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NDksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVlMDgwODI2NjZkY2YwMzg1MGI4MzY3MTU5Yjg2ZGM1MmU0Y2Q3MjdiY2JlZGEyNzExNzJhZGM3YjMwNDAxMTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjYTEyODA4NmMxZWYwM2E5Y2MyODkwNWI5ODQyMGY5MTczZGQyNDk2OGU1ZDM5YWJkOTIyYTdkNDgxM2RkMTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRmODI4ZTRjMjhjYzMzYjNlM2YxYzhhMTk4NDI3NTg0YjFlNzBkOGUwZjQ4NThkNDUzMjVhZjEyZGFhYzgzYTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjI3ZTUyNjBmMjllNjc0MGVjOWI3ZjhlYTUyYzAyZjQ5ZWM5ZjJiYWY5NzVjMjk1M2QzOWQ5NzlmZjNmZGVhMjEifQ"
+        },
+        {
+          "resource": "repo://internal/repository/user.go#L431-L454",
+          "version": "repo-lines-v1:sha256:2f6606e4b9c00e29e8c966085a6404c46bd29798f03cbd50ab85e023484b496f:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE4ODU4NTFkZjI0NGEyYTg0NDhhZDllYzYwOWFmZDNlZWIxODNmOTY0OTBjMmUzOTk3MjVhMGM5NWYwM2JmNDIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU1N2QzMTBlZTg3NWJiMGM2MDFkM2Y2YThhYjA5NDlkY2UwYTZjODZjMjI4YTMzNDhiNWE5ODhhMGEyYjcwZTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjA0NmRjODM5MGFmMDFkNTJkY2RjN2MwNzM2ZGFmNDM5NGIxM2I3ODMyOTRkYTIzN2NiY2Y1NmUzYWZkYTg0NzAifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_81b6191cbddf4cea9b66fd98017f70c4",
+      "statement": "反馈提交在长度校验后先校 Altcha（失败 400 FBK0014）、再做同账号 24 小时内容判重（命中 409 FBK0015），判重 key 为 userID+sha256(content)。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/feedback.go#L103-L131",
+          "version": "repo-lines-v1:sha256:d44dc6f6adbeb86d2a01c024411f2dc906c8e65e38101f20f82456d2114fd7ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5MmRjYTMyZmIyYjU4ZTNiMWQ4M2JmY2I4ZDRlNzc0MzMxZDZjZmQ3ZGQwZTExMDk2MjRiMjc2NTlkMzg2NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmEzNDI0MWRmZDdkZTIyMzg2NTY3ZDE1ZWUxN2RlZWIyZmY5NGY0YjExMzQwMWVhNzY1MzJkMmEwZDk1N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YTk0MjcwNGY2M2Q2YjNjMGU4ZDM1NTcxZDQ4N2FmZjkyMzc0MjIwNDMxYTgyNmNmMWFlZmQ3ZWZhY2NkZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYjI4Njg5OGYyN2Y2NTlmMzFkMTA2OGEzNzM4ZDgzY2YwNDVhOWM1ZWQxODE5YWViNzY2NmQwMWJlODk2ZTIifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:33:30.305Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

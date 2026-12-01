@@ -14,6 +14,8 @@ sources:
     resource: repo://internal/middleware/cache.go
   - id: openwiki-source-f7cdef93f6fa51dc3ffc0594
     resource: repo://internal/middleware/ratelimit.go
+  - id: openwiki-source-3ee71ed54dce769eb3daf020
+    resource: repo://internal/migrate/migrate.go
   - id: openwiki-source-47b21f10ba3dc863e7bae4e5
     resource: repo://internal/repository/repos.go
   - id: openwiki-source-621b1cb81d01767478ec2637
@@ -26,10 +28,10 @@ sources:
     resource: repo://internal/service/auth_service.go
   - id: openwiki-source-62a9837f2b45c92ae81ca775
     resource: repo://internal/upload/upload.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 架构总览
@@ -73,9 +75,9 @@ middleware  handler  <-- HTTP 关注点
 4. `repository.Connect`——用 15 秒上下文连接并 ping MongoDB。
 5. `repository.NewRepos`——针对命名集合构造全部 repository。
 6. `auth.NewSigner`——用配置的 secret 构造 JWT 签名器。
-7. 运行启动迁移（`migrate.Run`，六项幂等迁移）与索引创建；失败只打印 `[WARN]` 并继续，避免已有数据导致服务无法启动。
+7. 运行启动迁移（`migrate.Run`，七项幂等迁移，其中 `fieldcrypto_gcm_v1` 需要 `auth.FieldKey` 派生的密钥）与索引创建；失败只打印 `[WARN]` 并继续，避免已有数据导致服务无法启动。注意 ADR-025 把「`fieldcrypto_gcm_v1` 解密失败即中断启动」写作设计意图，但 `main` 对所有迁移错误一视同仁地告警继续——真实行为见[持久化与数据模型](persistence-and-data-model.md)。
 8. 启动后台清理任务（会话、已读通知、到期注销账号）。
-9. 配置上传与图标目录，并创建两个目录。
+9. 配置上传目录（`upload.SetDir`）并创建它；图标目录随 SVG 图标子域删除，不再创建。
 10. `server.NewApp(server.Deps{...})`——装配中间件与路由，并构造 `authlog.Recorder`（认证诊断事件双出口）注入鉴权链。
 11. 创建 TCP 或 Unix 监听器，开始服务，等待 SIGTERM/SIGINT 并执行 10 秒优雅关停。
 
@@ -105,7 +107,7 @@ type Deps struct {
 
 这样做的理由是便于测试：测试可以用假实现或测试数据库构造 `Deps`，得到真实路由表。代价是 `register_routes.go` 中一段很长的构造代码。
 
-没有包使用 `sync.Once` 或包级可变单例保存领域状态。例外是有意为之的进程级基础设施：剧集缓存、上传/SVG 目录全局变量以及限流存储。
+没有包使用 `sync.Once` 或包级可变单例保存领域状态。例外是有意为之的进程级基础设施：剧集缓存、上传目录全局变量以及限流存储（图标目录全局变量已随 ADR-023 删除）。
 
 ## 包职责
 
@@ -119,7 +121,7 @@ type Deps struct {
 | `service` | 认证/账号领域逻辑：登录分支、refresh 轮换、设备链、2FA、邮箱变更、导出、用户名（登录名）改名与保留期、Passkey/WebAuthn 仪式 |
 | `repository` | MongoDB 访问，按集合区域一文件，`Repos` 聚合，ObjectID 辅助 |
 | `model` | 带 BSON 标签的文档结构与面向 JSON 的子文档；`users.email` 是可选字段（ADR-020，bson `omitempty` + email_1 稀疏唯一索引，无邮箱用户文档缺省该字段，任何写路径不得写 `email:""`） |
-| `auth` | JWT 签名、cookie、bcrypt、TOTP（含一次性时间步）、备份码哈希、字段加密、User-Agent 解析、Base32 换算 |
+| `auth` | JWT 签名、cookie、bcrypt、TOTP（含一次性时间步）、备份码哈希、字段加密（AES-256-GCM，`enc2:` 前缀，失败即错误）、User-Agent 解析（`mileusna/useragent`）、Base32 换算 |
 | `authlog` | 认证诊断事件记录器：stderr 结构化日志（`event=...`）+ `authevents` 异步落库（30 天 TTL） |
 | `security` | bluemonday XSS 清洗与密码强度 |
 | `errors` | `AppError`、上传错误、全局错误渲染 |
@@ -127,12 +129,12 @@ type Deps struct {
 | `code` | 带 TTL 与尝试上限的内存验证码存储 |
 | `email` | go-mail 客户端、模板、收件人限流、stderr 日志 |
 | `ipregion` | IP → 地域查询（默认 `NewDisabled` 不外呼；显式开启时按 provider 装配 aliyun 云市场 API 或 czdb 离线库并互相兜底），LRU 上限与 24 小时 TTL |
-| `upload` | 图片与 SVG 存储、校验、删除（O_EXCL 落盘 + 剥离执行位） |
+| `upload` | 图片存储、校验、删除（O_EXCL 落盘 + 剥离执行位）；SVG 上传路径已随 ADR-023 删除 |
 | `pagination` | 共享 `page`/`limit` 解析与结果形状 |
 | `logging` | debug 或 info 级别的 slog 文本日志 |
-| `migrate` | 六项幂等启动数据迁移（accountId 回填、角色迁移、创作者主页迁移、UID 派发、用户名折叠回填、email 稀疏唯一迁移 `email_unique_sparse_v1`；settings 集合标记控制，启动时调用，失败告警继续） |
+| `migrate` | 七项幂等启动数据迁移（accountId 回填、角色迁移、创作者主页迁移、UID 派发、用户名折叠回填、email 稀疏唯一迁移 `email_unique_sparse_v1`、CBC→GCM 重加密 `fieldcrypto_gcm_v1`；settings 集合标记控制，启动时调用，失败告警继续） |
 | `indexes` | 幂等索引创建（启动时调用，单个冲突不阻断其余） |
-| `cron` | 会话、已读通知与到期注销账号清理任务 |
+| `cron` | 会话、已读通知与到期注销账号清理任务，由 `robfig/cron/v3` 按墙钟 spec 调度 |
 
 `internal/audit` 与 `internal/testutil` 是空目录；审计日志在 repository/model 层实现，测试辅助函数位于各测试文件内。
 

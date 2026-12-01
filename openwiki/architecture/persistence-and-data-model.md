@@ -1,9 +1,11 @@
 ---
 type: architecture
 title: 持久化与数据模型
-description: neo-server 如何在不使用 ODM 的情况下使用官方 MongoDB 驱动、集合与 BSON 模型如何组织（含会话吊销原因与认证事件）、ID 与错误约定，以及启动时接线的索引与迁移如何容错执行。
+description: neo-server 如何在不使用 ODM 的情况下使用官方 MongoDB 驱动、集合与 BSON 模型如何组织（含会话吊销原因、认证事件与单壁纸槽迁移）、ID 与错误约定，以及启动时接线的索引与七项迁移如何容错执行。
 tags: [mongodb, persistence, repositories, models, indexes, migrations]
 sources:
+  - id: openwiki-source-0f6ed11169bd8e6b34b44280
+    resource: repo://cmd/server/main.go
   - id: openwiki-source-f89e324c07065d291ea97e16
     resource: repo://internal/handler/episodes.go
   - id: openwiki-source-90472325131c7abb6569a18c
@@ -26,10 +28,10 @@ sources:
     resource: repo://internal/repository/repos.go
   - id: openwiki-source-f9cd993b1da0967b3ad454b7
     resource: repo://internal/repository/user.go
-generated: { by: "zcode", at: "2026-11-16T17:33:30.305Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:33:30.305Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 持久化与数据模型
@@ -81,7 +83,7 @@ neo-server 通过官方 Go 驱动（`go.mongodb.org/mongo-driver` v1）访问 Mo
 | `Series` | `series` |
 | `Categories` / `Banners` | `categories` / `banners` |
 | `Announcements` / `Wallpapers` / `FriendLinks` | `announcements` / `systemwallpapers` / `friendlinks` |
-| `Themes` / `Icons` | `themes` / `icons` |
+| `Themes` | `themes`（`icons` 集合自 ADR-023 起不再被打开：`IconRepo` 已删除，存量文档无人读取，可择期手工 drop） |
 
 有两个 repository 不在聚合内：推送订阅（`pushsubscriptions`）由通知 handler 构造；回收站 repository 持有多个集合句柄，因为搬移与彻底删除剧集跨集合操作。
 
@@ -96,7 +98,7 @@ neo-server 通过官方 Go 驱动（`go.mongodb.org/mongo-driver` v1）访问 Mo
 - 遗留默认值通过显式构造函数表达，例如七个邮件通知偏好默认 true、背景偏好默认空图片与 opacity 30/blur 0、个人壁纸归一化为 `[]` 而非 `null`。
 - `users.email` 是**可选字段**（ADR-020，`email_unique_sparse_v1` 迁移起）：`model.User.Email` 的 bson 标签带 `omitempty`——无邮箱用户（如外部登录发号路径）的文档**缺省该字段**，JSON 输出仍为 `""` 由前端按空值展示。**写入口径铁律：任何写路径不得写 `email:""`**——空串是"字段存在"，稀疏唯一索引仍对其计唯一性；有无邮箱以字段缺省为准，显式 `$set email` 的写入口只从 change-email 链路与 useradmin CLI 取已校验非空邮箱。
 - `singleepisodes` 的 `episodeLabel` 是显示用集数序号（自由字符串）：存量文档缺省为空串，读取时由响应层经 `episodeRefText` 回退为「第N集」，因此该字段无需数据迁移。
-- 部分文档携带只读不写的遗留字段，例如 `themeId` 与 `themeApplyIcons`/`themeApplyWallpaper`，读取时会迁移到双槽主题模型。
+- 部分文档携带只读不写的遗留字段，例如 `themeId`、`themeApplyIcons`/`themeApplyWallpaper` 与 `themeIconsId`：读取时会迁移到单壁纸槽模型，`UpdateThemeSlots` 一次性 `$unset` 掉这四个字段（图标槽已随 ADR-023 删除，`themeIconsId` 残留被忽略）。
 
 认证链路新增四个存储契约：
 
@@ -154,7 +156,7 @@ repository 使用共享的 10 秒 `contextTimeout`，每个操作创建子上下
 
 ## 迁移
 
-`internal/migrate` 实现六项幂等、带标记的迁移，标记存储在 `settings` 集合：
+`internal/migrate` 实现七项幂等、带标记的迁移，标记存储在 `settings` 集合（`Run(ctx, db, repos, keyHex)` 需要传入 `auth.FieldKey` 派生密钥，供第 7 项使用）：
 
 1. `accountId_migration_v1`——为缺失 `accountId` 的用户回填：把用户名中非单词字符替换为 `_`、转小写，冲突时追加 `_N`。
 2. `role_migration_v1`——把遗留 `adminAccess: true` 用户转为 `role: "admin"`，并移除所有用户的 `adminAccess` 字段。
@@ -163,7 +165,9 @@ repository 使用共享的 10 秒 `contextTimeout`，每个操作创建子上下
 5. `loginname_lower_backfill_v1`——为存量用户回填 `accountIdLower`（存储保留原样大小写）；仅当两个只差大小写的变体折叠后冲突时，按 `_id` 序给后出现的变体追加 `_N` 后缀改名。
 6. `email_unique_sparse_v1`——email 成为可选字段（ADR-020）：`users.email_1` 若存在且不带 sparse 则 drop（同名索引改选项必须先删，随后由 `indexes.Ensure` 以 unique+sparse 重建），并用 `$unset` 把存量 `email:""`/null 清成缺字段（`$in: ["", null]` 同时匹配缺字段文档，对其是 no-op）。幂等可重入：已 sparse 的索引不再 drop。drop→重建存在瞬时唯一性空窗，单实例启动期可接受。
 
-每个迁移先检查 `settings.GetFlag`，成功后写入 `{done: true}`。`migrate.Run` 在首个错误处停止。它在 `main` 中先于索引创建、先于开始监听执行——这个顺序对 `uid_backfill_v1` 是硬约束（uid 唯一稀疏索引在回填完成后才建立），对 `email_unique_sparse_v1` 同理（重建的稀疏索引在迁移后才建立）；失败只打印 `[WARN]` 并继续启动，因此遗留数据转换失败时需要人工处理后重启。
+7. `fieldcrypto_gcm_v1`——把 `users.twoFactorSecret` 与 `users.twoFactorBackupCodes` 中的存量 `enc:`（AES-256-CBC）条目一次性重加密为 `enc2:`（AES-256-GCM，ADR-025）。`decryptLegacyCBC` 只存在于 migrate 包——迁移代码需要永久理解旧格式，运行时代码不需要。幂等可重入：`enc2:`/`bc:`/无前缀条目原样保留，崩溃后重跑只处理剩余 `enc:` 文档；解密失败（key 不符或密文损坏）返回错误，不静默跳过。
+
+每个迁移先检查 `settings.GetFlag`，成功后写入 `{done: true}`。`migrate.Run` 在首个错误处停止。**注意**：ADR-025 把「`fieldcrypto_gcm_v1` 失败即中断启动」写作设计意图，但 `main` 对所有迁移错误统一 `[WARN]` 后继续启动——真实行为是服务照常起来，只是运行期 `DecryptField` 对 `enc:` 前缀 fail-closed（2FA 使用时报 500 `TFA0018`-`TFA0020`，备份码按未命中处理）。它在 `main` 中先于索引创建、先于开始监听执行——这个顺序对 `uid_backfill_v1` 是硬约束（uid 唯一稀疏索引在回填完成后才建立），对 `email_unique_sparse_v1` 同理（重建的稀疏索引在迁移后才建立）；失败只打印 `[WARN]` 并继续启动，因此遗留数据转换失败时需要人工处理后重启。
 
 ## 运维影响
 

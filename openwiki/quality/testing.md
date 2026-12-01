@@ -1,15 +1,23 @@
 ---
 type: quality
 title: 测试策略
-description: Go 单元与集成测试套件、MongoDB 依赖、两种应用夹具模式、带 CSRF 与 cookie 的 HTTP 辅助工具、认证排障链路的新覆盖，以及仍存在的缺口。
+description: Go 单元与集成测试套件、MongoDB 依赖、两种应用夹具模式、带 CSRF 与 cookie 的 HTTP 辅助工具、认证与加密/调度/判重链路的覆盖变化，以及仍存在的缺口。
 tags: [testing, go-test, integration, mongodb, regression]
 sources:
   - id: openwiki-source-193053215eb2d471ac4f675e
     resource: repo://docs/contributing.md
+  - id: openwiki-source-3a913f0617ce5050cec34673
+    resource: repo://internal/auth/fieldcrypto_test.go
+  - id: openwiki-source-4a0edaf4fbb77bba219eb9d5
+    resource: repo://internal/auth/parseuseragent_test.go
+  - id: openwiki-source-683ec95640fec4fac3057bec
+    resource: repo://internal/cron/cron_test.go
   - id: openwiki-source-05413cbb20b3f13e4a67bc5a
     resource: repo://internal/errors/apperror_test.go
   - id: openwiki-source-605d1503b82e25824739c4d3
     resource: repo://internal/handler/episodes_test.go
+  - id: openwiki-source-6ed7a32190c94c2442206da4
+    resource: repo://internal/handler/feedback_dedup_test.go
   - id: openwiki-source-e6c7522152e60d391a17f718
     resource: repo://internal/indexes/indexes_test.go
   - id: openwiki-source-8c6f0713dcc0fe3d8c1f685f
@@ -24,8 +32,6 @@ sources:
     resource: repo://internal/middleware/ratelimit_test.go
   - id: openwiki-source-fce8bcc8408620f767d87b7a
     resource: repo://internal/migrate/migrate_test.go
-  - id: openwiki-source-9c06fc5b6f6a9d028221d2f3
-    resource: repo://internal/repository/user_test.go
   - id: openwiki-source-68427c90d83d93d90b330034
     resource: repo://internal/server/auth_security_regression_test.go
   - id: openwiki-source-a8fb1ba11cf3dbe31498bcae
@@ -36,15 +42,15 @@ sources:
     resource: repo://internal/server/series_test.go
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 测试策略
 
-仓库没有专门测试运行器或框架，只使用标准 `go test`。45 个 `_test.go` 文件中共有约 260 个测试函数。大多数行为要么通过小型 Gin 路由的聚焦单元测试验证，要么通过基于真实 MongoDB 装配真实应用的 HTTP 集成测试验证。
+仓库没有专门测试运行器或框架，只使用标准 `go test`。47 个 `_test.go` 文件中共有 271 个测试函数。大多数行为要么通过小型 Gin 路由的聚焦单元测试验证，要么通过基于真实 MongoDB 装配真实应用的 HTTP 集成测试验证。
 
 ## 前置条件与命令
 
@@ -111,6 +117,15 @@ ADR-021/022 安全修复（快照 0bfa8b2 之后，2026-11）新增的测试面�
 - `internal/middleware/ratelimit_test.go`：`TestRateLimitIdentifierKeyPreferredOverEmail`——identifier 与 email 同时携带时按 identifier 取键，与 email 键不共享桶。
 - `internal/repository/user_test.go`：`TestTryIncLoginAttemptsQuotaAndTOCTOU`（见上文仓储级测试）。
 - `internal/errors/apperror_test.go`：`TestCallerSiteSkip`/`TestCallerSiteSeesThroughWrapper`（site 抓取 skip 语义与穿透包装）与 `TestAbort500SiteC5xxLog`（`Abort500SiteC` 的 5xx 日志 site 为显式传入的真实调用点）。
+
+ADR-023/024/025（2026-11）带来的测试面变化：
+
+- `internal/auth/fieldcrypto_test.go` 重写为 GCM 语义：`TestEncryptRoundtripGCM`（`enc2:` 往返）、`TestEncryptFailClosed`/`TestDecryptFailClosed`（key 非法或密文损坏必须返回错误而不是明文）、`TestDecryptLegacyCBCRejected`（`enc:` 前缀必须报错）、`TestDecryptLegacyPlaintext`（无前缀透传）与 `TestEncryptUniqueness`（同明文两次加密 nonce 不同）。
+- `internal/auth/parseuseragent_test.go` 新增 6 个用例（桌面/iPhone/Android/iPad/空串与 `BuildDeviceInfo` 合并优先级），替代旧版 192 行无测试的手写正则。
+- `internal/cron/cron_test.go` 断言 `newCron` 注册三条任务及非法 spec 时 `mustAdd` panic——调度从手写 Timer 换成 `robfig/cron/v3` 后，spec 是编译期常量，写错必须在启动期暴露。
+- `internal/migrate/migrate_test.go` 新增 `TestMigrateFieldCryptoGCM`（`enc:` → `enc2:` 且标记幂等）与 `TestMigrateFieldCryptoGCMBadData`（密文损坏时报错而非静默跳过）。
+- `internal/handler/feedback_dedup_test.go` 直接测 `contentDedup.First` 的窗口语义：首次通过、窗口内重复被拒且**不刷新时间戳**、不同 key 独立、窗口过期后可再次通过（用 20ms 窗口避免 sleep 过久）。
+- 剧集 handler 测试的夹具改为注入桩验证器 `func(payload, _ string) bool { return payload != "" }`，因此所有创作者写请求（`POST /episodes/:id/episodes`、`PUT /episodes/single/:id`、`PUT /episodes/:id`）都必须带 `"altcha": "test"`，否则会拿到 400 `EPS0040`-`EPS0042` 而不是被测行为。
 
 ## 夹具模式
 

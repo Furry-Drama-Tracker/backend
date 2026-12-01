@@ -8,8 +8,12 @@ sources:
     resource: repo://docs/contributing.md
   - id: openwiki-source-5e8cfa6ef22542c9ea8aaf4a
     resource: repo://docs/decisions.md
+  - id: openwiki-source-e02064da87fd6ca4ba71ae39
+    resource: repo://docs/errors.json
   - id: openwiki-source-7bd911fdd3026b7b031a01e3
     resource: repo://go.mod
+  - id: openwiki-source-883d642125c25de6f4b25f17
+    resource: repo://internal/auth/fieldcrypto.go
   - id: openwiki-source-c167b655890cdbda616b14d7
     resource: repo://internal/auth/totp.go
   - id: openwiki-source-6ca2ae0d44448102cf549f8a
@@ -22,6 +26,8 @@ sources:
     resource: repo://internal/handler/twofactor.go
   - id: openwiki-source-f7cdef93f6fa51dc3ffc0594
     resource: repo://internal/middleware/ratelimit.go
+  - id: openwiki-source-3ee71ed54dce769eb3daf020
+    resource: repo://internal/migrate/migrate.go
   - id: openwiki-source-6e8f4534cd26274b5794f0ca
     resource: repo://internal/ratelimit/limiter.go
   - id: openwiki-source-bd4263ae6284e6c27650b1e8
@@ -34,19 +40,17 @@ sources:
     resource: repo://internal/security/xss.go
   - id: openwiki-source-ebbcecfb3e8c07ba5e940ccd
     resource: repo://internal/server/register_routes.go
-  - id: openwiki-source-540faaa12781d81a1f3eb2aa
-    resource: repo://internal/service/passkey.go
   - id: openwiki-source-3f2309f0c3b4e4f8068472e9
     resource: repo://internal/service/register.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 约定与有意保留的怪癖
 
-本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼——站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
+本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼——站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。ADR-023（移除 SVG 图标包与 `/api/icons` 子域，主题收敛为单壁纸槽，前端图标改用 Font Awesome）、ADR-024（三处轮子换现成件：fieldcrypto AES-256-GCM fail-closed、UA 解析、调度换 `robfig/cron/v3`）、ADR-025（UA 解析改用 mileusna，新增 `fieldcrypto_gcm_v1` 启动迁移把存量 `enc:` CBC 重加密为 `enc2:` GCM，运行时不再支持 CBC）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
 
 ## 编码规则
 
@@ -119,6 +123,9 @@ verified:
 | `CreateSingle` 必填缺失返回 400 `EPS0038` | 与同文件 `Create`（EPS0020）契约对齐；历史为 500 catch-all（ADR-021） | `title` 为空或 `episodeNumber` 字段缺失时聚合 mongoose 风格消息；`episodeNumber` 仍只校验字段存在性 |
 | 非对象 JSON 请求体（数组/标量）→ 400 SYS0002 | 旧行为静默丢弃、handler 读零值后表现为误导性业务错误 | API 请求体必须是 JSON 对象；JSON 语法错误仍是 `BDP0003`（encoding/json 原文） |
 | 任何写路径不得写 `users.email:""` | email 是可选字段（ADR-020）：空串是"字段存在"，稀疏唯一索引 email_1 仍对其计唯一性 | 无邮箱 = 文档缺省该字段；存量空串/null 由 `email_unique_sparse_v1` 迁移清理；API 输出缺省为 `""` 由前端按空值展示 |
+| `enc:`（AES-CBC）前缀不再可解密，遇之报错 | ADR-025：存量由 `fieldcrypto_gcm_v1` 一次性重加密为 `enc2:`，运行时保留 CBC 双前缀分派的长期成本大于迁移成本 | 迁移遗漏或失败即 fail-closed 暴露（2FA 相关返回 500 `TFA0018`-`TFA0020`/`DEV0018`），不会被静默当成空 secret；`decryptLegacyCBC` 只存在于 migrate 包 |
+| 字段加密对无前缀输入按明文透传 | 历史明文数据兜底，避免上线即读不出 | 无前缀既是「未加密」也是「解密结果」，因此不能靠前缀判断数据是否加密过 |
+| 删除代码会留下永久的错误码空洞 | 注册表按 HEAD 扫描，取号规则是「当前最大序号 + 1」，号码不回收 | `ICN0001`-`ICN0016` 与 `THM0015`/`THM0025`/`THM0076`/`THM0077` 已不存在但不会被复用；无法从号码推断功能是否还在 |
 | otpauth secret 展示格式是 RFC 4648 Base32，内部存储保持标准 base64 | otpauth:// 规范要求 Base32（无填充大写），既有密文是 base64 | `/2fa/enable` 同时返回 `secret`（base64，既有字段）与 `secretBase32`（工具识别用）；两格式勿混改 |
 | 验证码签发走 `Mint`/`SetFresh`，不覆盖未过期同码条目 | 六位码是全用户共享命名空间，静默覆盖会把攻击者已知的 code 解析到别的账号（ADR-019） | 原地写回（尝试计数）仍走 `Set`；Mint 连续 100 次冲突回退 `Set` 保可用性 |
 | 已知设备判定只比对 fdt-device cookie ↔ 会话 deviceTokenHash | User-Agent 客户端完全可控、可枚举重放（CWE-290，ADR-019） | 旧会话无 deviceTokenHash 时不匹配（fail-closed），下次登录多收一封新设备提醒邮件——一次性预期摩擦 |
@@ -139,8 +146,8 @@ verified:
 ## 启动时接线的行为
 
 - `indexes.Ensure` 在开始监听前执行；`users`、`usersessions`、`histories`、`notifications` 等集合的唯一与 TTL 索引会自动创建。失败只打印 `[WARN]` 并继续启动。
-- `migrate.Run` 同样在启动时执行，五项迁移（account ID 回填、角色迁移、创作者主页迁移、UID 派发、用户名折叠回填）会自动运行；失败告警后继续。
-- `cron.StartSessions` 启动会话清理、已读通知清理与到期注销账号清理。
+- `migrate.Run` 同样在启动时执行，七项迁移（account ID 回填、角色迁移、创作者主页迁移、UID 派发、用户名折叠回填、email 稀疏唯一迁移、`fieldcrypto_gcm_v1` CBC→GCM 重加密）会自动运行；失败告警后继续——注意 `fieldcrypto_gcm_v1` 的失败也只告警，与 ADR-025 的「中断启动」表述不一致。
+- `cron.StartSessions` 用 `robfig/cron/v3` 按墙钟 spec 启动会话清理（每小时）、已读通知清理（03:00）与到期注销账号清理（6/12/18 点）。
 - Web Push 发送仍是空实现，尽管订阅会被存储。
 - SSE 流每 10 秒轮询数据库并向连接推送 `notification` 事件，但连接簿记仍是进程本地的。
 

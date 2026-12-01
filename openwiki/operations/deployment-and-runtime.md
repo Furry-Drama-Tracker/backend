@@ -24,21 +24,19 @@ sources:
     resource: repo://internal/service/auth_service.go
   - id: openwiki-source-540faaa12781d81a1f3eb2aa
     resource: repo://internal/service/passkey.go
-  - id: openwiki-source-da80fdae2220fc6ad9a470b7
-    resource: repo://internal/upload/svg.go
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
   - id: openwiki-source-1ffe96277832af9ddb17aa8f
     resource: repo://winres/winres.json
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 部署与运行时
 
-后端是一个 Go 二进制，加上配置和两个可写目录。仓库有一个构建与滚动发布的 CI 流水线（不跑测试）；部署就是构建、配置文件和进程守护。schema 迁移与索引创建内置在启动流程中。模块路径为 `github.com/Furry-Drama-Tracker/backend`。
+后端是一个 Go 二进制，加上配置和一个可写目录。仓库有一个「先测后建」的滚动发布 CI 流水线；部署就是构建、配置文件和进程守护。schema 迁移与索引创建内置在启动流程中。模块路径为 `github.com/Furry-Drama-Tracker/backend`。
 
 ## 构建
 
@@ -63,9 +61,10 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 
 ## CI 滚动发布
 
-`.github/workflows/release.yml` 是仓库唯一 CI 文件（只有构建与发布，不跑测试）：
+`.github/workflows/release.yml` 是仓库唯一 CI 文件，分 `test` → `build` → `publish` 三个 job：
 
-- 每次推送触发 8 目标交叉构建：linux/windows/darwin × 386/amd64/arm64（macOS 无 32 位），`CGO_ENABLED=0`，参数与 `make release` 一致（`-trimpath -ldflags "-s -w"`）。
+- **`test` 是构建门禁**：每次推送先跑 `go vet ./...` 与 `go test -count=1 ./...`（`-count=1` 禁用测试缓存，保证门禁是真实执行），集成测试所需的 mongod 由 `mongo:8` service 容器提供在 `127.0.0.1:27017`，测试用独立 `neo_*_test` 库、不读任何环境变量；`build` 通过 `needs: test` 依赖它，**二进制只能从通过测试的代码产生**。
+- 测试通过后触发 8 目标交叉构建：linux/windows/darwin × 386/amd64/arm64（macOS 无 32 位），`CGO_ENABLED=0`，参数与 `make release` 一致（`-trimpath -ldflags "-s -w"`）。
 - `main` 分支推送额外把产物覆盖发布到 tag=`latest` 的滚动 Release：先删后建（`gh release delete latest --cleanup-tag`），含 `checksums.txt`；`concurrency: release, cancel-in-progress` 保证只保留最新一次。
 - CI 干净检出使 Go 自动烙入 `vcs.revision`，无 `+dirty`，产物随代码变化可复现。
 
@@ -79,9 +78,9 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 2. `config.Load`——缺少或过短的 `JWT_SECRET`、过短的 `ENCRYPTION_KEY`，或缺少 `MONGO_URI`，以状态码 1 退出；弱密钥与占位 CORS 源只打印 `[SECURITY WARN]`；生产环境信任代理标头但 `trusted_proxies` 未配置时同样只打 `[SECURITY WARN]`（2026-11 ADR-022 新增，见下文「反向代理加固」）；随后打印 IP 地域解析开关状态（开启时按首选数据源打 `[SECURITY WARN]`：aliyun 提示会把客户端 IP 发送至该 API，czdb 提示查询走本地库；首选为 aliyun 且未配 AppCode 时追加不可用告警；关闭时提示记「未知」）。
 3. `repository.Connect`，15 秒上下文——连接或 ping 失败即退出。
 4. 构造 `Repos` 与 JWT 签名器。
-5. 运行 `migrate.Run` 与 `indexes.Ensure`（60 秒上下文）；失败只打印 `[WARN]` 并继续启动。
+5. 运行 `migrate.Run`（七项，需传入 `auth.FieldKey` 派生密钥）与 `indexes.Ensure`（60 秒上下文）；失败只打印 `[WARN]` 并继续启动——包括 `fieldcrypto_gcm_v1` 的解密失败（与 ADR-025 的「中断启动」表述不一致，见[持久化与数据模型](../architecture/persistence-and-data-model.md)）。
 6. 启动 `cron.StartSessions`：过期会话、已读通知、到期注销账号清理。
-7. 应用上传与图标目录配置，并用 `MkdirAll` 创建两个目录；失败只告警。
+7. 应用上传目录配置（`upload.SetDir`）并用 `MkdirAll` 创建；失败只告警。图标目录随 SVG 图标子域（ADR-023）删除，不再创建——存量 `uploads/icons/` 需要清盘时只能手工删除。
 8. 构建 Gin 应用——`server.NewApp` 在装配时调用 `errors.SetLogger(log)` 把 slog 注入 errors 包（5xx ERROR 日志输出器），注册 JSON panic 恢复（`SYS0500`）与 `NoRoute` 404 信封（`SYS0003`）。
 9. 创建监听器；失败即退出。
 10. 开始服务。
@@ -93,9 +92,9 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 ## 可写目录
 
 - `uploads_dir`（默认 `./uploads`）是图片写入位置，启动时用 `MkdirAll` 创建（失败只告警），也是 `/uploads` 服务的根。
-- `icons_dir`（默认 `./uploads/icons`）在启动时与 SVG 上传前创建。返回 URL 始终为 `/uploads/icons/...`，因此上传根之外的自定义目录不会被内置静态路由服务。
+（`icons_dir` 已随图标子域删除：配置键不再识别，目录不再创建，`/uploads/icons/*` 仅能读到存量文件。）
 
-两者都应可被服务用户写入，并与二进制独立持久化。
+该目录应可被服务用户写入，并与二进制独立持久化。
 
 ## 监听模式
 

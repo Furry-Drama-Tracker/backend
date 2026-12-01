@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d9a3f7c241d4435b3a6fbc7b69740fbcb784388d12f457ae08607427f96fc2a4",
+  "pageVersion": "sha256:74f40c755dcaa369ebbc1b0e5b272e6cfcf9b41951a16e4c786122cd6a85b203",
   "claims": [
     {
       "id": "claim_ecba2947abd34fa08ccd26f57887e786",
@@ -85,7 +85,7 @@
       "statement": "Report resolution accepts resolved or dismissed, records the resolver and note, and creates an in-app report_result notification for the reporter while push delivery is a no-op placeholder.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/reports.go#L182-L221",
+          "resource": "repo://internal/handler/reports.go#L205-L244",
           "version": "repo-lines-v1:sha256:9b83d371e38832c65825ef594aec52cb2bc1f5db5fd4ba280081ba579c03ad96:eyJzZWxlY3RlZExpbmVDb3VudCI6NDAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZmNWQ5NjlkZDAzNzkzZWQ5OTY4MjQ2ODAwYmUyMTNjOWZhYzFmZTllYzkxOGZkZDYzNTY3YThmMDllNjRkYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAwNDkyNmU2NjRhNWRiZjk2NjE2OTYxOWMwZjViNTg1ZjdhNzU1NDNmYmQwYzA4ODc0ZDBhNzdlZjBjZjIwYjQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjNWVkNWUwODQ0NDQ3ZDQzZjEzODJkMjIxNmY1NjY4MzlkYTlmZTEwZTExNzc1ZmFiY2IxZTU2YTJkOTQ5NGYifQ"
         }
       ]
@@ -141,7 +141,7 @@
       "statement": "更新日历（Stats.Calendar）三个分支的响应在 episodeNumber 之外都带 episodeLabel 字段，取值为 episodeRefText(episodeNumber, episodeLabel)——单集自定义显示序号非空时用它，否则回退为「第N集」。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1922-L1929",
+          "resource": "repo://internal/handler/episodes.go#L1945-L1952",
           "version": "repo-lines-v1:sha256:ae3e940214500a4760f082232d38ae176d2a8d56d008bf342766aa873df0da0b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU5N2Q5Yjc3MmMxNDgyMTI5ZTYxYjRkYmYzM2FkNDhiNzkxYjY3MDNjYWJmNjJlMDI1ODJhMDM3MGJlNGQ3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ1NjU1ODJiZmU4YzEzOTczNThjODg5OTkyN2M3NmJlNzkyYTBjODNkN2MwNDI4ZWJmOWQyZjY3YWUzZmVkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE5ZDc1NWEyYWMzODkxNjAwMGYyOGI2YWFiZTU3NTA0OGEyYzEzYWQ2MDBhZjkzNWE5ODM1NjQ3Y2FmZGRmZCJ9"
         },
         {
@@ -197,10 +197,50 @@
           "version": "repo-lines-v1:sha256:b13e4eacd9c86d31e410d68f06caa7abdbaf2303995b2d7455ea4131e6b380c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2MmEyM2Q1Y2MyYWMxZmVhNzJjZjhkNmFkN2RmMDljNTJhZGQyMTI3NTY2YzU1Yzg5NTE1ZjMwNWFkMGFjMGYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRlNjk0NTIzYTVhYmVkNTIyZmRmN2QyYzcwYjgzNzcxNjFkYjRhNDFkMWJmYzY2ZjRjZTI5YzVhOGIxMzg4MmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBhNWEzNjhkMDY2YTI4ZDAxMmI4NGFiMTAyODZlNjRlNzQ2ODViNTJlZjVhZWUwNTUxMzZlNjY4ZjVlYTI1YjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUwYjQ2ODNhM2MzMDQwMDllZWJkZTRmNTY1N2FiMGI3ZWZiYjUxZTgxYzYzODEyNjM5NTgxNTRjYjQ4NjY3OTQifQ"
         }
       ]
+    },
+    {
+      "id": "claim_a96fad81cf9a41d48b78cd8a413b3997",
+      "statement": "举报创建在字段校验之后、targetId 解析之前校验 Altcha 载荷，失败或 VerifyAltcha 未注入（nil）时返回 400 RPT0007，属 fail-closed。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/reports.go#L86-L91",
+          "version": "repo-lines-v1:sha256:06647ec3ecee9f983e8699ae43dcf6cd530258307b2524b77715b7f28ea5b55e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDkyZGNhMzJmYjJiNThlM2IxZDgzYmZjYjhkNGU3NzQzMzFkNmNmZDdkZDBlMTEwOTYyNGIyNzY1OWQzODY0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTU0MTg3MjFmOTdmM2Y3MjBlYzVhNWQ2OTAxY2Y5NzYzZDI3NmNjNmZkNGRkOTAzMGQ0OWIxNDliYTM3YzJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTZhZGNmNzkwNzQwMTI0M2M5NGM3NTI3MmNkYzlkODBjOTMwNmM2M2M5MjNkNjA4ZTFiNDExZTUyN2JkYmJiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVmYjkzMWUwZmQzOTU3OGQ1MzljNGM1MWM1NGZjNDJjOGVhZWEwOTRjYzBhOWFlY2JmN2Y1MzZmNmFjZmFhYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_32e3eda3913b45f88c32efe3ab77f5f6",
+      "statement": "举报同账号判重 key 为 userID+reason+\\x00+description 的 SHA-256 且不含 targetId，窗口内重复返回 409 RPT0008。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/reports.go#L115-L123",
+          "version": "repo-lines-v1:sha256:7b68807de5fa079d41266714871dd72fac8f094aa80fd07398690c35596ea3d7:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzhhZjU0Y2Y4OTQyM2RlY2MyMDI0OTVhYmVkMTVjY2FiYWU1NjRhZDljYWQ4ZWVlM2NmYzc0N2RmMzRiMzY4OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiM2IzMTcwMzhhNWI0NjQ5ODkxZDk2YWE5MzQ2YTIyZTAyYzMzMmYwMmRmNjE1OGQ2ODAxMGNkOTIzZTY2MzEzMSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMGZmNDVmZjA5MGRlOWY0Y2M2YzdmYjU5MjZmYzY0YmE4ZmM2ODViZGIyZWM0Mzg2NWMwMGVkZmJiZDU1MWI0OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjU2MmM1NTYxYTZjNmFkZDVhMTg1OTNiYTljM2FjZjQ2NjU5ZjllOGFmNTYyMDE0YTE5MzFkNmI0NWUyMTNjYyJ9"
+        }
+      ]
+    },
+    {
+      "id": "claim_2e08c6eb29b844ccbddcd90a8bfe59b2",
+      "statement": "contentDedup 是 24 小时窗口的进程内判重表，重启即清空，每 256 次判定清扫过期项。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/feedback.go#L371-L406",
+          "version": "repo-lines-v1:sha256:66e366994b1242cd848bd58def54dff1cbc8e7fc0e1ce7652a77fd854a773267:eyJzZWxlY3RlZExpbmVDb3VudCI6MzYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxZDdlNjRiMDFlYWU2M2YwZmFmNDc0ZGUxNmJmY2FjOWU4Y2I0NjgxYjIwYzI4MTI3MzQ5MzgzM2FlYWUyY2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyNzc1NDAwOGFlNWVhOTNiNzRlYTY4YjMwMDU3MjA5MzkxMTY0MTU5YzczYzFhMGZjNzliZjJhY2RmMjk3MTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_f01854cea329489e889f81a69c66aa5a",
+      "statement": "反馈提交复用同一套防护：Altcha 失败返回 400 FBK0014，判重命中返回 409 FBK0015，key 为 userID+sha256(content)。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/feedback.go#L103-L131",
+          "version": "repo-lines-v1:sha256:d44dc6f6adbeb86d2a01c024411f2dc906c8e65e38101f20f82456d2114fd7ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5MmRjYTMyZmIyYjU4ZTNiMWQ4M2JmY2I4ZDRlNzc0MzMxZDZjZmQ3ZGQwZTExMDk2MjRiMjc2NTlkMzg2NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmEzNDI0MWRmZDdkZTIyMzg2NTY3ZDE1ZWUxN2RlZWIyZmY5NGY0YjExMzQwMWVhNzY1MzJkMmEwZDk1N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YTk0MjcwNGY2M2Q2YjNjMGU4ZDM1NTcxZDQ4N2FmZjkyMzc0MjIwNDMxYTgyNmNmMWFlZmQ3ZWZhY2NkZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYjI4Njg5OGYyN2Y2NTlmMzFkMTA2OGEzNzM4ZDgzY2YwNDVhOWM1ZWQxODE5YWViNzY2NmQwMWJlODk2ZTIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-17T17:20:26.784Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

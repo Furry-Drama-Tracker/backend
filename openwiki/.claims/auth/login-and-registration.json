@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5e5f078ad2613b0220fc5e93ad36b4a5420f27cd03fc24334c4817fda5380f46",
+  "pageVersion": "sha256:ab3641e7c3179b0ca6cf44b7c12cd9a6f2971e4166e136c6cdcefc187d85e6e9",
   "claims": [
     {
       "id": "claim_663a630ac6fb40d4ad42080b26bcfb33",
@@ -74,23 +74,19 @@
     },
     {
       "id": "claim_8adfc89ccb214869a2073fd0bf1f3ea5",
-      "statement": "2FA 登录挑战是五分钟、purpose 为 2fa-challenge 的令牌；method 决定第二因素：emailOtp（一次性消费独立 EmailOTPCodes，限五次尝试）或默认 totp/备份码（VerifyTOTPStep 命中的时间步经 users.twoFactorLastStep 原子标记一次性消费，同一步重复提交记 twofa_replay 事件；ConsumeBackupCode 消费并就地升级为哈希）；登录态字段定点更新；失败名额在猜测前经 TryIncLoginAttempts 原子占用，校验失败仅返回 DEV0017（rejectTwoFactor 不再计数，ADR-022），配额耗尽/已锁定在占用阶段被 DEV0016 423 拒绝。",
+      "statement": "2FA 登录挑战是五分钟、purpose 为 2fa-challenge 的令牌；method 决定第二因素：emailOtp（一次性消费独立 EmailOTPCodes，限五次尝试）或默认 totp/备份码（VerifyTOTPStep 命中的时间步经 users.twoFactorLastStep 原子标记一次性消费，同一步重复提交记 twofa_replay 事件；ConsumeBackupCode 消费并就地升级为哈希）；secret 解密失败直接 500 DEV0018（fail-closed）；登录态字段定点更新；失败名额在猜测前经 TryIncLoginAttempts 原子占用，校验失败仅返回 DEV0017，配额耗尽/已锁定在占用阶段被 DEV0016 423 拒绝。",
       "evidence": [
         {
           "resource": "repo://internal/repository/user.go#L566-L590",
-          "version": "repo-lines-v1:sha256:31130281ef1a81ad99072e7744282cbd1cb210bdf3fe5d137992f8e1a5847d0c:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjOTY5Y2YzNjhiYzM3OTI5MTczZGMyMGY5YmI0NmY4N2RiYmM4YmVjN2Y5YmVhOWIzNmY0MGI2MGJlMDYxNGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTM2MWE4NzZmMmQ4Y2JmZjVhYWVlMjI4NTUxM2JmZmMxMWI1NzU2OWQ1MGNiODRhMjRkNTdmZDllN2I4OWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ5MjJlMzA1NDZmNzA0MjI1ZmJiMGNmYWY4ZDY5ZTVhMjY4ODRiYzYyZDczZDRmYjNmYjBkZjdjZDg5MjkwMTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZmE0M2MyNDUxNmZjZDAyMDBkOWI2MmFiZjE4MTdiMjA4ZDgxM2Y1ODY3MGQ2YWRkNDc3ZGIwYzM2YzZhMDkifQ"
+          "version": "repo-lines-v1:sha256:d3a99cff352e48c75c7881d01225ef64d9e34132a7e58c8f1de4ad66872684e0:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBmZDc5ZTc5MzQyZGY4MjY0OWIzMTQyOWE0MDhhZmFjMGU3ZmIwZTRiYmI3YTVkNzU5ODY3ZjQwODVjNWRlZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc4ZTRjNjZlNmMzZDNiMjJjYWQxZGNmOTFhYTdiNTRjYWIzMDg3YzY3ZDk1MmUxZGVlNDkwZmMxNTYzNjQxOGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY0Y2JmZjZiYWQ5NDZlMjgyYTQzMDMyZWQyNjY2ODAyNjM2MjdjZDEzMWFlNzQwYTc0M2VlM2QwYWQxNWY1ZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNmYTAzZTc5OWM1NjVjMjdlNDU4NDczNjU3ZjQ4NDY1MjYxNDUyZWMxMTYwNzU5NDcxZDE2NzhmMzdiNjRmMDgifQ"
         },
         {
-          "resource": "repo://internal/service/device.go#L19-L133",
-          "version": "repo-lines-v1:sha256:16455eb7ef85cc1b888f9ac98b6dc4b352d60f58b0e5c88647949c3cf8dad46a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NDc2NTY5ODEzZjQ3OGI4NzliNzY5N2Y1YzcyYzMzZDFiYmRhNzBmZDBkMDlhMGViYmY0NmM3ZTUzMWQxMGJjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NGQwZmI1NDRmODVkNGE4ZjZkZTAxYjBmYzEwODBhZjZhZmM5YzhkNjlhNjE2NTFkMDNmOTkyMTFlMzk4ZGRlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIzYzA0M2VmYTNmZjFjZDQ0YTQ2ZGRhNDY2Y2UzZTgxYTg4YzcxZWE0ODAwMjA5MjI4YmRlY2M4ZDc4Yzc4YWI2In0"
+          "resource": "repo://internal/service/device.go#L141-L207",
+          "version": "repo-lines-v1:sha256:fd392eab2b4fca15fad01da46a8d6aefc0cd89894d8b1f993c3de11d6f62e23a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM0YmQwN2NlNDQzYTEwMTg4Y2EzNjgxNjU4ZjVlMDFiNzUzOWU5ODZjODZiNDUxZDFiNzhjYWFmMDMwYTliZTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNjMDQzZWZhM2ZmMWNkNDRhNDZkZGE0NjZjZTNlODFhODhjNzFlYTQ4MDAyMDkyMjhiZGVjYzhkNzhjNzhhYjYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://internal/service/device.go#L201-L203",
-          "version": "repo-lines-v1:sha256:8f2fea51e943f02cbb1eb96de89cb4d5531f29ce8e506b52998eac18443cea97:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOGY2MzFkNDJlZWFiMTY5Y2U3NWI1Y2MzY2FjMjQyMmYzYzc1YjI1MzVhYTJjNzY0ZmU4MWRhY2Y2NGUxNzk5OSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjg1ZDAzZjdjMzJiNDRlYjQwNjdlZTg0NGE2YzdkNDU1ZGRjNjgwODM5MGI1OWUwZTNiZDhkZjYwNDY5YjE1NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
-        },
-        {
-          "resource": "repo://internal/service/device.go#L46-L52",
-          "version": "repo-lines-v1:sha256:3ca7bb4e318ffacfc4df7828582b8f56c1bb8d2c97cca42dbdc2949013b3e1f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZGQ5NjFlNjk0ZTYyNWI2NTIwNGQ4ZmYzYzhiMzRhOGYxNWFjMTgxMDk5YmVlZGY3NzdkMjQ4NzA4Y2I3OTg0NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzNiMTdmYWRjNTVjZGIzNmUzZmM5ZDQ0OGY4YWRmZWU3NTkwOGQ4Y2NhMTZmN2M0NTAxOTJiZjVhNjJmYzAwNCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjMxMzllYmEwOWU2NTljY2FiMmJkMzVjOThjZjIyYzg5MDhiZTAyOWIxOGU5NjkyNDZjZDI1ZTViMGEwZDg5OCJ9"
+          "resource": "repo://internal/service/device.go#L19-L140",
+          "version": "repo-lines-v1:sha256:fdfaf4c2766a240daf3c3c25ada516dc6f10486aadb740259a37c439ca55b5c4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIyLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI0NDc2NTY5ODEzZjQ3OGI4NzliNzY5N2Y1YzcyYzMzZDFiYmRhNzBmZDBkMDlhMGViYmY0NmM3ZTUzMWQxMGJjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiJkY2ZiZjA2MGQ5YWY1YzQyNzY5YzdhYjNhMTZiNTE1MDMwN2ZmYTExY2FkYjcwMDcwMjBlZTQxZjAxNzJhYzM1IiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI1NGQwZmI1NDRmODVkNGE4ZjZkZTAxYjBmYzEwODBhZjZhZmM5YzhkNjlhNjE2NTFkMDNmOTkyMTFlMzk4ZGRlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjODlmNzgwYzk1MGM0OGQ5Njg1N2YwODQ5NjE3NDJkYzA2MDQ0YWJmMWIwMDc2OWM3YzhlOTgzZDE4NjU2M2U1In0"
         }
       ]
     },
@@ -149,10 +145,24 @@
           "version": "repo-lines-v1:sha256:45035d4e135bdd4c447bccef3c462d60767ee2c7b1050999cd322cbeb9f52fe7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1MzkzMGI1ZDU1MDA0NjUxZTMwMTM0NmU0YjA3MzBjMTE4ZDM5NWU0MjgwOWQwY2JlYTUzOTU4NDAyYTZmMDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjIyZjJmZjVmZWVjNjBmNTg3YzhmYWU0ZTg3ZjgwOWE2NjFjZmZlZDZiNDdhYWU1ZjZkNmEyNjUzYWE4OTUyZWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4MDk4MDhkZjQ0ZWNmYmRiZjgxZmQwNjQ1YzNjOTM0ZjQ1NjM1MTBhM2NiYTRhMmM0MWVmYWM3MWY5NmM1ZWEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_65b0857168a345b88c70f357d937f198",
+      "statement": "UA 解析（auth.ParseUserAgent）基于 mileusna/useragent，设备类型仅 Tablet/Mobile/desktop 三态，DeviceModel 仅非桌面端取用并截断 50 rune；它只是兜底，BuildDeviceInfo 优先采用前端上报的 deviceInfo。",
+      "evidence": [
+        {
+          "resource": "repo://internal/auth/parseuseragent.go#L13-L57",
+          "version": "repo-lines-v1:sha256:cf13b4f16481d906eba491479a6638094cd0d8e60891b965b3d886c6419c68bf:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjNzEwYmJkYjYzNjIxNjJjY2FlNTBkNzNlMjdkZGQ0ZDc1MGMzNmUxMTE4NmFmMzc4ZWY0MTdmYjlhMDhjMjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI5ZTJjMjQ5M2UyMmQ1ZjZiYTc3YmUyNDQ4ZGRkN2QyMzcyYjQwNjFlOGMzOWU5YThmNTlkMDI2ZGFmNjk1MDUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZhYjc4ZjA5MjQ3ZGJjYmYyM2YzYzAzNTA5YWU3ZjFlM2IzN2JkNjA1YjhjMGU5ODU4NTA0YzdhZGJhYjFmZjgifQ"
+        },
+        {
+          "resource": "repo://internal/service/device.go#L19-L48",
+          "version": "repo-lines-v1:sha256:941fb82e5c135f3aed7afb6b1cf748186afb1c175d854ea3c0489b849bba734f:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ0NzY1Njk4MTNmNDc4Yjg3OWI3Njk3ZjVjNzJjMzNkMWJiZGE3MGZkMGQwOWEwZWJiZjQ2YzdlNTMxZDEwYmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZiMTZmYTJkNmEyZjBmNzgwNzZmM2FhNDAwMzNlNzY2N2UyZjBkYmI2ZDk4NzVjYjUyMDI2YjE2MzhkNDVmMTUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU0ZDBmYjU0NGY4NWQ0YThmNmRlMDFiMGZjMTA4MGFmNmFmYzljOGQ2OWE2MTY1MWQwM2Y5OTIxMWUzOThkZGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjAxZTc2MDFjMmU2YjkzZGFmMjFlMjNhOTdkNGViYzNiMTgwZGQ0ODdjNjdlNWJjMWQwNWFkOGU1NzRhNWRiODEifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-17T17:20:26.784Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

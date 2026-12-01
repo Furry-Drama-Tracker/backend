@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:fc56ecb643a5e0c5c1b0885cec493c67876e83e6e8994ca1c3d74d04445a94b0",
+  "pageVersion": "sha256:b78c1c39c3713bba1c38e9b9b420c68983d1a28fbd98f9c56f9529257429985e",
   "claims": [
     {
       "id": "claim_36fbd8cc553944c6b27fbd9bea38abbd",
@@ -11,7 +11,7 @@
           "version": "repo-lines-v1:sha256:c6decb97cde4312b9a3e279a7ea25c32c13ae43cde6634a736e86527f5e03ea3:eyJzZWxlY3RlZExpbmVDb3VudCI6MjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM3N2ZhMjEyZTc1NTcxOTMzNjc0NzVhYjZhOWU1YzNhZDU4YTk1MThiOTIwZDZiOTI5YTdiYjcxOWNlMmYyNjUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0ZjM5NGUzYWFmYzM1NDQwNzliZTQzNmZkMzE0YTM5ZWY4NWQwMmM2ZGVlNmI2ZWRlMGZhMWExMWZmOGZjYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://internal/model/model.go#L155-L168",
+          "resource": "repo://internal/model/model.go#L154-L167",
           "version": "repo-lines-v1:sha256:c0490ddffff2d901087418198e11ba4c91dec4f8310563fa435dc50374e2ea74:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU2YTU0YWFlNDgyMjIwN2ZiNjAxMGNjYzBmMDQ4MDFmOGY1NzkwMDRlOTUwOTdjNGI4MzY5YWQ1MTA0M2UyM2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiNGQ0ZTEzODI5MmNiMzAxZjRjMTAyNzJiN2ZjYTdlMDE0NDg3YTM3YmE4NjE3MGMzZjQ0ZjQ2MjVhOGJiNjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjZjYWFiMTE5MTVlOWM3NDFmMWZmOGViN2RjYWMwOWFhMmJhZWMzMGJkZTI2NjFjYTMxYWE1Zjg0YjNmNDU4ZWEifQ"
         }
       ]
@@ -71,7 +71,7 @@
       "statement": "Web push sending is not implemented: every domain's sendPushToUser helper is a no-op placeholder, so stored subscriptions never receive messages, and the VAPID public key is exposed only when both VAPID keys are configured.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1508-L1515",
+          "resource": "repo://internal/handler/episodes.go#L1574-L1581",
           "version": "repo-lines-v1:sha256:d6f998871da02331b65e043f320f155f45506fc7ae6a5bdb4dc744cad25ddb94:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNjYTNjYjdlMDI1YzI4MTViNGNhOTkwODdiYmE3ODgzZDA0NGE3ZGE2ZTc3ZDkwYzY2OGNmNTVlMmFkZGQxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNlN2M0Mzk5NDU2NzQ2NWMzOGUzZTM0YjdjMDFmNzI1M2Y5ZGIxMTIxNjc3OTJiNjU5ZWMxZWEzYjAyNjA1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2U0NDM4NWE5YTE3YWY2NmUyMmYzYWMwZTBkZWI4ZWQzYmMxZjgzYzU5MWU5YmM2MWQ2M2E1ZGY1ZDg0NDE5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTBkZjk5NjcwMmRjZjQ5Nzg4MTQxOGUxYTgzNmMyNzljYzJjOGE2MGUxN2UwYWMxZjI4ODNmYWRiZDkyY2YwNSJ9"
         },
         {
@@ -79,11 +79,11 @@
           "version": "repo-lines-v1:sha256:58fb02b9a386503f029f18c5395c63deb4ab68fe83e569090f32b9eede80a885:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGExYmVmMDJiNDZiODQ1OGM3MzJkMGI3YmQyOGE4MGVjMTg5ODlkNDJhZGIwYTg3MTIyOGVhNjQxYjJmNmE3YyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q3OGY2M2NmM2Q3NzYzOGIyZWVjNTU1NTQ1OTRiOTQ4NTNhMThlZDU4OWI4ZWZhNjdlZTVmZDg0MzZhZmI5ZiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTM0MmVlODAyMjc1NWVmOGMyNDkxNWQ0YTMwNDc4NTJmNGY3M2VlYzllZTE3Yjk4ZGJjNmMxOGNiNjFiYzZiZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNlYTllOGUwYWNhMTMyZDE4NmVlN2NkNmJhZjQ1OGY5NTk4ZTUyNzRkYWRhYTc3YzgxNjVkMTBiYmQ1MDRmZSJ9"
         },
         {
-          "resource": "repo://internal/handler/reports.go#L263-L271",
+          "resource": "repo://internal/handler/reports.go#L286-L294",
           "version": "repo-lines-v1:sha256:84897ae62bd179af992ab68fe825e5f513dc2253445f318b2c55b916d9a3cf15:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBiYjIwNWU4YzUzZDYzMGI0NmZjZTEyYmNjNDgxMTM2OWZkMGRhN2I1ZjczYjJkYmRlNjYxNDBlOTRkNTkwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThlZmZkODU3NGE1MDI4OTQ1ZGEyNmVkYmZhNmZmZjFhZjY0OWFmMTA5NzQzZDA2M2VlMzE1NTQ4NDE1MWUwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://internal/handler/review.go#L630-L640",
+          "resource": "repo://internal/handler/review.go#L642-L652",
           "version": "repo-lines-v1:sha256:ae3239f6684b2b8515b8ea2af98b1be928904028b67d05cfee1abaf1ec35473a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYmIyMDVlOGM1M2Q2MzBiNDZmY2UxMmJjYzQ4MTEzNjlmZDBkYTdiNWY3M2IyZGJkZTY2MTQwZTk0ZDU5MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhODUxM2IwZDU0MTRjZmIyODJhNWM2MWUwMTU4YTRiYWQzNmY4ZWFlYjkwZTUzYWYyZDM2ZjJjNzdmY2Q2MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNWZmMTI0OGM0OTY4Mzc3NjgwODhmODgxOTAyYTc1NDRjMGIzYTliZWNjOTE0MzU1YThlY2QwZWU0YzExYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjNTMwMGE4MGYyZWU5NWRmODYzMzBmMjRlYWIzZjJlYjE0NDI5NjliNWUxYWI1ZDNlZDRlZjVhNzY2MGMwZmEifQ"
         }
       ]
@@ -93,7 +93,7 @@
       "statement": "Users have seven email notification preferences that default to true, are returned by /auth/me, and gate outbound emails without preventing in-app notification creation.",
       "evidence": [
         {
-          "resource": "repo://internal/model/model.go#L88-L101",
+          "resource": "repo://internal/model/model.go#L87-L100",
           "version": "repo-lines-v1:sha256:5dc20b7f1f4cd66ce4dfc8c9717de0510c738fe9d19afce7c44ee9c5fc47ad22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NzkyYzZkMjQxOWYyMDc2Y2I5Y2Q2NWNiODc3MTE4ZjU1MjZmZDVjYjdlOTY5YzQ5ZjgzZDI1NWI5YjA5YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMWU4NTNlMTNiNzEyZGE2YTdjNzI3YzcwMWM2YzcxY2IyODhjM2VkOWVmNmJhZjgzMTNmNjQ5NjkzNDBmMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlYTViMGFkODg1MmE4NDZlNDgzOTZjZTQxMWVhYmZkYWQyODk1ZDBkNWZkYjMwYmVkMWUwNDBjYWUzYjkxOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYTBlZGQ2MDEyMDhmYTQxZTUzZjhmYjk4ZThmMGZlNmRmOTEwOWVhYjM5NzM0NjQ2MjE2ZjY5ZjhiZmQzNjAifQ"
         },
         {
@@ -117,11 +117,11 @@
       "statement": "剧集域生成的追番站内通知与 Push 文案中的集数称呼经 episodeRefText 解析——单集自定义 label 非空时用它，否则「第N集」；label 非空时 metadata 额外携带 episodeLabel。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1412-L1459",
+          "resource": "repo://internal/handler/episodes.go#L1478-L1525",
           "version": "repo-lines-v1:sha256:829b8cc4435e85636045a1c72307259c1d5bf9193ffd4c03d43dac0a53384bf6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NGQ1NzkwYjBlYTllYjZmOTdjZGQ3ZTk0YTQ5MTAwYjI2ZGE2YjE0MzIxNTcyMjhlZDk5NzAwYzdhZGY5MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OGQxZDE5YzFmZmUyZWUzNDBlZWI5ZGQ5MGRhNzgwZjYwYzIxZTgwZjQ1ZDQ5ZWRiODU5YmRlN2JjZTkxZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZGExYTRlZmExMDgwZTU4MTE5MDM0NzE3NDg0ZDM5NzBmYmFlOGRkNmVmODFiMWY4ZmEyODUyNDRjNTkyYWUifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes.go#L1462-L1505",
+          "resource": "repo://internal/handler/episodes.go#L1528-L1571",
           "version": "repo-lines-v1:sha256:78a50fcb024ea1817697a92ea5ae66b52bcbe55fd53c1c90000acf9633337ad3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDczZGUyMGI4MzJjMTY1ZDM5ZDVkMzZlMjFiOTlhNzU2OTc3NTZlY2UwMmI5NTljODhmMzhkNzJiYjA5MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYmIyMDVlOGM1M2Q2MzBiNDZmY2UxMmJjYzQ4MTEzNjlmZDBkYTdiNWY3M2IyZGJkZTY2MTQwZTk0ZDU5MDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NTE0YjNlNjk2MTdiYzBhOGI1NWIwNjg2ZTYzZDE0MDAzMjAzYWNkYmE1NTBjMjU2OWJlMGMzMjkxN2YxNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyYTM1OWU4NDdiZTliMWVjODgxZDI1NWU3NTNjNjRhY2EzZGZiMzQ0MzRlODUyMDVmYTQ4ODQzYThlMmJjZTIifQ"
         }
       ]
@@ -153,6 +153,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:33:30.305Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

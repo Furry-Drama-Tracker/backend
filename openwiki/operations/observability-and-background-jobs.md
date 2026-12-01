@@ -32,8 +32,6 @@ sources:
     resource: repo://internal/model/authaudit.go
   - id: openwiki-source-8121abc37fb11ac1dc1948a2
     resource: repo://internal/repository/misc_repos.go
-  - id: openwiki-source-ebbcecfb3e8c07ba5e940ccd
-    resource: repo://internal/server/register_routes.go
   - id: openwiki-source-77e540df76c24affc46048e3
     resource: repo://internal/service/loginname.go
   - id: openwiki-source-540faaa12781d81a1f3eb2aa
@@ -42,10 +40,10 @@ sources:
     resource: repo://internal/service/password.go
   - id: openwiki-source-27784338c57fd749bd43470e
     resource: repo://internal/service/refresh.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 可观测性与后台任务
@@ -123,9 +121,14 @@ Gin 在开发环境使用 debug 模式，生产环境使用 release 模式。因
 |---|---|---|
 | 会话清理 | 每小时整点 | 把 `lastActiveAt` 超过 30 天的活跃会话标记为不活跃，写入 `revokeReason=expired` |
 | 已读通知清理 | 每天本地时间 03:00 | 删除超过 30 天的已读通知 |
-| 注销账号清理 | 每 6 小时，启动后首次延迟 6 小时 | 物理删除 `deletionRequestedAt` 超过 7 天宽限期的用户，并调用 `PurgeUserData` 级联清理 |
+| 注销账号清理 | 墙钟 `0 6-18/6 * * *`（每天 6/12/18 点整） | 物理删除 `deletionRequestedAt` 超过 7 天宽限期的用户，并调用 `PurgeUserData` 级联清理 |
 
-每个任务运行在独立 goroutine 中，先对齐到下一次执行时间，然后用 ticker 驱动。取消上下文会停止循环。启动后首次延迟 6 小时是为了避免升级/重启瞬间批量删除历史注销申请，给运维留出核查窗口。cron 包仍保留自动完结连载剧的 TODO。
+调度自 ADR-024 起改用 `github.com/robfig/cron/v3`，三个任务都以墙钟 cron spec 注册（`0 * * * *` / `0 3 * * *` / `0 6-18/6 * * *`，按进程本地时区解析），spec 是编译期常量，注册失败直接 panic（`mustAdd`）——写错 spec 属于编码错误，应在启动期暴露而不是静默不跑。
+
+- 与旧手写 `time.Timer` + `Ticker` 对齐循环的差别：墙钟 spec 重启不漂移、只在固定时刻触发。注销清理因此不再需要「启动后延迟 6 小时」的保护——升级/重启瞬间不会落在 6/12/18 点，也就不会批量删除历史注销申请。
+- 调度器挂了 `cron.WithChain(cron.Recover(...))`：单次任务 panic 只记日志，不终止调度器。
+- `StartSessions` 立即返回；`ctx` 取消时 `Stop()` 并等待在跑任务收尾（`<-c.Stop().Done()`），配合 `main` 的 10 秒优雅关停。
+- cron 包仍保留自动完结连载剧的 TODO；`/auto-status` 是它的手动等价物。
 
 通知 TTL 在索引包中还表达为 90 天索引，这与 cron 任务的 30 天已读清理是不同保留窗口。
 

@@ -1,19 +1,15 @@
 ---
 type: api-domain
 title: 工具与上传 API
-description: 共享图片与 SVG 上传校验与落盘安全（O_EXCL、剥离执行位）、用户名（登录名）改名与预检、静态上传服务、RSS 订阅、翻译提供方回退、整库备份导出/导入限制，以及通用分页契约。
+description: 共享图片上传校验与落盘安全（O_EXCL、剥离执行位）、SVG 上传链路删除后的静态服务、用户名（登录名）改名与预检、RSS 订阅、翻译提供方回退、整库备份导出/导入限制，以及通用分页契约。
 tags: [api, uploads, rss, translation, backup, pagination, login-name]
 sources:
   - id: openwiki-source-1649edbcafe0eab861fed46a
     resource: repo://internal/handler/backup.go
   - id: openwiki-source-f89e324c07065d291ea97e16
     resource: repo://internal/handler/episodes.go
-  - id: openwiki-source-72eac37f3c5cb254f4c498e7
-    resource: repo://internal/handler/icons.go
   - id: openwiki-source-12bf4f6da3684593b4c87988
     resource: repo://internal/handler/rss.go
-  - id: openwiki-source-eb2a947fd0238814b1b0335d
-    resource: repo://internal/handler/themes.go
   - id: openwiki-source-3a7c36409770ce04e5cdeef4
     resource: repo://internal/handler/translate.go
   - id: openwiki-source-98ac6fe2e30d23a1386f80db
@@ -30,14 +26,12 @@ sources:
     resource: repo://internal/server/app.go
   - id: openwiki-source-77e540df76c24affc46048e3
     resource: repo://internal/service/loginname.go
-  - id: openwiki-source-da80fdae2220fc6ad9a470b7
-    resource: repo://internal/upload/svg.go
   - id: openwiki-source-62a9837f2b45c92ae81ca775
     resource: repo://internal/upload/upload.go
-generated: { by: "zcode", at: "2026-11-16T17:33:30.305Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:33:30.305Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 上传、RSS、翻译、备份与分页
@@ -60,7 +54,7 @@ verified:
 - 目标文件用 `os.OpenFile(O_WRONLY|O_CREATE|O_EXCL)` 打开：文件名随机，正常不会冲突，同时避免覆盖已有文件或跟随符号链接。
 - 落盘后 `stripExecBits` 强制移除可执行位（Unix 为 `Mode() & ^0o111`，保留读写位；Windows 无 Unix 执行位，为空操作）。剥离失败会删除该文件并返回错误，避免留下未知权限的文件。
 
-返回 URL 为 `/uploads/<文件名>`。`maxBytes <= 0` 时默认 5 MB。调用方选择不同前缀与限制，例如封面 5 MB、壁纸与主题资源 8 MB、站点内容图片 5 MB。上传错误统一由调用方的 `abortUploadError` / `abortImageUploadError` 类辅助函数渲染：`ErrNoFile` 与各 `UploadError.Code` 被映射为带码信封（域内另有 `WAL0018`-`WAL0023`、`ICN0003`、`THM0075`-`THM0076` 等更细的域级码），不再走裸 500。
+返回 URL 为 `/uploads/<文件名>`。`maxBytes <= 0` 时默认 5 MB。调用方选择不同前缀与限制，例如封面 5 MB、壁纸与主题资源 8 MB、站点内容图片 5 MB。上传错误统一由调用方的 `abortUploadError` / `abortImageUploadError` 类辅助函数渲染：`ErrNoFile` 与各 `UploadError.Code` 被映射为带码信封（域内另有 `WAL0018`-`WAL0023`、`THM0078` 等更细的域级码），不再走裸 500。`ICN` 前缀的域级上传码已随图标子域删除（注册表留下空洞）。
 
 `RemoveFile` 只接受上传目录下单层路径段。空字符串、`.`、`..`、含分隔符的名称以及包含 `..` 的名称都会被拒绝，防止被污染的数据库值删除目录外文件。文件不存在视为成功。
 
@@ -78,23 +72,15 @@ handler 把 `UploadError` 代码翻译为固定用户消息：超限返回 400 �
 - `Content-Disposition: inline`
 - `Content-Security-Policy: default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox`
 
-只服务 `.jpg`、`.jpeg`、`.png`、`.gif`、`.webp`、`.svg` 六种扩展名，其他历史文件一律 404，避免上传目录中的 HTML/JS 被同源执行。沙箱 CSP 进一步保证直接打开 SVG 时脚本不会运行。
+只服务 `.jpg`、`.jpeg`、`.png`、`.gif`、`.webp`、`.svg` 六种扩展名，其他历史文件一律 404，避免上传目录中的 HTML/JS 被同源执行（`.svg` 自 2026-11 起只服务存量文件）。沙箱 CSP 进一步保证直接打开 SVG 时脚本不会运行。
 
 由于文件名是内容不可变的随机名，替换图片会产生新 URL，旧 URL 可以无限缓存。
 
-## SVG 图标
+## SVG 上传已移除
 
-SVG 上传走独立路径，因为它是文本且带脚本风险：
+`internal/upload/svg.go` 已在 2026-11（ADR-023）整文件删除：SVG 上传的扩展名/MIME/`<?xml` 开头/XML 结构化校验（禁 `script`、`foreignObject`、`on*` 事件、`javascript:` 等危险 URL、`DOCTYPE`/`ENTITY`）连同 `SaveSVG`/`SaveSVGHeader`/`SetIconsDir`/`IconsDir` 一起消失，`uploads/icons` 目录也不再由服务端创建。直接后果是同源服务用户上传 SVG 的存储型 XSS 面随功能一并消失——删除比 deny-list 清洗更彻底，而 SVG 清洗在 Go 生态没有成熟可替换库。
 
-- 最大 1 MB，请求体额外放宽 1 MB 以容纳 multipart 开销。
-- 扩展名必须为 `.svg`。
-- MIME 可为 `image/svg+xml` 或几种为拖拽上传容忍的 XML/纯文本/二进制类型。
-- 去掉 UTF-8 BOM 与首尾空白后，内容必须以 `<?xml` 或 `<svg` 开头。
-- 使用 XML 解析器做结构化校验：必须是单一 `<svg>` 根元素；拒绝 `script`、`foreignObject`、`iframe`、`object`、`embed`、`link`、`style`、`animate`、`set`、`discard`；拒绝 `on*` 事件属性、`javascript:`/`vbscript:`/`data:`/`file:` 等危险 URL 与 `@import`；拒绝 `DOCTYPE`/`ENTITY` 及非 `xml` 处理指令以防 XXE。`href`/`src` 只允许锚点、站内相对路径或 `http(s)`。
-
-文件写入 `IconsDir`（默认 `./uploads/icons`，可由配置覆盖），文件名为 `icon-<32 位 hex>.svg`，返回 URL 为 `/uploads/icons/<文件名>`。与图片落盘相同，`SaveSVGHeader` 同样使用 `O_EXCL` 打开并在写入后剥离执行位，失败即删除文件。静态上传路由只服务上传目录下的文件，因此自定义图标目录若在外部，需要自行挂载静态服务。
-
-注意：图标包上传端点（`POST /api/icons/upload` 与 `POST /api/themes/upload-icon`）当前已停用（路由注册被注释），SVG 保存路径仅为恢复上传时使用，详见 CMS 页面。Swagger 注解也已一并摘除——swag 以行内 `// *@` 规则命中注解，注释不掉只能删除；恢复时需连同路由注册与注解一起还原。
+静态服务的扩展名白名单仍保留 `.svg`，仅用于**存量**图标文件的兼容读取；服务端已无任何写入 SVG 的代码路径。一旦存量文件清理完毕，可考虑把 `.svg` 从白名单移除。
 
 ## 用户名（登录名）改名
 
@@ -169,5 +155,5 @@ HTTP 请求体限制对 `/api/backup/import` 单独放宽到 50 MB，且只对 J
 - [请求生命周期与中间件管线](../architecture/request-lifecycle.md)——请求体大小限制与静态路由位置。
 - [账号安全能力](../auth/account-security.md)——密码再认证与 2FA 策略。
 - [内容目录 API](content-catalog.md)——上传调用点。
-- [CMS 与站点内容 API](cms-and-site-content.md)——图标/主题图标上传端点的停用状态。
-- [部署与运行时](../operations/deployment-and-runtime.md)——上传与图标目录配置。
+- [CMS 与站点内容 API](cms-and-site-content.md)——主题收敛为单壁纸槽、图标子域删除后的 API 形状。
+- [部署与运行时](../operations/deployment-and-runtime.md)——上传目录配置与启动时创建的目录。

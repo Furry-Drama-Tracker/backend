@@ -1,7 +1,7 @@
 ---
 type: api-domain
 title: 内容目录 API
-description: 剧集与系列目录、审核门控的写入路径、观看计数与缓存，以及用户追番、收藏、收藏夹、历史与评分域的行为。
+description: 剧集与系列目录、审核门控的写入路径（含创作者写路由的 Altcha 门禁）、观看计数与缓存，以及用户追番、收藏、收藏夹、历史与评分域的行为。
 tags: [api, episodes, series, follows, favorites, folders, histories, ratings]
 sources:
   - id: openwiki-source-f89e324c07065d291ea97e16
@@ -20,10 +20,10 @@ sources:
     resource: repo://internal/model/episode.go
   - id: openwiki-source-7dbb03889219204710573384
     resource: repo://internal/model/misc.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 内容目录 API
@@ -67,6 +67,7 @@ verified:
 - 单集更新与删除同样校验归属：创作者只能操作其有权编辑的父剧集下的单集，越权返回 403。
 - `POST /episodes/:id/episodes`（创建单集）对必填字段做前置校验：`title` 为空（或非字符串）或 `episodeNumber` 字段缺失时，聚合为 400 `EPS0038`（mongoose 风格消息 ``Path `title` is required., …``；2026-11 之前该路径走 500 catch-all，ADR-021 修正）。
 - **创作者单集播放链接门禁**（2026-11，CWE-863）：单集集合没有审核字段（无 `pendingChanges` 等价物），创作者写入的 `platformLinks` 会绕过审核直接公开到已过审剧集的详情页并随追更通知/邮件广播。因此 `CreateSingle` 与 `UpdateSingle` 对 `role=creator` 且请求体携带非空 `platformLinks`（map 中任一非空字符串值）返回 403 `EPS0039`；空对象/缺省视为未提交，不影响清空语义；编号/标题/排期等常规字段与管理员操作不受限。
+- **创作者写路由的 Altcha 门禁**（2026-11）：三个会触发追更广播的创作者写路径都要求请求体携带 `altcha`——`PUT /episodes/:id`（失败 400 `EPS0042`）、`POST /episodes/:id/episodes`（`EPS0041`）、`PUT /episodes/:id/episodes/:episodeId`（`EPS0040`），消息统一为「验证码错误或已过期」，`x-dev-token` 匹配时绕过；校验器未注入（`nil`）时一律拒绝。门禁位置不同因而错误码优先级不同：`Update` 在确认剧集、记下 `oldCurrentEpisodes` 之后、字段清洗之前校验；`CreateSingle` 在归属校验之后、必填字段聚合（`EPS0038`）之前；`UpdateSingle` 读 body 后立刻校验，早于 `platformLinks` 清洗（`EPS0013`）与链接门禁（`EPS0039`）——即缺验证码时 400 会先于这些域内错误出现。
 - 创建与更新单集都接受 `episodeLabel` 并去除首尾空白后持久化，作为显示用序号；`episodeNumber` 仍是排序、`currentEpisodes` 计数与已看/新更新判断依据。
 - 创建与更新会校验资源地址：`coverImage` 必须是 `/uploads/` 或 `http(s)`，`platformLinks` 经过清洗，`qqGroupLink` 必须是 `http(s)`。
 

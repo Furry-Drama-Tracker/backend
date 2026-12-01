@@ -1,11 +1,11 @@
 ---
 type: api-domain
 title: 管理与审核 API
-description: 后台管理、剧集审核与回收站、举报、统计、分类管理、自动任务、版本历史与审计日志的角色门槛和副作用。
+description: 后台管理、剧集审核与回收站、举报（含 Altcha 门禁与 24 小时判重）、统计、分类管理、自动任务、版本历史与审计日志的角色门槛和副作用。
 tags: [api, admin, moderation, review, audit, statistics]
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 sources:
   - id: openwiki-source-85047375915a57a29b05d0cd
     resource: repo://cmd/useradmin/main.go
@@ -19,6 +19,8 @@ sources:
     resource: repo://internal/handler/episodes.go
   - id: openwiki-source-c8c9d34df7c2b365c89ecb02
     resource: repo://internal/handler/episodetrash.go
+  - id: openwiki-source-c71d9937fb8fe9a87857856e
+    resource: repo://internal/handler/feedback.go
   - id: openwiki-source-5892c79bee89b56ec4322f3f
     resource: repo://internal/handler/reports.go
   - id: openwiki-source-b9d3a8c329294b54d48d5a73
@@ -29,7 +31,7 @@ sources:
     resource: repo://internal/handler/versions.go
   - id: openwiki-source-54e2988cad872a1deb6494f6
     resource: repo://internal/repository/episode_trash.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 ---
 
 # 管理与审核 API
@@ -110,7 +112,15 @@ HTTP 层只暴露列表、版本日志、恢复与彻底删除，四者均为管
 
 ## 举报
 
-任何登录用户都可以举报 `episode` 或 `creator`。原因必须是 `inappropriate`、`copyright`、`spam`、`misleading` 或 `other`，描述限制为 2000 个 UTF-16 码元。同一举报者对同一目标的第二条待处理举报会以 `Already reported` 拒绝。
+任何登录用户都可以举报 `episode` 或 `creator`，请求体为 `targetType`/`targetId`/`reason`/`description`，并在 2026-11 起要求 `altcha` 载荷。创建路径的校验顺序本身就是契约（先廉价校验、再人机门槛、最后库查询）：
+
+1. 目标类型非 `episode`/`creator` → `RPT0001`；原因不在 `inappropriate`、`copyright`、`spam`、`misleading`、`other` 内 → `RPT0002`；描述超过 2000 个 UTF-16 码元 → `RPT0003`。
+2. **Altcha 人机校验**：`altcha` 载荷交给装配方注入的 `VerifyAltcha`（即 `service.AuthService.VerifyAltcha`）验证，失败或未注入（`nil`）时一律 400 `RPT0007`「验证码错误或已过期」——fail-closed，缺装配只会拒绝而不是放行。`x-dev-token` 与 `DEV_API_TOKEN` 匹配时由 `VerifyAltcha` 内部绕过（开发环境专用）。
+3. `targetId` 非法 hex 走固定契约：500 `Server error`（`EPS0037`），不是 400——Altcha 校验因此排在它之前，避免非法 id 探测绕过人机门槛。
+4. 同一举报者对同一目标的待处理举报重复 → 400 `Already reported`（`RPT0004`）。
+5. **同账号 24 小时内容判重**：key 为 `userID + reason + "\x00" + description` 的 SHA-256，窗口内重复返回 409 `RPT0008`「请勿重复提交相同的内容」。key 刻意**不含** `targetId`，因此「同一段文本刷不同目标」也会被拦（同目标重复已由第 4 步先拦），实现见 `contentDedup`：24 小时窗口、进程内 map、重启即清空、每 256 次判定清扫过期项——与 `email.TargetRate` 同属单实例部署模型。
+
+反馈提交（`POST /api/feedback`，见 [CMS 与站点内容 API](cms-and-site-content.md)）复用同一套防护与同一 `contentDedup` 类型：Altcha 失败 `FBK0014`（400），判重命中 `FBK0015`（409），key 为 `userID + sha256(content)`。
 
 列表与处理仅管理员可用。处理接受 `resolved` 或 `dismissed`（非法值返回 400 `RPT0005`，举报不存在返回 404 `RPT0006`），保存处理人与备注，并向举报者写入 `report_result` 通知。Web Push 是空实现，因此只送达站内通知。
 

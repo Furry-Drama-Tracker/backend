@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5aba020ec939f01d73aaf37b695d9039b8db547cc76b7b1ff84d6a64a1e224f3",
+  "pageVersion": "sha256:c317ecb88e73c9120eea728c26fc622dfdf1028635f33a18c4498170b385867b",
   "claims": [
     {
       "id": "claim_9d5c0f9d432440f1b13cc0b99d629064",
@@ -71,7 +71,7 @@
           "version": "repo-lines-v1:sha256:c89c1189b1d3f45339ca2c8e0680452d5f6f4f457330339d252a58064bd78de3:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlZjYxN2E1ZjgxNWNhYjRhZmM0NmFhYWVkYmEzMjNiZjY5MjcwMGYwZGRkYTg2ZDZjMmU2M2U4ZTI4NWY1YTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjgzODQ3ZjE5N2QyMTYxMDY2NzllNGIzYjRmNmE5NzgwM2ViMzQ2ZTdmOGU2ZmZmNWU4OWU4YTQ4NDhjODk4YjUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQwZWVjZTQwOGY1NmQyYThiMjc4ZGFmZWRmNjUzMDg5M2QwNjA1NDNlZWU3MTgyN2IzNzM2OGJkYmI3ZjYxMGUifQ"
         },
         {
-          "resource": "repo://internal/service/login.go#L125-L129",
+          "resource": "repo://internal/service/login.go#L136-L140",
           "version": "repo-lines-v1:sha256:f10dd78dc198da32695f1ef0fa1a03f9613051009e9d1e7a388f923aa5071b89:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDdmOTE5YzgzMjBhYTU5ZmFkZTJmYzRmMWFiODU0OTgwN2ViYzEzNzIyMDEyYjEyMmU5YjUxNmYxMjM2ZTE1MiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTcxZGRjNGRlMGE5OTc3MDdmNTJiNzE4ZTEwZDIzYmYzZmE0ZDMyZWNhZjI1YWUxMjhhMjRiOGY0YWMxZWY0NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTFkYTRiY2U1ZTA5NmFjMTFmMThiNzIyMTI0ZTdmMzkxNGM4N2M5ZDNjNDQwMWUzZDkzYmQ4OGM1YTlkMjRjZCJ9"
         },
         {
@@ -85,7 +85,7 @@
       "statement": "VAPID public key, private key, and subject are configurable through ini or environment variables, and the public key endpoint returns the key only when both public and private keys are configured, otherwise null.",
       "evidence": [
         {
-          "resource": "repo://internal/config/config.go#L139-L144",
+          "resource": "repo://internal/config/config.go#L136-L141",
           "version": "repo-lines-v1:sha256:40430e9d62dbbd0dd5944884e3b8dcbfe649edfdac18fd0fbc3fc69bf9f41d26:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODA5NjI3ZGZmZmRiM2UwYzMyMTFlZjVhMGE0YjM3MzQwMmQ1YTNhOTBhNDA5MzZkZjFjZDVhZWFmNzFhN2YzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNTM0OTdmMmM4MDBmMWU5ZGE3ODljZDhkYTEwNWYxOWY3ZTZkZWJmZDcwMWRjYzE3NTUzNTYzNDY5NGU4NjQ2OCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmRmNDU4NjA0YzI2Nzk1ODliMGMzNTVjZTVmNmU0ZGM2Y2FmYjgwYWY1MTZmNjQ0MDJmMzkzZGQzY2U1OWM5MCJ9"
         },
         {
@@ -99,7 +99,7 @@
       "statement": "The VAPID private key is never used because web push sending is a no-op placeholder in every domain.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/reports.go#L262-L271",
+          "resource": "repo://internal/handler/reports.go#L285-L294",
           "version": "repo-lines-v1:sha256:a9de898e15135c9aef0324fcac86c6daed0405cdd06a72dc60a4eb6bd35ac9c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNkMGYxMzJjZWRhMmUxODlhY2EyMTg2MWEwYzFkZDIxNDNkZGFhNmVjOTUxNTdmZWE1M2FkYWYwMDk2NWUyZjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         }
       ]
@@ -145,10 +145,32 @@
           "version": "repo-lines-v1:sha256:9cd5feb1685b6c9aa61d315cafb64905e585c0c593db82b6fd84f0ca2d2ccc65:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4ODc5OWYzY2Q5NzBhMTE4YTNlNWZiY2RlYThkMjFjZDA2NGRiZmY1NTRhMWIxNjExMTNiMTM2ZGUzZDhhMGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkwZDFiN2E0N2MxYjMyNTQwMjNlOWEzNTMzODRlNmNhZDNhNTE3NzE0YTYwMTRiMTAyNWE3NDM0ODc3MzgzZmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYzOWQ2YmE5MTgzMGJmZWZiOGY0ZWFhMzBmMjcyZmMxOThmNjgzNWE5NjMyNDAwODkwZTMxZGIwN2ZhODg2MzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjUyOGE2N2FjYzNhODI0NTM3YzhhNTUzZjg0ZGQ1ZjNhNzllNWQ3ZjA0M2E3MjRiNjU5MDhlNjAwODFlN2VlMDkifQ"
         }
       ]
+    },
+    {
+      "id": "claim_edd31de3e6d246b089b99ce86ed60f26",
+      "statement": "2026-11 起 Altcha 除了认证域与友链申请，还覆盖反馈（FBK0014）、举报（RPT0007）与三条触发追更广播的创作者剧集写路由（EPS0040/0041/0042），均由注入的 VerifyAltcha 在 handler 内校验，消息统一为「验证码错误或已过期」。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/episodes.go#L699-L706",
+          "version": "repo-lines-v1:sha256:a19978e53c069aae22c8fe4ad62d1b6fe584ff2cd1b5878abfdc7a9131a23753:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJhZWJlOTc2ZWQ2YTU5ODQ0OGViYTAwNDY3ZTViY2FlMWE0ZGJlZjExNWU4ZTIwYzZmMTI0NDU3M2Y3MGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzJhMWM4NWE0YzVkNmQ1ZDM0MTUyYjk1ZjJjZmI3MzY2MmFlN2MzM2VmNThjNmEzMmUxY2YxYTg3M2FjMDk4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5NmU5YzRiYmM3ZjNmYmI2OWMxYjdlMjMxZGUyZDRkMmJmYjk0ODU5YjU5OGUzNTI0ODdkZDA5Y2ZlNmU5MyJ9"
+        },
+        {
+          "resource": "repo://internal/handler/feedback.go#L100-L110",
+          "version": "repo-lines-v1:sha256:e2174865c6e5a68f5657f619eceeb42efa00b48522d8d7749337a2325793ccac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjBhYjAyODFjODA2ODIyY2E5NWZhZjJlNzJkNDNiYzFiMjdmOTYzNTY4YWZlYTgyZjkwNDQ4ZTY4M2I2NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NDg1ZmU3ZjRiNWY0ZmQ3YzE0Njk3YjA0MjFiMmUyOGQzMGU2NmM1MDdjNmQxNzI2OGM4YTJkYjU0ZmFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmOTU5ZmY2YzJlZTdlM2EwNGEyOWZhNDg2YmU5ZjlkMjUwYzEyODdhN2U1Mzc5YTdhNGIyYTNjYTE0NjljYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMWZiMmI1Njc1ZmMwY2IwNDk3MzQzYjdkZjViMWMxYTczZWVhOTZjMWFhYzZlMDJmNzBiZTJmMzY3ZjQzNGYifQ"
+        },
+        {
+          "resource": "repo://internal/handler/friendlinks.go#L92-L99",
+          "version": "repo-lines-v1:sha256:6b5cd01d0de5057e11b4fb825b264b6d47a9e1cb0cd5a320bcff671325165c3d:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYzY2YTM0MjQxZGZkN2RlMjIzODY1NjdkMTVlZTE3ZGVlYjJmZjk0ZjRiMTEzNDAxZWE3NjUzMmQyYTBkOTU3ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWRiYWNmMmM3N2U5MTRjODA2YjFiMDc4ZWViMzBkZmUxYWU1NmNkNWQwYTI1OWRlOWNkOWZhODM3OTVmMGQ4ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjZmYmZlNmUzZjA3MWNjODYwNzJjMzQyZWM4ZDQ2YzRjZTJiMWU4ODJhNGMzZWM5ODYyZGEyYTYyYTgzZmI2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiODYzM2NlZTBmN2EyNGQ1OTdhYjI4ZTk0ZTQ2NWYyZDVmNWEzMTVlNWViZGVjODE0OTU1MTM4NGZjZDdlMzE5YyJ9"
+        },
+        {
+          "resource": "repo://internal/handler/reports.go#L86-L91",
+          "version": "repo-lines-v1:sha256:06647ec3ecee9f983e8699ae43dcf6cd530258307b2524b77715b7f28ea5b55e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDkyZGNhMzJmYjJiNThlM2IxZDgzYmZjYjhkNGU3NzQzMzFkNmNmZDdkZDBlMTEwOTYyNGIyNzY1OWQzODY0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTU0MTg3MjFmOTdmM2Y3MjBlYzVhNWQ2OTAxY2Y5NzYzZDI3NmNjNmZkNGRkOTAzMGQ0OWIxNDliYTM3YzJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTZhZGNmNzkwNzQwMTI0M2M5NGM3NTI3MmNkYzlkODBjOTMwNmM2M2M5MjNkNjA4ZTFiNDExZTUyN2JkYmJiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVmYjkzMWUwZmQzOTU3OGQ1MzljNGM1MWM1NGZjNDJjOGVhZWEwOTRjYzBhOWFlY2JmN2Y1MzZmNmFjZmFhYyJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:33:30.305Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

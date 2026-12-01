@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d50fe4cb6637390e7a8debdc6055c86ed6bd5492eb0fdb997575dcb3d208f469",
+  "pageVersion": "sha256:36fc41ef4c247a3d438b8cba687d04b33933e5fb82ff07941990a5e429c9340c",
   "claims": [
     {
       "id": "claim_09482ef07d8a452c86d343f79cad3cfb",
@@ -75,7 +75,7 @@
       "statement": "Sessions store SHA-256 hex hashes of the refresh token, the access token, and the device token, along with device info, IP, activity timestamps, and an active flag, never the raw tokens; RotateRefresh re-checks passwordChangedAt after inserting the new session (startedAt taken before VerifyRefreshToken) and revokes the fresh session with password_changed when changed mid-rotation (401 AUT0110).",
       "evidence": [
         {
-          "resource": "repo://internal/model/model.go#L125-L146",
+          "resource": "repo://internal/model/model.go#L124-L145",
           "version": "repo-lines-v1:sha256:a8f197cb8044cff61c79518f5d1da7c1d795962b83930e628664c154461715ad:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ3MTk3ZGYxZjlhNDgyYzhkMWQzMTUwMmQxNDZlMWUzODFkOWE0MWNlMTVjZjQ0M2Q3YmE1ZjZkMWI2Y2NiOGUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMmQyYjE2MzA0NmE1MDg2MGM1NjAwZGRkZjUzMTA1ZWNiZWExMmJiYTE2N2IyZTkzMGYxZmM4YjMwNjVlYjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2YzU1NWMwZTczMjQ3NzFiN2EyYmRkNDQwODkyOWQ5Y2IyZDZjNjY5YWJjMWNlMTU1ODhjMjIyNmZmOTdhM2YiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU5ODA4YjgyOGZkYmYxMTE2Zjg1OTY5M2Y5MmJlMWRkZjA4YjBmZGMzZWY0MTExZDY0MDM5ZmYyMzgzZmM5OGEifQ"
         },
         {
@@ -89,7 +89,7 @@
       "statement": "会话清理任务每小时把 lastActiveAt 超过 30 天的活跃会话批量置为 inactive，并写入 revokeReason=expired；由 cmd/server 在监听前启动、关停时取消。",
       "evidence": [
         {
-          "resource": "repo://internal/cron/cron.go#L90-L100",
+          "resource": "repo://internal/cron/cron.go#L77-L87",
           "version": "repo-lines-v1:sha256:557ae28e8350700bd35245cf2b132e96172dbfd09454f74fd0452aa3aaaf8edf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1NDliNjRkZTg3ZDgzMWUxMDZmNWYyYzdhZGVjNTZiMTRlZDI1NTAxOTk3MWNiZjhmNzZmZmQ4YmJkYzZiN2EiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyZGJjODFiN2Y2NmE1OWNjZWRmYTc5NWNiM2RlMTFlNDUwYzY0ZWExMDg0YmZmNzcxOTM0NDU4MzZkNGEzODMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY3NmY3MDA4NmM1ZWE0Mzk5YzhmMWEzZTMyYjZiYjVhZTJiZTc5NDJkN2IwNzFjMDUxN2U3NWYyMDY0MjE4NGIifQ"
         },
         {
@@ -129,6 +129,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:33:30.305Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

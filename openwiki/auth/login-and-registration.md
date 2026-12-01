@@ -1,9 +1,11 @@
 ---
 type: auth-flow
 title: 注册与登录流程
-description: 注册与登录的有序校验分支、Altcha 工作量证明、登录标识符折叠（用户名/邮箱）、UID 发号、账号锁定、注销清理、验证码 Mint 防覆盖、带邮箱 OTP 方法的 2FA 挑战、设备令牌判定的新设备提醒，以及串联这些流程的内存验证码存储。
+description: 注册与登录的有序校验分支、Altcha 工作量证明、登录标识符折叠（用户名/邮箱）、UID 发号、账号锁定、注销清理、验证码 Mint 防覆盖、带邮箱 OTP 方法的 2FA 挑战（含 DEV0018 fail-closed）、设备令牌判定的新设备提醒与 mileusna UA 兜底口径，以及串联这些流程的内存验证码存储。
 tags: [auth, login, registration, altcha, identifier, 2fa, email-otp, device-token]
 sources:
+  - id: openwiki-source-23003eb756962feb57338738
+    resource: repo://internal/auth/parseuseragent.go
   - id: openwiki-source-6ca2ae0d44448102cf549f8a
     resource: repo://internal/code/store.go
   - id: openwiki-source-314bd77139a7d3c62ed804bf
@@ -22,10 +24,10 @@ sources:
     resource: repo://internal/service/password.go
   - id: openwiki-source-3f2309f0c3b4e4f8068472e9
     resource: repo://internal/service/register.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 注册与登录流程
@@ -97,6 +99,8 @@ handler 把结果映射为响应（错误分支走带码信封 `{message, error,
 - `IssueSession` 在每次登录成功时生成 256 位随机设备令牌，写入会话文档的 `deviceTokenHash`（sha256），并设置 httpOnly 的 `fdt-device` cookie（secure=生产、sameSite=lax、365 天）。
 - `isKnownDevice` 把请求 cookie 的哈希与该用户全部活跃会话的 `deviceTokenHash` 比对；未匹配时发新设备提醒邮件。
 - User-Agent 客户端完全可控、可枚举重放（CWE-290），只作展示字段，不再作为信任依据。旧会话无 `deviceTokenHash` 时不匹配（fail-closed），下次登录会收到一次提醒邮件——这是一次性的预期摩擦。
+- **UA 解析口径**（ADR-025）：`auth.ParseUserAgent` 基于 `github.com/mileusna/useragent`——设备类型按 `Tablet`/`Mobile` 二分（其余 `desktop`），浏览器名/版本、OS 名与版本直接取库输出，`DeviceModel` 仅对非桌面端取 `Device` 字段并截断到 50 rune。它是**兜底**：`BuildDeviceInfo` 优先采用前端上报的 `deviceInfo`，UA 解析只在客户端没上报时填充。mileusna 的 `OSVersion` 是字符串且 Windows 报 NT 版本号（Win11 显示 `10.0`），因此兜底口径与 UI 展示存在已知偏差。
+
 
 ## 账号锁定
 
@@ -109,7 +113,7 @@ handler 把结果映射为响应（错误分支走带码信封 `{message, error,
 `POST /auth/login-2fa` 接收 `identifier`（用户名或邮箱，兼容旧 `email` 字段）、`twoFactorChallenge`、`method` 与 `twoFactorToken`。它校验挑战令牌（五分钟、purpose `2fa-challenge`），按折叠标识符加载带 2FA 敏感字段的用户，确认挑战 subject 与用户匹配，重新检查锁定与邮箱验证，然后按 `method` 校验第二因素：
 
 - **`emailOtp`**——校验并一次性消费独立 `EmailOTPCodes` store 中的六位码（限五次尝试，码属他人按失败处理不留痕）。
-- **`totp`（默认）**——解密 secret 后接受有效 TOTP 或备份码。TOTP 命中的时间步通过 `users.twoFactorLastStep` 原子标记做一次性消费——同一步重复提交按校验失败处理并记录 `twofa_replay` 诊断事件（仅作用于本端点，“开启 2FA 用的码不能立刻用于登录”的体验不受影响）。使用过的备用码由 `auth.ConsumeBackupCode` 移除，剩余数组就地升级为哈希格式落库。
+- **`totp`（默认）**——解密 secret 后接受有效 TOTP 或备份码。解密失败（key 不符/密文损坏，含迁移遗漏的 `enc:`）返回 500 `DEV0018`，不再把空 secret 当作可跳过（ADR-024 fail-closed）。TOTP 命中的时间步通过 `users.twoFactorLastStep` 原子标记做一次性消费——同一步重复提交按校验失败处理并记录 `twofa_replay` 诊断事件（仅作用于本端点，“开启 2FA 用的码不能立刻用于登录”的体验不受影响）。使用过的备用码由 `auth.ConsumeBackupCode` 移除，剩余数组就地升级为哈希格式落库。
 
 失败名额在第二因素猜测前经 `TryIncLoginAttempts` 原子占用：占不到名额（配额耗尽或已锁定）在占用阶段即被 423 `DEV0016` 拒绝，不执行校验；任一方法校验失败仅返回 400 `DEV0017`——`rejectTwoFactor` 自 2026-11 ADR-022 起不再递增计数，重放路径同样计入已占名额。成功后登录态字段定点更新（`UpdateDeviceInfoAndLogin`，备份码消费单独定点落库），签发会话并按设备令牌判定发提醒邮件。
 

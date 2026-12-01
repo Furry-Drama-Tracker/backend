@@ -4,6 +4,8 @@ title: 快速开始
 description: neo-server 是什么、最短的构建与运行路径、无法启动时缺失的配置、认证排障入口 make diag，以及按任务查阅后续页面。
 tags: [quickstart, setup, navigation]
 sources:
+  - id: openwiki-source-4d1d392666be6dfdd7a91a2e
+    resource: repo://.github/workflows/release.yml
   - id: openwiki-source-0f6ed11169bd8e6b34b44280
     resource: repo://cmd/server/main.go
   - id: openwiki-source-85047375915a57a29b05d0cd
@@ -14,10 +16,12 @@ sources:
     resource: repo://internal/config/config.go
   - id: openwiki-source-da21c4a01f369bb3503d0dfb
     resource: repo://internal/handler/csrf.go
-  - id: openwiki-source-f89e324c07065d291ea97e16
-    resource: repo://internal/handler/episodes.go
+  - id: openwiki-source-c71d9937fb8fe9a87857856e
+    resource: repo://internal/handler/feedback.go
   - id: openwiki-source-7e5389f01ee56b40448faee1
     resource: repo://internal/handler/notifications.go
+  - id: openwiki-source-5892c79bee89b56ec4322f3f
+    resource: repo://internal/handler/reports.go
   - id: openwiki-source-a759557a449edc99daccb392
     resource: repo://internal/middleware/auth.go
   - id: openwiki-source-7106c8455bb73d12832c8523
@@ -28,10 +32,10 @@ sources:
     resource: repo://internal/service/login.go
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 快速开始
@@ -79,7 +83,7 @@ go test ./...    # 单元与集成测试；集成测试需要 127.0.0.1:27017 �
 go vet ./...
 ```
 
-`go test ./...` 是行为回归闸门，必须本地运行：CI（`.github/workflows/release.yml`）只做 8 目标交叉构建与滚动发布（main 推送覆盖 tag=latest 的 Release），不跑测试。
+`go test ./...` 是行为回归闸门。CI（`.github/workflows/release.yml`）的 `test` job 先跑 `go vet` + `go test -count=1`（mongod 由 `mongo:8` service 容器提供），构建 job 通过 `needs: test` 依赖它——因此推送到 main 的 8 目标交叉构建与滚动 Release 只从通过测试的代码产生。
 
 ## 接下来读什么
 
@@ -93,7 +97,7 @@ go vet ./...
 | 修改登录、刷新或鉴权行为 | [注册与登录流程](auth/login-and-registration.md)、[会话与令牌生命周期](auth/session-and-token-lifecycle.md)、[鉴权中间件与角色](auth/middleware-and-authorization.md) |
 | 修改密码、2FA、Passkey、用户名改名、邮箱或账号注销 | [账号安全能力](auth/account-security.md) |
 | 新增或修改内容、内容库或管理端点 | [内容目录 API](api/content-catalog.md)、[管理与审核 API](api/administration-and-moderation.md) |
-| 处理 CMS、主题、图标或创作者主页 | [CMS 与站点内容 API](api/cms-and-site-content.md) |
+| 处理 CMS、主题（单壁纸槽）或创作者主页 | [CMS 与站点内容 API](api/cms-and-site-content.md) |
 | 处理通知、SSE 或推送 | [通知与实时推送](api/notifications-and-realtime.md) |
 | 处理上传、RSS、翻译、备份、用户名改名端点或分页 | [工具与上传 API](api/utilities-and-uploads.md) |
 | 排查邮件投递 | [邮件发送](integrations/email-delivery.md) |
@@ -114,5 +118,7 @@ go vet ./...
 - 非 GET 请求需要 CSRF，419 表示 access 令牌过期。
 - Refresh 令牌带随机 `jti` 轮换；2 分钟并发宽限期外的重用会吊销全部会话（`/auth/refresh` 有独立的 60 次/15 分钟限流，不与 2FA 桶共享）。带 `jti` 的 access 令牌也会在会话失效后立即被拒绝。用户报"掉登录"时用 `make diag` 查会话吊销原因与认证事件。
 - IP 地域解析默认禁用（`IP_REGION_ENABLED`/`ip_region_enabled` 缺省 false，数据出境合规）：登录/注册不外呼，`LastLoginRegion` 记为「未知」；开启后按 `[security].ip_region_provider` 装配 aliyun 云市场 API 或 czdb 离线库并互相兜底（ADR-018）。代理标头信任策略由 `[server]` 的 `trust_proxy_headers`/`proxy_ip_headers`/`trusted_proxies` 配置装配。
-- 索引创建、六项数据迁移（含 email 稀疏唯一迁移 `email_unique_sparse_v1`）与会话/通知/注销账号清理 cron 都在启动时执行，但失败只告警；Web Push 发送仍是空实现。不要假设它们成功。
+- 索引创建、七项数据迁移（含 email 稀疏唯一 `email_unique_sparse_v1` 与 CBC→GCM 重加密 `fieldcrypto_gcm_v1`）与会话/通知/注销账号清理 cron 都在启动时执行，但失败只告警——包括 `fieldcrypto_gcm_v1` 的解密失败（服务仍会起来，2FA 使用时报 500，ADR-025 描述的「中断启动」并未实现）。调度用的是 `robfig/cron/v3` 墙钟 spec（注销清理在 6/12/18 点）。Web Push 发送仍是空实现。不要假设它们成功。
 - 验证码（含 2FA 邮件 OTP 独立 store）、Passkey 仪式会话、限流计数、剧集缓存与 SSE 连接状态是进程本地的，多实例部署需要共享存储。
+- **图标子域已删除**（2026-11 ADR-023）：`/api/icons` 全部端点、`IconsDir`/`ICONS_DIR`/`icons_dir` 配置、`internal/upload/svg.go` 与主题图标槽一并移除，主题只剩壁纸单槽；前端图标改用 Font Awesome。存量 `icons` 集合与 `uploads/icons/` 文件失去服务端读取/回收通道，需要时手工清理。
+- **Altcha 覆盖到用户提交面**（2026-11）：除注册/登录/密码找回/友链申请外，反馈（`FBK0014`）、举报（`RPT0007`）与三条会触发追更邮件广播的创作者剧集写路由（`EPS0040`-`EPS0042`）也要求 `altcha` 载荷，缺失即 400；开发环境用 `x-dev-token` 绕过。反馈与举报另有同账号 24 小时内容判重（`FBK0015`/`RPT0008`，409）。

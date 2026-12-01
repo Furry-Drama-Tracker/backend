@@ -25,7 +25,7 @@ sources:
 generated: { by: "zcode", at: "2026-11-16T17:33:30.305Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:33:30.305Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 鉴权中间件与角色

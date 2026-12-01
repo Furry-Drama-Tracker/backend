@@ -4,6 +4,8 @@ title: 请求生命周期与中间件管线
 description: 固定的 Gin 中间件顺序、引擎级客户端 IP 识别装配、请求体解析与清洗、CSRF 校验、限流挂载语义与 429 诊断日志、单前缀路由、静态上传，以及错误实际如何到达客户端。
 tags: [http, middleware, gin, rate-limiting, csrf, routing]
 sources:
+  - id: openwiki-source-c71d9937fb8fe9a87857856e
+    resource: repo://internal/handler/feedback.go
   - id: openwiki-source-8cc3b2cd34ec48fbcbb82fd1
     resource: repo://internal/middleware/apitracker.go
   - id: openwiki-source-dbaf2c53f5cefea8a8bb2ff3
@@ -24,10 +26,10 @@ sources:
     resource: repo://internal/server/app.go
   - id: openwiki-source-ebbcecfb3e8c07ba5e940ccd
     resource: repo://internal/server/register_routes.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 请求生命周期与中间件管线
@@ -160,6 +162,14 @@ panic 恢复用 `gin.CustomRecovery` 替换了 gin 默认的纯文本 500（后�
 `router.Mount(parent, "/x", register)` 只调用一次 `register(parent.Group("/x"))`，把领域 handler 注册到 `/api/x`。不存在 `/api/v1` 镜像，也不注入 `Deprecation`/`Sunset` 头（ADR-010 记录了这一破坏性变更）。`router.Mount` 的测试锁定 `/api/v1/ping` 必须返回 404，防止镜像被重新引入。
 
 领域 handler 常把根路径注册两次（`""` 与 `"/"`），以避免 Gin 自动尾斜杠重定向，因为接口契约要求两种形式都直接匹配而不返回 307。
+
+### 人机校验（Altcha）不在管线上
+
+Altcha 不是中间件、也不是路由守卫，而是**注入到 handler 的函数字段**：`RegisterRoutes` 把 `svc.VerifyAltcha`（`service.AuthService` 的方法，内部含 `x-dev-token` 开发口令绕过）作为构造参数传给 `NewEpisodes`、`NewReports`、`NewFeedback`、`NewFriendLinks` 等容器，由各 handler 在业务校验序列的特定位置显式调用。因此：
+
+- 校验位置由每个 handler 自己决定，错误码也分域（`EPS0040`-`EPS0042`、`RPT0007`、`FBK0014`、`FLK…`），不像限流那样统一在组上；
+- 装配遗漏是**静默的但 fail-closed**——所有调用点都写成 `h.VerifyAltcha == nil || !h.VerifyAltcha(...)`，没注入就一律拒绝，不会裸奔；
+- 新增需要人机门槛的写路由时，必须同时改构造函数签名、`register_routes.go` 装配与 handler 内的调用点，不能只挂中间件。
 
 ## 静态上传
 

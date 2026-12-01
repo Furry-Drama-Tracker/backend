@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1334669f48bfbb7e69a0d8da344f24f45fc669895fe123c2e8d3b1f2db37013c",
+  "pageVersion": "sha256:e6bb71aef10597caa64a9f5239d02700f9c0ad93b71e7c3234d3e6229955f03a",
   "claims": [
     {
       "id": "claim_5dbfb384331346708453099adf64485f",
@@ -33,16 +33,6 @@
         {
           "resource": "repo://internal/server/app.go#L161-L167",
           "version": "repo-lines-v1:sha256:8704e6976ebc601c9785cf2f5556e081efad1c2e6ba788c92df17933b881e311:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTYxMWJjZGJjMzY5ZTBkNTkwMzVkZWUyNWIxODJhYWZmNjExMDMyMmY5ZDMwMDdmZWNmZTJiNTExNTFlZjk3ZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYWFlNTM2MjBkODUxNDEzMWM1NWY2NGZmMGFjMmYxNDgzNTM3M2RkNTNmZDM5MThhNzcyYzg4ZmNlZGRkNjVmMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmI2NjViYmYxOWEwNDE5NzFhODU3Y2E2Mzg3M2NhNDY3MDA3MDBhZTA4ZTFiZTBiZWIyMGY1YTAyNzRmZTllYyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzZiYTFjODdmMGZkN2YxZDAyOTY5MmZlYTlhZWJiNDAwMjQxNGNiMDJiYWVkY2E4OTU4MjdmY2FkZDBhMzEzZCJ9"
-        }
-      ]
-    },
-    {
-      "id": "claim_3308c0ce1d3a47c2b2d14dbcf7ccc8ef",
-      "statement": "SVG icon uploads are limited to 1 MB, require the .svg extension, must start with an XML or svg declaration, and are validated by an XML parser that rejects forbidden elements, event attributes, dangerous URLs, and DOCTYPE/ENTITY declarations.",
-      "evidence": [
-        {
-          "resource": "repo://internal/upload/svg.go#L24-L138",
-          "version": "repo-lines-v1:sha256:4e98e74b1bfd1ba5af08576fe71e7c76c6f0bead5a2897b34100c9d8d787794a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTE1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIyOTJlMTNkZWY1YjJlMThhNjEyODBjNGU1ODFlMmZhZjc2YzI2Y2ZkNDQ4M2VkN2ExMmJmNTg2Nzc1ZTg4MDE4IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxYWIzOTY3NThkOGY2NWVhYjY1Y2E2ZGRiMzk4ZGZkOTcwNTk2NzhlMzQ3NjNlOTE1ZTM4MzBjYTYxNmQ5YzkyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJkNTJjOTUyNGI0OGNiZjhiYWFjOGNjODc3ZWM1NzUxZmFmNGViY2NkMDBhOWRhZWYyZGIwNGJhODk5NzZkNTBmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI5Y2ExZjBlZmZkYzU3MWU0YTQ3M2JhM2JkNzJhOTQzMTcxZDNlNDUzYzU0YTVjNTcwMzg1Y2FjMDgxMzQ5MTk1In0"
         }
       ]
     },
@@ -123,7 +113,7 @@
       "statement": "RSS 单集条目标题中的集数称呼经 episodeRefText 解析（自定义 label 优先，回退「第N集」）；剧集条目标题仍使用 currentEpisodes 数字（「更新至第N集」）。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1877-L1884",
+          "resource": "repo://internal/handler/episodes.go#L1945-L1952",
           "version": "repo-lines-v1:sha256:ae3e940214500a4760f082232d38ae176d2a8d56d008bf342766aa873df0da0b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU5N2Q5Yjc3MmMxNDgyMTI5ZTYxYjRkYmYzM2FkNDhiNzkxYjY3MDNjYWJmNjJlMDI1ODJhMDM3MGJlNGQ3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ1NjU1ODJiZmU4YzEzOTczNThjODg5OTkyN2M3NmJlNzkyYTBjODNkN2MwNDI4ZWJmOWQyZjY3YWUzZmVkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE5ZDc1NWEyYWMzODkxNjAwMGYyOGI2YWFiZTU3NTA0OGEyYzEzYWQ2MDBhZjkzNWE5ODM1NjQ3Y2FmZGRmZCJ9"
         },
         {
@@ -139,16 +129,6 @@
         {
           "resource": "repo://internal/upload/upload.go#L135-L164",
           "version": "repo-lines-v1:sha256:440bcd59ba2f2c125f39e14df112f23ea526d349e515d9433efa91da85ad9236:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIyNmFmZWJlYmYzMWY0MGUwNWFkYTIzYzNiZTVhODljYzYwNWVjYTc0YTFhZWU4YmZhMmE1NjJiOGMwMjQ0NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzYjE3MTlmNmNjMGM3OGQ4MmMzMjdiMzUzNDU5ZDU1YWNhMjIwMWE1OGNhMDJlYmNkZWY4YmZkZjU2NjQ4YmMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImE3OTU3YTcwY2U4ZTUwNGNlZjU0ZTMxZWU5Yjk1YjA4ZjZjODg5MjM1MzRjNjVlZjE2NDEzZmNjYmM2N2Q4MDIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhkYWUzYjNiZDNkMjZhNzQ5YzI1YTQ4ZTk0NjBhOWY0ODQwOTU3OGU0YzA3YjEzYmUxMzU3OGM3OWI0ZGU5NjUifQ"
-        }
-      ]
-    },
-    {
-      "id": "claim_d45154a8a82144c398a996b3d4b82874",
-      "statement": "SVG 保存路径 SaveSVGHeader 同样使用 O_EXCL 打开目标文件并在写入后剥离执行位，失败即删除文件；图标包上传端点停用期间该路径仅在恢复上传时使用。",
-      "evidence": [
-        {
-          "resource": "repo://internal/upload/svg.go#L170-L195",
-          "version": "repo-lines-v1:sha256:c603765137df8cb48b31ab308b84ebafd6e3749121608adfe1908ab9508ca404:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MWYwYzMyYWIzNWY2N2JkN2YyMGQwNGY2OGFlZDk5YzMzZDBlNzg2Y2Q4NjI5ZmM0MzAyMjRkM2I4ZmE1MmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiN2MzYWZhMzZkMWUwMjY2ZmMzNDYwNWM5MmQxMWJlNTk0Y2Y2ODViNmIzZTkxYmZhYjA5YzRlN2M2YzllYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5ODlmMzk2NThjZjc0MTAyOTE1NGQ3ZGU0MjU3MWIzODM2NWM0NjNlNmY1ZTllNTZhNGNmNDJiZTg5ZDk3NzEifQ"
         }
       ]
     },
@@ -185,22 +165,22 @@
       ]
     },
     {
-      "id": "claim_8e5cf13e3dba4d648526ffed0d9cfaaf",
-      "statement": "图标包上传端点（POST /api/icons/upload 与 POST /api/themes/upload-icon）保持停用（路由注册被注释），且 Swagger 注解已一并摘除——swag 以行内 `// *@` 规则命中注解，注释不掉只能删除；恢复时需连同路由注册与注解一起还原。",
+      "id": "claim_2ed66218ee30440683b3e8f42046f737",
+      "statement": "SVG 上传链路已整文件删除（internal/upload/svg.go 与 IconsDir/SetIconsDir 均不存在），uploads/icons 不再创建，但静态服务仍将 .svg 列入白名单以兼容存量文件并用 sandbox CSP 禁止脚本执行。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/icons.go#L167-L222",
-          "version": "repo-lines-v1:sha256:211e2c14fdd9ff4e4ac252d23b03a3ff72d491c03800ea730bbe3e1362ad0032:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMzNTUzMDI5MTU4Nzg3OTYzNzk2NjhkNzM2MjZjMzk1ODA1ZTdlNmFhMjYwMzkyMzk5NWMxMzRlY2FhZGEzYjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5MThjZDYxNGM5OGZjZGM2MGEwZTY4MjdiZjg4MDQ4MDU5ODRhNjAzMTAzOWI2MDIwMDgwOGM2Y2MzNzAzM2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRmNTlmNmRjYTc5MmVkMWZmNmZlNmVjM2RlNGE2OTY2MzA3YzRiYzlkN2Q1NWZjZDA0OTdiMzIzZTg2Njk4NmMifQ"
+          "resource": "repo://internal/server/app.go#L188-L212",
+          "version": "repo-lines-v1:sha256:90b3c286408e9be0d8a87387e83d3c865eaaf9481dbd947c4389790f2014621b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIzOWJlOTMxNDJmNzNmOTdiZjdkNWRjMGI1MjRmNjRjN2Y2ODYwMzJiNmE3ZTg0Y2FiMWZjM2Y2YWI3MjQzY2IiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI2ZWMyZGM2MjhmZWY4M2UzZjYwYzRmMWRlNWVhMmJiNzc1ZmZhMDAyZjRmNjVjYTg0ZWU4ZDEwOTU0NGEwMmYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU5YzEyYzI4ZDFmMzBkNGViMTc0NmJkMmM0ZDVkOGU4MjZhZmRlOWQ0ZTcwYmI3OGI1M2VhYTg0ZDBkZWJmYWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjZGU2MGUyNGE1ZWM2ZTlkNmU3MjMxYTJhOTg1ZDVlMGFkYWRjMDk3MTE5NmUwMDliMDExZWI4YWI1ZTVhYzcifQ"
         },
         {
-          "resource": "repo://internal/handler/themes.go#L1247-L1262",
-          "version": "repo-lines-v1:sha256:e42c83cb4521ab0dbdb66b644ac75fbcfc20c0653386ab1ce3f20a0740bcedd4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzNDM3MWI1ZTc2MmU3OThiZTkyZjdmZWMwM2M0MmJlYWQyNDYzMWQ3ZTRjYTEwYjQxZmM4MzEzZDA4ZWFiYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE4ZDUzNzM3M2Y4ZjA5MWM2ZTFlOTI1YTcxYTcyYzcxZWFiMWYwNDYxNmFlNGRmOTBkMDI4NDQ3ZDUzNjhmNDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFiYjMxMWRiZmRhZmU2ZmUxZmQ2Y2JjY2I4ZTY1MGFlOTVlNzRiYTQ0YzJjMTNiOTY2ZGM1NGMyMzY5MWI2MDEifQ"
+          "resource": "repo://internal/upload/upload.go",
+          "version": "repo-file-v1:sha256:b070dfb2e5833c4e1e718d30fd71689ed76608f07ea8b4717b5047c6d4c8dab4"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-16T17:33:30.305Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

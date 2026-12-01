@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a4d43f9f104078c8ad89e744d06733dcc123a93bf1dd43b5d5129ac758449717",
+  "pageVersion": "sha256:259fa8186f0d80c8a09b6f8245f097c055fbee00c358f5a0b620a223852de002",
   "claims": [
     {
       "id": "claim_3dc757f78d214ae8806c94eae0464b20",
@@ -14,11 +14,11 @@
     },
     {
       "id": "claim_e2a355e81fe04f5ea23414c0865efa09",
-      "statement": "Sensitive fields use AES-256-CBC with a key derived as sha256 of ENCRYPTION_KEY when set or JWT_SECRET otherwise, and are stored as enc:iv:ct with a random 16-byte IV; empty and already-encrypted values pass through.",
+      "statement": "敏感字段使用 AES-256-GCM（enc2:nonce:ct，nonce 12 字节），key 为 sha256(ENCRYPTION_KEY 或 JWT_SECRET) 的 hex；EncryptField/DecryptField 返回 (string,error) 且 fail-closed，空值与 enc2: 前缀幂等，无前缀明文透传，enc: 前缀直接报错并提示跑 fieldcrypto_gcm_v1 迁移。",
       "evidence": [
         {
-          "resource": "repo://internal/auth/fieldcrypto.go#L17-L101",
-          "version": "repo-lines-v1:sha256:313d35226e0281150be33961b6bba86ee5487f3055e7fcc2d21c076e377fa217:eyJzZWxlY3RlZExpbmVDb3VudCI6ODUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYmZjMDAwZmMwNmJlMzlmMzg2YzJjYmE1NGRhYjEyYWEzY2Q0YjhmNzMxZWQyNDg2ZWZiNWFiYzNlZTUwMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImQzZDVjNDA5NGE4N2QyMjI4MzAyYTgyYzc4MTUwMDFlYTQ2YThhZTdhZjIyZmZmNDk0MjJlZTI2Y2E3ZTkzYWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImY2YTA4ZjQxOTJlM2NjOWFkOWI0MDliMDgzZmIxNGYwYTRiODU2YWI1ZmEyYThmMzVjYzVmMDUwZDNhNGNkZDMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyODBhY2E2MGNjYzJjYmYzZWJjMjhiNGJmMzI0MzZmZDNkNTA2ZWYzZDZkNjg0ZmI3N2MxZTllOWMxM2Q5ZmMifQ"
+          "resource": "repo://internal/auth/fieldcrypto.go#L17-L110",
+          "version": "repo-lines-v1:sha256:ce17df24599e61ce7fa94b89c130eef12d75387bc2d8ba9c88252e54fc7a97d9:eyJzZWxlY3RlZExpbmVDb3VudCI6OTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBlMzFmNzQ2Zjk0YjQ4MGQ1YmNhMmE1ZjYzMTU4MmYzMjA0Njk4MTNjY2VhMTk3YTRjMGYxYTdjODRmYWNkODIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhZTZiYzE2NzgwZjBhMGJhMzEzYzdhMmI0YmJiZjZjNDE3ZjVjN2QxZGQ3NWUzZmMwMmU4YzhiYjAwNWYwNWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU0NGY4NTIwMDhiMjM2YzU4OTVmOWRkMDEyNjU0YzFkOGJkYmRlNGRiNGM4N2Y0YWJmYmVlM2Q3Yjc5ZGU3NmMifQ"
         }
       ]
     },
@@ -90,11 +90,11 @@
     },
     {
       "id": "claim_b573011e22e344df89c0f3f0b64b9d9d",
-      "statement": "Account deletion records a seven-day grace deadline; a cron job purges expired requests every six hours with the first run delayed six hours after startup, and a login attempted after the deadline also purges the user through the shared best-effort PurgeUserData cascade before returning a generic credential error.",
+      "statement": "Account deletion records a seven-day grace deadline; the cleanup job runs on the wall-clock spec 0 6-18/6 * * * (06:00/12:00/18:00 local, robfig/cron) instead of a six-hour ticker delayed six hours after startup, and a login attempted after the deadline also purges the user through the shared best-effort PurgeUserData cascade.",
       "evidence": [
         {
-          "resource": "repo://internal/cron/cron.go#L39-L53",
-          "version": "repo-lines-v1:sha256:53beb46a97e9fc68658ec177291432e9b4ae52c82485db5e99e6cbfc2d5789af:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZWUwYjI1NmFkNmU2NzIxYTM3ZjE4MWZhZmQxMjRhNjJlNmMyNjFhZGY1NTZhN2IyMjJlOGFjNDQ5NDU0ZGEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjFiZTllNzAxZjQ4ZTU4ZTc3NWUxZGI4NDRlZWJiYTFiN2NjZmE1ZmZhMTBiNjA2M2NiM2M4YTJjMDM0ZjVlZGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJjYjkwMzhmODYzYzYxNjA2N2Y0YjJhMDUxYTkxNjMwZTkzZjljMGYxNTViZDlhOGVjMWZkNWRmMmM3MzJhMzYifQ"
+          "resource": "repo://internal/cron/cron.go#L26-L70",
+          "version": "repo-lines-v1:sha256:e82ea1e7308f24af200ceb0745c953d6a5b221dcd4f211bc8e55d7bd45d003a2:eyJzZWxlY3RlZExpbmVDb3VudCI6NDUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2MGFjNTBkZTU3Yjc5MDAxOGM5YTA0MTgxN2IzMWM5NzUyZTBhYjY3NDU2M2Y1NWUwYTc4YWZmOWU0NzE4ZWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjNhN2QyNDZiZjEwZWQ3MTQ3MWRiMzAyYmE4NTExZTE2NTczNzU0NGYzNWFmYTA5NjE4ZjdlZGY4ZDkxZjU0ZjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjY1N2I0NjcyYjI5ZWRiMTZiODRmZDExODhmZGY2ZGU2N2U3MmFiZTY3NzU5NmE5YTQ4ODI2ZmZkNzY5ZDU1YjQifQ"
         },
         {
           "resource": "repo://internal/service/account.go#L21-L58",
@@ -103,10 +103,6 @@
         {
           "resource": "repo://internal/service/login.go#L68-L76",
           "version": "repo-lines-v1:sha256:60221b6642ce95081fb56e48e0b841a364ef84df038348a2037d0b1f86d32ad2:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYTdiODA0YzIxMTkyYWE5YzRjZTFjNDVlZmQ1YzNlZTkzNDMzNWJlZTZjMmE0OTRlMTUxOGQzM2E0NjMzYjVkMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMDlhYmE4MDRjZmRjZDFhMDAwMjQxNzViN2RkM2IxMTBmMTk4ODEwMzkwZGEwNjQxMzgyNDk3NTBmNGE3MWU4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmY2NDE3NDAwZThhZWY1YWQ2ZWNlYTc5ZWEyOWRmY2Y1ODNhMTY0NTJiN2Y1YzA1ZTMxMzFkYWFkY2IzNzYwMSJ9"
-        },
-        {
-          "resource": "repo://internal/service/purge.go#L14-L30",
-          "version": "repo-lines-v1:sha256:ed145f8c1f1960b67a235b28c86913736784c19e8976e148a7ae3b0914966644:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZlNDM1NThmNDY5Nzk5OTUwOTJiMzM4MWM4MTQxMmM1ZWY3Njc3YjM3Mjc2NWEwNjNlNjQ0ZGIzMWU4ZWRhMmUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmYjNhMTQ2MjUxY2JmZDUyNTcxMzU0Y2I4OWJjMTE0NmQxNzEyNDlhM2MzMjMwOTFkMDJjODQyNjVjZGE3OTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkzZDc2Mzc0YTcwOGQ5MGUzMmRkNTg4ODE0ZWM4YjI1ZjkwODUzYmNhNTQ3NGNmZDc1YjkxNDUxMjEwYzI4MjkifQ"
         }
       ]
     },
@@ -126,37 +122,33 @@
     },
     {
       "id": "claim_2daf5de21f734446a0cffd64617f85e0",
-      "statement": "开启 2FA 需密码再认证（currentPassword + reauthPassword，2026-11 起）且已纳入 TwoFactorSpec 限流；生成并存储 secret（AES 加密）与备用码（bc:<sha256> 单向哈希）但仍保持关闭直到 verify-enable 验证有效 TOTP；已启用时 /2fa/enable 直接返回 400（旧实现会把 twoFactorEnabled 写回 false）；disable/verify 使用 auth.ConsumeBackupCode 消费命中的备用码，剩余数组就地升级为哈希格式落库；enable 响应同时返回内部 base64 的 secret 与 Base32 的 secretBase32（otpauth 规范要求）。",
+      "statement": "开启 2FA 需密码再认证且已纳入 TwoFactorSpec 限流；生成并存储 secret（AES-GCM 加密，失败报 TFA0017）与备用码（bc:<sha256>）但仍保持关闭直到 verify-enable 验证有效 TOTP；已启用时 /2fa/enable 直接返回 400；disable/verify 使用 auth.ConsumeBackupCode 消费命中备用码并把剩余数组就地升级为哈希格式；enable 响应同时返回 base64 secret 与 Base32 secretBase32。",
       "evidence": [
         {
           "resource": "repo://internal/auth/backupcode.go#L23-L64",
-          "version": "repo-lines-v1:sha256:4542fbff0b7806211ff6f6e5fefd105d17527ccb9cf59e190eb12dbaacdbfe46:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMjc1Mjc1NDZlMzIzYTZkZTJjMjA2MDg5YmI3ZTQyMjkzNzQ0ODNjYjA2MDkxZWY0YjZmNjhmOGFjNGRmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzMmMyZDg3OTVjMWQ5ZTRiZDVkMmFmMTkwNjViYzcwYmIxMWNjNzIyMjc1ODc4ZmI5MjQ2YTk1MmYwNzY2ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI4Njg5NWM3MzRkMTA2NzczNGQwOGEyODE1YWEyNmIzNDZiY2M1OTgxZTFlMDliMzlhZjdiNjJhNmJiMDZhMGQifQ"
+          "version": "repo-lines-v1:sha256:5802b6d4c5030018a10cac6f125f95026dd07159ca68fe6eb440dd049f456c0e:eyJzZWxlY3RlZExpbmVDb3VudCI6NDIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxMjc1Mjc1NDZlMzIzYTZkZTJjMjA2MDg5YmI3ZTQyMjkzNzQ0ODNjYjA2MDkxZWY0YjZmNjhmOGFjNGRmYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMDViZWM3YWQ5YjQ3MWEyMzgwNGRiZGE5NWJmYWFmMWQzYmVjYzQwNDFmYzhlM2Q0YzEyYTQwNmU0YzRhOTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImEzMmMyZDg3OTVjMWQ5ZTRiZDVkMmFmMTkwNjViYzcwYmIxMWNjNzIyMjc1ODc4ZmI5MjQ2YTk1MmYwNzY2ZGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE4OGI5ODIyY2YxM2YwNDFiODZlOGRiZTNkNWNmOGQ4YTIzMzU0YmVhMTdkMTI2ZGZkZWU2NDYxZTIyMmUxOWUifQ"
         },
         {
-          "resource": "repo://internal/handler/twofactor.go#L24-L83",
-          "version": "repo-lines-v1:sha256:168afca328e5d24eb90c27fdf656fc5c08df331962ab598e3ad3dcb4f21c5768:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODZjMmMxOGU0ZGM0NDc5N2U0YTJmMzgyNmIwNDNjNWQ0YzY3ZDM2YTIzNjBjMWEyMzY0YTE3ODY4YzE2NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYjRkMGViNjA5Njc4ZGQ2NTEwNTM4ZjQxZjk3NjhmMjUzYzEyZTkxYjcyNDE0MzA1YWYyNTk4MjhhMmYwODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNDAzZWY4MmYxNjZjMDNjYWU4YWY1NDcyOWQ1MjgwZmRkMjE0ZjNjOWU3OGI5ZjllNWM1YTFhYWMxZmY0NzQifQ"
+          "resource": "repo://internal/handler/twofactor.go#L27-L97",
+          "version": "repo-lines-v1:sha256:904644862b8922524cb83beb33cc00e4d1afd96e061cb639b9b1a20be30be758:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZDJkYzFiNDUxMjdmNjhmMTRkODM1NDRkMzYzMWU1ZjYxMjczZjk4M2YwOTBmYjdjN2I4ZGZmNjY5MzJkM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYTZkMjFkN2YyNmE4MDI0NWMyZTVlNDI3ODQ3YWFkOWQ3OTQ2YzhlYWJjOGVkNTcxOGExY2I5OTM4YTU4YzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5M2M5YzQxMDM1NjRhYWE1OWFjZTliNGRkMDE4ZTcxMTExZDI1NDNkYmRiNTQ2NTZmYmJkYWJmZTYzZjNmYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwMjRjNmUwMDNhNDhhNzA1NGMzOGNkMDZhN2U5ZWMyZGI4NWNkNmQ3YjRiOWM4ZGQ1NWU2NzI0YzIwNjQ0Y2EifQ"
         },
         {
-          "resource": "repo://internal/handler/twofactor.go#L84-L183",
-          "version": "repo-lines-v1:sha256:a525b9372fa5f2abea72a0ac5fc36e2276d8be253e6310dfc0cc1f635d625cc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhYjM1MDM5NDI2NjdlOTYzMjhlNWY1NzFiZGI4MTgyOWM4Yjc4ZGQyYjA3ZjBmNDgyMTJmZDk5ODFmMDMwMGQ5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMTA4NDViYjgwOTU0MDNkMWNhOTZhMTg0MTlkOTU3YTNlYjhlN2RlNmE0MDQ5Y2ZmYjRjMDlkY2Y3ODUxZmYxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5M2M4Yzg3ZTU3ODRmN2JjNmQ0YTUyZDU0OWE3ZGY0NzBmOTJhMTRjYmE3ZDc5MTViOWVhY2VjOTNmNjY1MTcxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjM2Q5OGRmMDgyZTNjNzlkOTc2Yjg3NjlkZjQ1OWNhMmVkNDZmNmUwNWIxZTBlYTI3NzFmZjk0ZWE5MGQ3NGYzIn0"
+          "resource": "repo://internal/handler/twofactor.go#L98-L197",
+          "version": "repo-lines-v1:sha256:947226500d100fdb9b78c40004a32e3d9c37fa7a851347cb11e2cfba0fd89ef7:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzNDEzZmQ0OGEyY2NiYTI4YzkwMzlkOTM4YjZkYmU1MDQwNTU4ODM4N2RmMzU4NDc2YWY3NDk0OTkyZjNiMzZhIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMTA4NDViYjgwOTU0MDNkMWNhOTZhMTg0MTlkOTU3YTNlYjhlN2RlNmE0MDQ5Y2ZmYjRjMDlkY2Y3ODUxZmYxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiZWY4NGE3NDcxMDI0M2Q2MGRjN2Y0MTVhMmViYjJhZGQ5NzgwZjYzNGRiMzYyYjdjYTMwMTVkNTg5MTlmZDcxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjM2Q5OGRmMDgyZTNjNzlkOTc2Yjg3NjlkZjQ1OWNhMmVkNDZmNmUwNWIxZTBlYTI3NzFmZjk0ZWE5MGQ3NGYzIn0"
         }
       ]
     },
     {
       "id": "claim_ef1ee8abf25c43f6b0a911eef97f228a",
-      "statement": "角色化 2FA：普通用户（role=user）调 /2fa/enable 或 /2fa/verify-enable 直接 403；admin/superadmin 不能自行关闭（/2fa/disable 403），丢失验证器时只能用 useradmin CLI clear-2fa 带外恢复；后台降级为 user 时自动关闭 2FA 并吊销全部会话。管理员未开启时登录响应携带 force2FASetup 强制设置标记。",
+      "statement": "角色化 2FA：普通用户（role=user）调 /2fa/enable 或 /2fa/verify-enable 直接 403；admin/superadmin 不能自行关闭（/2fa/disable 403），丢失验证器只能用 useradmin CLI clear-2fa；后台降级为 user 时自动关闭 2FA 并吊销全部会话；管理员未开启时响应携带 force2FASetup。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/twofactor.go#L24-L83",
-          "version": "repo-lines-v1:sha256:168afca328e5d24eb90c27fdf656fc5c08df331962ab598e3ad3dcb4f21c5768:eyJzZWxlY3RlZExpbmVDb3VudCI6NjAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjJmODZjMmMxOGU0ZGM0NDc5N2U0YTJmMzgyNmIwNDNjNWQ0YzY3ZDM2YTIzNjBjMWEyMzY0YTE3ODY4YzE2NzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlYjRkMGViNjA5Njc4ZGQ2NTEwNTM4ZjQxZjk3NjhmMjUzYzEyZTkxYjcyNDE0MzA1YWYyNTk4MjhhMmYwODkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNDAzZWY4MmYxNjZjMDNjYWU4YWY1NDcyOWQ1MjgwZmRkMjE0ZjNjOWU3OGI5ZjllNWM1YTFhYWMxZmY0NzQifQ"
+          "resource": "repo://internal/handler/twofactor.go#L27-L197",
+          "version": "repo-lines-v1:sha256:063ec30357a098849a45a53dddbf472b4d07f9297724d6342985c39368b3133e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMmQyZGMxYjQ1MTI3ZjY4ZjE0ZDgzNTQ0ZDM2MzFlNWY2MTI3M2Y5ODNmMDkwZmI3YzdiOGRmZjY2OTMyZDNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMTA4NDViYjgwOTU0MDNkMWNhOTZhMTg0MTlkOTU3YTNlYjhlN2RlNmE0MDQ5Y2ZmYjRjMDlkY2Y3ODUxZmYxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3OTNjOWM0MTAzNTY0YWFhNTlhY2U5YjRkZDAxOGU3MTExMWQyNTQzZGJkYjU0NjU2ZmJiZGFiZmU2M2YzZmJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjM2Q5OGRmMDgyZTNjNzlkOTc2Yjg3NjlkZjQ1OWNhMmVkNDZmNmUwNWIxZTBlYTI3NzFmZjk0ZWE5MGQ3NGYzIn0"
         },
         {
-          "resource": "repo://internal/handler/twofactor.go#L84-L183",
-          "version": "repo-lines-v1:sha256:a525b9372fa5f2abea72a0ac5fc36e2276d8be253e6310dfc0cc1f635d625cc0:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAwLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJhYjM1MDM5NDI2NjdlOTYzMjhlNWY1NzFiZGI4MTgyOWM4Yjc4ZGQyYjA3ZjBmNDgyMTJmZDk5ODFmMDMwMGQ5IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMTA4NDViYjgwOTU0MDNkMWNhOTZhMTg0MTlkOTU3YTNlYjhlN2RlNmE0MDQ5Y2ZmYjRjMDlkY2Y3ODUxZmYxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI5M2M4Yzg3ZTU3ODRmN2JjNmQ0YTUyZDU0OWE3ZGY0NzBmOTJhMTRjYmE3ZDc5MTViOWVhY2VjOTNmNjY1MTcxIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjM2Q5OGRmMDgyZTNjNzlkOTc2Yjg3NjlkZjQ1OWNhMmVkNDZmNmUwNWIxZTBlYTI3NzFmZjk0ZWE5MGQ3NGYzIn0"
-        },
-        {
-          "resource": "repo://internal/service/auth_service.go#L202-L205",
-          "version": "repo-lines-v1:sha256:b16781f3abd7f7ad77f19b1097eedfc0973a0cffd5b3fe3004b4ef0891e78a1e:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODI0OTFjNDcxMDM0NTU4NDdlODEwY2Y3N2U0MzI2ZTI3Y2FhNzBkZDBhNzgwZDNiOWEwY2Y4YzRmNTJlMGQzOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTcyMjhiMmNlMjYzYzc4YTMwMDJiZGQ3ODlmNmIyZjg1MDAzNDE0ZTlhOGFiMjkyMTNkYzU3YzBmYzAxMDlhZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzZkMWFhNDYxNmYwNjQzZmMwMjVjZGQ4NDg4ZmU1OWJkNTllMTdiNmUyODQ5NTY0ZGMwYTk5N2RmMWRjYjg4YiJ9"
+          "resource": "repo://internal/service/auth_service.go#L160-L205",
+          "version": "repo-lines-v1:sha256:f348d179ad1b60c6d07d39ef14a4fa7fd8c454dbd644d807724784cf57a329e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyMmM4NWFmYjc2MjhmMTA1ZDdhNDMwNTExNzRlNWE1NTU1NWVjZWU5MjNhODc3N2ExNjNhYTBhZmIxYjNjZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyOTNkOTVlODhkYzkzMTYyZTk5NGZiM2ViZGY5ZjlmYTQzNGY1MWRmZWZhNWY3MTkyOTA1ZjI5ZDhmMjkzOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ZDFhYTQ2MTZmMDY0M2ZjMDI1Y2RkODQ4OGZlNTliZDU5ZTE3YjZlMjg0OTU2NGRjMGE5OTdkZjFkY2I4OGIifQ"
         }
       ]
     },
@@ -165,11 +157,11 @@
       "statement": "emailOtp 是第二因素方法之一：登录 Need2FA 响应附带 twoFactorMethods（totp 恒有，emailOtp 仅邮箱已验证）；发送端点凭 2fa-challenge 挑战令牌向独立 EmailOTPCodes store 写入六位码，签发新码前 DeleteForUser 作废同账号旧码（键空间恒 900k），校验一次性消费限 5 次尝试，码属他人按失败处理不消费不留痕；失败名额已在猜测前经 TryIncLoginAttempts 原子占用，校验失败仅返回 DEV0017（rejectTwoFactor 不再计数，ADR-022），名额耗尽/已锁定的请求在占用阶段即被 DEV0016 423 拒绝，2FA 挑战阶段不清零登录失败计数。",
       "evidence": [
         {
-          "resource": "repo://internal/service/device.go#L130-L168",
+          "resource": "repo://internal/service/device.go#L134-L172",
           "version": "repo-lines-v1:sha256:d1281174e1ce23cc9d87cbc6435155138d1aaceff91491875fcebfe418de8cdf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImI0ZThiZGNhZDEyYWE3ZmZiN2E2ODJjOGQ3MmUzZjA3NmNmZGIwMjI4MDdiOTZiZTBkNmEwN2JhMDhjMGRlODAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4NmE5NDBkNTg1ZjZjYjEzNmRmMjk4MWIxYzQzOGI1ZTcxZmEzZjMxMDVmMmE3MzhhMjNmNzFkYzI5NzVkMjIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJkNzI3OTBkOTE0M2U4OTEzMmYxMzk1ZjI2Mjk2MThiNjJiNjFjYmZjYjFhOTJlZDc0ZWQ5YmNkZGMzZDM0OWYifQ"
         },
         {
-          "resource": "repo://internal/service/device.go#L170-L203",
+          "resource": "repo://internal/service/device.go#L174-L207",
           "version": "repo-lines-v1:sha256:bbfc70a6db90d9f193492da4d5aee405ec732247615cecbadad1e7229e940db5:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ4OWFiY2JlMjg0ZmZlMGRkZDM4ZTYyMDhmMWEyYmI4ZDdkZGJhOTRlYzZhMDNlY2Y5ZGJhMmI3ZTUyNGMwYTQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIyOTU2YjQxN2RhNmZhNDIwYTZiYzhjYjIwODAxNDEyYmFlNGJhMTkyZmEwNmIwZWEwMTAxOTY5ZGJhMjdhYWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
@@ -229,10 +221,24 @@
           "version": "repo-lines-v1:sha256:596b0ffe2ea46bf21966f3b5a2ec18f4dcededc42ff99e9e91f73051d9df0f19:eyJzZWxlY3RlZExpbmVDb3VudCI6NDcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjVkZjk0ZDZmYjIzN2Q5YWViMDU5ZTBiOTc0NmI0MTEyNDdhNjUyMzNmZGMzNDRhZjhhNzJiOGUxODNhNzlkZDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3YjQ2OGI0MzI0NjAxZGVkYTE4MGJlMTkwNzUwY2RkZGJiMmQ3MmUwYTc5NGM0ZGVjZmQ1NGIyM2RjNTg4ODciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI4MGZlNDk2MjYzNjY1YmRkNWFjNmE3Nzc2MTA0N2EyNjBiNjFjMmI1Y2U2YWYwYjM0MjlmYWU4N2RiM2I3ODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImI0YTAzYjZlOGI3NzZkYWE4OTAwMmM0YmM2MGRhZTIyNDczZDIxM2U4MDNiNzYzOGMwYzk4MzU5ZTQ5MjBlZGIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_c202e77839a3495c94035aba52e63fc1",
+      "statement": "2FA 加密失败按域返回 500：Enable2FA 加密 secret 失败为 TFA0017，VerifyEnable2FA/Disable2FA/Verify2FA 解密失败分别为 TFA0018/TFA0019/TFA0020，不再把错误静默当成空 secret。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/twofactor.go#L207-L218",
+          "version": "repo-lines-v1:sha256:fed06eef1d42a8a1da5340d46df56df0ebade398de19a4ab7802e08cf52214cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmEzNDI0MWRmZDdkZTIyMzg2NTY3ZDE1ZWUxN2RlZWIyZmY5NGY0YjExMzQwMWVhNzY1MzJkMmEwZDk1N2QiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmEzNDI0MWRmZDdkZTIyMzg2NTY3ZDE1ZWUxN2RlZWIyZmY5NGY0YjExMzQwMWVhNzY1MzJkMmEwZDk1N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImU0ODkyMDRkYjViMzdjNzNjYTA1MjliNGM1ZmJiNjhmNjAwNzkwNTQ2ZTc5ZWRlZDYxNTlkYTIzMWI4M2MwYzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQzZGEzYTdmYTYxOWI2NDMzOWZjNjg1ZDBiYjFkOGI0NzYyM2NmZjJjMzc4YTliNmE5MjcxZDJmYzQ5NzU5NGMifQ"
+        },
+        {
+          "resource": "repo://internal/handler/twofactor.go#L59-L130",
+          "version": "repo-lines-v1:sha256:889e49ea7ae671391dc99593a2d92fc680b49e46c17aa6e103d9bac86d608efa:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNzhhMTI2ODhlNDNiZDEzMThiYjY1NjcxMzA5ZWQ3ZDc2YzNhYTc3Y2IwNjE5YTgxODMzNTk2ZTExOGEwYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMTY1OTU3MWEwYjk5MjYwNDg4NjQ5MTI3MTY2NmZlZDVhZTViZWYzMGFhNjQ4OTNjM2U5OWQwNjgzNTQwOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5YTQzZjU1MTI4ZTVlNjc4NDgxY2FiZTU1NzkxNTg0YjBlYzFkYWFmM2JiZmI2NDAyYzVmYmM1NDA2NGRhNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkN2Y1NGVhY2NjMmFkNTZmYTZhNDk3MGRiZGIzMGU3NWRmOTQwZWRjY2ZiNDU0MGMxNmRlODBmMTg4MzM4M2YifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-17T17:20:26.784Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

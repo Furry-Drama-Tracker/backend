@@ -38,12 +38,10 @@ sources:
     resource: repo://internal/service/passkey.go
   - id: openwiki-source-ca7fc5574740b07d87bb29b5
     resource: repo://internal/service/password.go
-  - id: openwiki-source-d97c9077329c5637a8dbc18d
-    resource: repo://internal/service/purge.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 账号安全能力
@@ -126,7 +124,7 @@ verified:
 ### 2FA 加固（ADR-014，响应字段不变）
 
 - **enable 不再降级**：旧实现不检查状态，对已启用账号调用 `/2fa/enable` 会把 `twoFactorEnabled` 写回 `false`——一个有效会话即可在无 TOTP 的情况下关闭 2FA，比要求验证码的 `/2fa/disable` 更弱。现在已启用时直接 400，重置必须先走 `/2fa/disable`。
-- **备份码单向哈希存储**：`auth.HashBackupCodes` 以 `bc:<sha256 hex>` 前缀存储（备份码是 64 位高熵随机值，快哈希即可；bcrypt 会让单次登录多出数秒）。旧数据（AES 密文 `enc:` 或明文）在首次命中时由 `auth.ConsumeBackupCode` 整组就地升级为哈希格式，比对使用常量时间比较。
+- **备份码单向哈希存储**：`auth.HashBackupCodes` 以 `bc:<sha256 hex>` 前缀存储（备份码是 64 位高熵随机值，快哈希即可；bcrypt 会让单次登录多出数秒）。旧数据（AES 密文 `enc2:` 或明文）在首次命中时由 `auth.ConsumeBackupCode` 整组就地升级为哈希格式，比对使用常量时间比较；解密失败（key 不符/密文损坏）按未命中处理，不抛错。
 - **TOTP 一次性消费**：`auth.VerifyTOTPStep` 返回命中的时间步（窗口顺序 `-1 → 0 → +1` 固定契约，未命中返回 -1），登录成功后 `users.twoFactorLastStep` 以原子条件更新标记该步；同一步重复提交按校验失败处理并记录 `twofa_replay` 事件（NIST SP 800-63B 一次性 OTP）。仅作用于 `/auth/login-2fa`，避免“开启 2FA 用的码不能立刻用于登录”的体验倒退。
 
 ## Passkey（WebAuthn）
@@ -151,16 +149,20 @@ Passkey 是用户系统重构新增的认证方式（`internal/service/passkey.g
 
 ## 加密字段
 
-敏感字段在应用层加密，而不是由 MongoDB 加密：
+敏感字段在应用层加密，而不是由 MongoDB 加密（`internal/auth/fieldcrypto.go`，ADR-024/025）：
 
-- 算法：AES-256-CBC 加 PKCS#7 填充；
-- 密钥：设置了 `ENCRYPTION_KEY` 时用 `sha256(ENCRYPTION_KEY)`，否则用 `sha256(JWT_SECRET)`——二选一，绝不拼接；
-- 密钥材料以 64 位 hex 字符串传递；
-- 输出格式：`enc:<iv hex>:<密文 hex>`，iv 为随机 16 字节；
-- 已以 `enc:` 开头的值与空值原样返回，因此加密是幂等的；
-- 解密失败时原样返回输入而不是报错。
+- 算法：AES-256-GCM（AEAD，带认证标签），nonce 12 随机字节；
+- 密钥：`FieldKey` 固定为 `sha256(ENCRYPTION_KEY)`，缺省回退 `sha256(JWT_SECRET)`——二选一，绝不拼接；key 材料以 64 位 hex 传递（`auth.FieldKey` 也供启动迁移使用）；
+- 输出格式：`enc2:<nonce hex>:<密文 hex>`；
+- 空值与已带 `enc2:` 前缀的输入原样返回（幂等）；**无前缀输入按明文透传**（历史明文数据兜底）；
+- **fail-closed**：`EncryptField`/`DecryptField` 返回 `(string, error)`，任何失败都报错，绝不静默把明文写进库——旧版在 key/rand 错误路径上原样返回明文是 fail-open 设计缺陷；
+- **`enc:`（AES-CBC）已不再支持**：解密遇该前缀直接返回错误，提示执行 `fieldcrypto_gcm_v1` 迁移。存量 CBC 密文由启动迁移一次性重加密（`decryptLegacyCBC` 只存在于 migrate 包），因此运行时不再保留 CBC 代码。
 
-`EncryptArray`/`DecryptArray` 对元素逐个应用同一方案。加密字段包括 2FA secret、2FA 备份码列表以及遗留的站点内容邮件密码。算法与密钥派生不能改变，否则既有密文无法读取。
+加密字段只有 `users.twoFactorSecret` 与 `users.twoFactorBackupCodes`；站点内容里的邮件密码没有加密写入口（`fieldcrypto` 旧注释里对它的引用是历史遗留，已修正）。旧版 `EncryptArray`/`DecryptArray` 已删除，备份码逐条调用 `DecryptField`。
+
+密钥派生不能改变，否则既有密文无法读取；轮换密钥必须先把 `ENCRYPTION_KEY` 设为旧密钥再改 `JWT_SECRET`（见配置页）。
+
+2FA 相关的加密失败按域返回 500：`TFA0017`（enable 时加密 secret 失败）、`TFA0018`/`TFA0019`/`TFA0020`（verify-enable / disable / 登录 2FA 解密失败），设备域另有 `DEV0018`。备份码解密失败不走错误码，按「未命中」处理（数据兼容路径）。
 
 ## 邮箱验证
 
@@ -198,7 +200,7 @@ Passkey 是用户系统重构新增的认证方式（`internal/service/passkey.g
 
 宽限期为七天，有两条路径会真正删除：
 
-1. **定时任务**：`cron.StartSessions` 每 6 小时执行一次注销清理；为避免升级/重启瞬间批量删除历史申请，进程启动后第一次执行延迟 6 小时。
+1. **定时任务**：注销清理按墙钟 spec `0 6-18/6 * * *` 在每天 6/12/18 点整执行（`robfig/cron/v3`，本地时区）。旧实现是「启动后延迟 6 小时再每 6 小时」，改为墙钟对齐后只会在固定时刻触发，因此重启/升级瞬间不会批量删除历史申请（ADR-024）。
 2. **宽限期后登录**：登录流程发现已过期，会先物理删除再返回通用“用户名或密码错误”，不暴露删除事实。
 
 两条路径都调用 `service.PurgeUserData` 做 best-effort 级联清理：追番、历史、通知、收藏、评分、举报、反馈、会话、文件夹、收藏夹收藏项、创作者主页、主题与推送订阅；删除评分后重算受影响剧集的平均分。用户创建的剧集等公共内容保留，因为可能涉及其他协作者。单个集合清理失败不阻断后续步骤，最终以用户删除是否成功为准。

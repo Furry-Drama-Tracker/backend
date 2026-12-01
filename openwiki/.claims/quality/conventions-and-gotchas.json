@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e9637c15ae3b1e86cf348775689356860e5d89934727421c80f02e34908ac2bd",
+  "pageVersion": "sha256:a5b0a4deca1ef636452adf2ee93a5346248549576aba9a0d720617a347221b84",
   "claims": [
     {
       "id": "claim_deb47bdd79be4295a6916727d8f6bc09",
@@ -52,19 +52,15 @@
     },
     {
       "id": "claim_3659554e27ba4b15bea8a5fdb8869ca2",
-      "statement": "XSS 清洗仍剥除不允许的标签而保留文本（不转义标记），与 bluemonday 替换决策一致；该决策在 docs/decisions.md 中的位置随新增 ADR-013..022 后移。",
+      "statement": "XSS 清洗仍剥除不允许的标签而保留文本（不转义标记），与 bluemonday 替换决策一致；该决策在 docs/decisions.md 中的位置随新增 ADR-013..025 后移。",
       "evidence": [
         {
           "resource": "repo://docs/decisions.md",
-          "version": "repo-file-v1:sha256:92db763a731c3b6022da4bf46ac4f2edb527f9618dad4b96fe2958445995187b"
+          "version": "repo-file-v1:sha256:fa364e16c9708e5d2d1fa41e8341653273d2012bbead646dea66dceab0d7ef09"
         },
         {
           "resource": "repo://internal/security/xss.go#L32-L52",
           "version": "repo-lines-v1:sha256:343614892919047ad047e7c25886aada98312d4f238e6b5deb556cff3d5330f6:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMGIyYTE0OTY1NzQxNWI3YmRhMWY3NmIxODE2NjZhMWEyMjMzYjFkNmJlYzMzMjJlOGZjMjE4ZDYwZmZlZGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlOWE2MzI0Mzc2NTcxYWNlM2M3MDNiMzVjYjM4ZTI5OTU3ZThhZGJmMGM3Y2JmNTljOTIyMWI1NjZjNWU2NzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjUzZTBjODRlYjY0ODlkNzgxMTJjMzQ3M2FiODhjMWZhODkxYzhlNzY0NDYwMjc0Zjk5ODc1YmRiNzM4MzJkMzMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNjODQ5N2ZlMThkOWJjYTYxMGUyMzZhOTA4YzhkZjJjNDA5Y2U2YWEzODQ1ZDVmNzUxYzNhNjNkODJkZjk4MzkifQ"
-        },
-        {
-          "resource": "repo://internal/security/xss.go#L61-L65",
-          "version": "repo-lines-v1:sha256:dafcbf34cf768041b2b54007e522cb14642f22320e268aaae409287d930fddff:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzI5MWQ4ZGNjZjE5Y2VlYWI4MzBkMzhhMzdjMGVhN2NkNjQ0NDU4YTMwNjU4ZDE5MjVkODgwNDJkZTllZDg1ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYjVkNGY3Y2QxMTM1NWI0MTg5NzliOWVmMjU0ZTE3OWQ0ZjU5ZTljOTgxNjc4Mzk0NDFhMDMyZjBlZWVlNjhhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTI4ZWU1MDVkZjkxOWRhODRkZGQwNjg4NzY1ODg1YzU1OWQ0Yjc5N2YxNWM4NmYwYTI2M2NkNzE3OTIzMzhhNyJ9"
         }
       ]
     },
@@ -97,11 +93,11 @@
       "statement": "集数称呼是新的固定契约：站内通知、Push、邮件、RSS 与更新日历的集数文案统一经 episodeRefText(episodeNumber, episodeLabel) 输出——自定义 label 非空时用它，否则回退「第N集」。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1455-L1502",
+          "resource": "repo://internal/handler/episodes.go#L1478-L1525",
           "version": "repo-lines-v1:sha256:829b8cc4435e85636045a1c72307259c1d5bf9193ffd4c03d43dac0a53384bf6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NGQ1NzkwYjBlYTllYjZmOTdjZGQ3ZTk0YTQ5MTAwYjI2ZGE2YjE0MzIxNTcyMjhlZDk5NzAwYzdhZGY5MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OGQxZDE5YzFmZmUyZWUzNDBlZWI5ZGQ5MGRhNzgwZjYwYzIxZTgwZjQ1ZDQ5ZWRiODU5YmRlN2JjZTkxZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZGExYTRlZmExMDgwZTU4MTE5MDM0NzE3NDg0ZDM5NzBmYmFlOGRkNmVmODFiMWY4ZmEyODUyNDRjNTkyYWUifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes.go#L1924-L1929",
+          "resource": "repo://internal/handler/episodes.go#L1947-L1952",
           "version": "repo-lines-v1:sha256:6b6cfbeb204fdee9accc7c15aac93e7e13b67989b922672828a583b58cbe86b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQzODQ5Yjc2OTU3NGViMjY3Zjk2MDAyZmMzNGRkZTFhZWY0NjgzODY2MmFiNTU1ZWVhMzk5OGYxZDEwN2ZiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQxNGFlY2VjNmFhYTE3OTk1YjEwNTBhNzdhZDZmY2RhZmI3NjA3ZjRkZmJlMGE5ZGI5MDYwOTZmNmY5ZjhiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE5ZDc1NWEyYWMzODkxNjAwMGYyOGI2YWFiZTU3NTA0OGEyYzEzYWQ2MDBhZjkzNWE5ODM1NjQ3Y2FmZGRmZCJ9"
         }
       ]
@@ -115,8 +111,8 @@
           "version": "repo-lines-v1:sha256:259a7af21a6db2c342add781682ec01812012133088d9f226373e6cd1f66095c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlYzhhNTJmMjUwMTlkYjcxN2M0YTc3Njc1MzFmZTk5ZDg0Yjk3YWRkOTY1ZjU5ZTQ3NjQ2OGEyMzgzNDM4NDEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE1OTdiMzMzMzYzMDU3Y2JmZGU1NWVjMTkzMzRkOTdhYjVmNTRjNWI5ZjZkNjIwN2QyNGZhNzk1NDBkOGQ1NTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjOGRiNWNlMDI0MWNhMDZjMjAzNTFjOTcxNDVlMzIxNGI3MWFhYjFiMDljN2I1N2M3NmI3MjM4ZmIyODA1ZTUifQ"
         },
         {
-          "resource": "repo://internal/handler/twofactor.go#L60-L83",
-          "version": "repo-lines-v1:sha256:9ba497d5974ad5081283f148e0433003989922be4302a3c01460917eaded73ef:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1MjNiNmUzZjk5MDIyZGVhOGM2NzJkMDJiOTI4Y2M3MGNlYmFjNmNjYmVjNDY4YmU1ZGZlYzM3ZTdjYmMwMjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkMjBiNDNmM2NkNGY5MmVhZjVmYjgzZTI0MTkwYzJhMGE4ZWNmNzA1NGZlZjM1OTAzNzAxYWNmZWNlOGJlMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYwNDAzZWY4MmYxNjZjMDNjYWU4YWY1NDcyOWQ1MjgwZmRkMjE0ZjNjOWU3OGI5ZjllNWM1YTFhYWMxZmY0NzQifQ"
+          "resource": "repo://internal/handler/twofactor.go#L27-L97",
+          "version": "repo-lines-v1:sha256:904644862b8922524cb83beb33cc00e4d1afd96e061cb639b9b1a20be30be758:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMyZDJkYzFiNDUxMjdmNjhmMTRkODM1NDRkMzYzMWU1ZjYxMjczZjk4M2YwOTBmYjdjN2I4ZGZmNjY5MzJkM2YiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAwYTZkMjFkN2YyNmE4MDI0NWMyZTVlNDI3ODQ3YWFkOWQ3OTQ2YzhlYWJjOGVkNTcxOGExY2I5OTM4YTU4YzkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5M2M5YzQxMDM1NjRhYWE1OWFjZTliNGRkMDE4ZTcxMTExZDI1NDNkYmRiNTQ2NTZmYmJkYWJmZTYzZjNmYmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUwMjRjNmUwMDNhNDhhNzA1NGMzOGNkMDZhN2U5ZWMyZGI4NWNkNmQ3YjRiOWM4ZGQ1NWU2NzI0YzIwNjQ0Y2EifQ"
         }
       ]
     },
@@ -136,21 +132,41 @@
     },
     {
       "id": "claim_56cfcad128b144e5b08f69ea44977136",
-      "statement": "模块路径已迁移至 github.com/Furry-Drama-Tracker/backend（go.mod 与全部导入路径），用户系统重构新增依赖 go-webauthn/webauthn 与 tagphi/czdb-search-golang。",
+      "statement": "模块路径已迁移至 github.com/Furry-Drama-Tracker/backend（go.mod 与全部导入路径）；依赖新增 go-webauthn/webauthn、tagphi/czdb-search-golang、mileusna/useragent 与 robfig/cron/v3，mssola/useragent 已随 ADR-025 移除。",
       "evidence": [
         {
           "resource": "repo://go.mod",
-          "version": "repo-file-v1:sha256:f8c9558fb40ba49ce805c3950d65db12e1872552f60422abfca007d279697147"
+          "version": "repo-file-v1:sha256:a8973e9fac876c83c77d426357435a73f28a198c80073a717415e856dce3c857"
+        }
+      ]
+    },
+    {
+      "id": "claim_c321241f50b547b29aeb1a0e68809778",
+      "statement": "运行时不再支持 enc:（AES-CBC）前缀：DecryptField 遇到即返回错误，存量数据靠启动迁移 fieldcrypto_gcm_v1 重加密为 enc2:，CBC 解密代码仅存于 migrate 包的 decryptLegacyCBC。",
+      "evidence": [
+        {
+          "resource": "repo://internal/auth/fieldcrypto.go#L55-L97",
+          "version": "repo-lines-v1:sha256:99d347aea0093c00b2615637257d2ac96ba2946a8f3436671f62d9631d87be45:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1MTg3M2Y3YTU5ZWUyNzAwZWNhYWVkZTZhNGE3ZDdhNTA3OGI5NjNlODMzM2U4Mjc1YWZjZTM4N2RhMTY4OGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxMjUyYmUzOGU1MzkwZjE0MWJjOTU0OTY5ZTczY2IxMjIxMmY5MGYyMmM5YzNhMGZjN2M2NjEyOGE2MzI0MDciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJmOTFiYzg1YzI4OTg2ZTg3NzkxOWQyMmJlZmI1ZmIzMjQ4NmNjOWNlMjIyMjFjNzgxMjhmOWFjNmJkN2I4NjYifQ"
         },
         {
-          "resource": "repo://internal/service/passkey.go#L1-L23",
-          "version": "repo-lines-v1:sha256:d1368c0cc38623b4aeeebd6b7710241e24c74e08f88487f6e33f6ea1193e1c5b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYzM3NGVkNjExOTUzN2UwMWFjNzliNDU2MTkyMzljZmY3ZDUzYjNhNGZhODI4ZjgyZmYxZDRmOTNmYTA0ZjIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZhZmJhMDUyN2MzOTUzYzRiNmUwZTViNTczOWJhODM2MTJmODA1M2JjZGM5NDY2NzMwMTkzY2QxZDU5MGI0MDgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjowLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjE5YjMxOWNlZmRmYWY5NzFjYWY4YTg1NDQzNTA5YTgyODIwNDM0MDhlOThlOGI5ZWQ3YjA0OTQyMTc0MmZiZTgifQ"
+          "resource": "repo://internal/migrate/migrate.go#L83-L160",
+          "version": "repo-lines-v1:sha256:69f28fe377419d39d85b74565fe00bde8f9fad3b7f0cb95f2b4bdd04f2b228df:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlkYTc5YmQxMGMyNjAyYzg0MGM3YzJkZDg5YjQyZmYwMTMxMjM0MmQzN2VhOTllMDRlZjRlMWQzMjFkNDhjZGMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiOWFhNWJiYWY4ODc3ZWM1Y2JiNTIzOTBkZmM3N2FhY2E2ZmNhZGRkNWY4MmNmOTk3YzMxZTNkMDZiYzk2ODMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjE2MzFiNmUyY2EwN2Q4YmFmMGViNDRlNzQ5ZGJmNDkwYjM5MmUzYTUzNGVmNjEwMjI3NzExNDZjZGY5YWYxYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM2YTRlNGE4NGQwNjc0YWY4NjkzYTlhMDkxNzkwYTgxNmZkMzQ2ZmQyMzg5ODk1ZGQzYmM4OGZlOGEzODMyNDEifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4397d9ece8a94d438ba0f6bb59c6cb9c",
+      "statement": "删除代码会在错误码注册表留下永久空洞（ICN0001-0016 与 THM0015/0025/0076/0077），因为取号规则是当前最大序号 + 1 且号码不回收。",
+      "evidence": [
+        {
+          "resource": "repo://docs/errors.json",
+          "version": "repo-file-v1:sha256:ffb69f2e4a3e3a56e6e5bd51ccee85867ca4a977c637f46e80ae035df15e9d53"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-17T17:20:26.784Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }

@@ -24,10 +24,10 @@ sources:
     resource: repo://internal/server/register_routes.go
   - id: openwiki-source-f7acf9d278285ec2e6b81113
     resource: repo://internal/service/auth_service.go
-generated: { by: "zcode", at: "2026-11-17T17:20:26.784Z" }
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-17T17:20:26.784Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # 配置与环境变量
@@ -49,7 +49,7 @@ verified:
 
 `Load(path)` 依次执行：
 
-1. 初始化默认值（监听 `tcp:127.0.0.1:5000`、端口 5000、`NODE_ENV=development`、前端/站点 URL `http://localhost:3000`、上传目录 `./uploads`、图标目录 `./uploads/icons`、CORS 源留空、代理标头清单 `CF-Connecting-IP,X-Real-IP,X-Forwarded-For`、IP 地域解析关闭且首选数据源 `aliyun`、改名冷却 7 天、旧名保留 90 天、数据库连接池 10、access TTL 15 分钟、refresh TTL 168 小时、邮件端口 465、登录限制 5 次/30 分钟、CSRF 有效期 24 小时、演示邮箱 `demo@furry09.com`）。
+1. 初始化默认值（监听 `tcp:127.0.0.1:5000`、端口 5000、`NODE_ENV=development`、前端/站点 URL `http://localhost:3000`、上传目录 `./uploads`、CORS 源留空、代理标头清单 `CF-Connecting-IP,X-Real-IP,X-Forwarded-For`、IP 地域解析关闭且首选数据源 `aliyun`、改名冷却 7 天、旧名保留 90 天、数据库连接池 10、access TTL 15 分钟、refresh TTL 168 小时、邮件端口 465、登录限制 5 次/30 分钟、CSRF 有效期 24 小时、演示邮箱 `demo@furry09.com`）。
 2. 从当前目录加载 `.env`。
 3. 解析配置路径：显式路径必须存在且可解析，默认路径缺失时静默跳过。
 4. 如果存在 ini，应用到配置。
@@ -77,7 +77,7 @@ ini 文件分为 `[server]`、`[database]`、`[jwt]`、`[email]`、`[vapid]`、`
 
 | 段 | 键 |
 |---|---|
-| `server` | `listen`、`node_env`、`frontend_url`、`site_url`、`uploads_dir`、`icons_dir`、`allow_origins`、`port`、`trust_proxy_headers`、`proxy_ip_headers`、`trusted_proxies`、`proxy_trusted_platform` |
+| `server` | `listen`、`node_env`、`frontend_url`、`site_url`、`uploads_dir`、`allow_origins`、`port`、`trust_proxy_headers`、`proxy_ip_headers`、`trusted_proxies`、`proxy_trusted_platform` |
 | `database` | `uri`、`name`、`pool_size` |
 | `jwt` | `secret`、`encryption_key`、`altcha_hmac_key`、`access_ttl`、`refresh_ttl`、`dev_api_token`、`demo_emails` |
 | `email` | `host`、`port`、`user`、`pass`、`from_name` |
@@ -109,7 +109,7 @@ ini 文件分为 `[server]`、`[database]`、`[jwt]`、`[email]`、`[vapid]`、`
 
 ## 环境变量覆盖
 
-`applyEnv` 只识别固定集合：`JWT_SECRET`、`MONGO_URI`、`ENCRYPTION_KEY`、`ALTCHA_HMAC_KEY`、`FRONTEND_URL`、`SITE_URL`、`ICONS_DIR`、`ALLOWED_ORIGINS`、`EMAIL_*`（HOST/PORT/USER/PASS/FROM_NAME）、`VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`VAPID_SUBJECT`、`DEMO_EMAILS`、`DEV_API_TOKEN`、`PORT`、`NODE_ENV`、`SKIP_RATE_LIMIT`、`TRUST_PROXY_HEADERS`、`PROXY_IP_HEADERS`、`TRUSTED_PROXIES`、`PROXY_TRUSTED_PLATFORM`，以及认证重构新增的 `IP_REGION_ENABLED`、`IP_REGION_PROVIDER`、`IP_REGION_APPCODE`、`IP_REGION_CZDB_PATH_V4`、`IP_REGION_CZDB_PATH_V6`、`IP_REGION_CZDB_KEY`、`USERNAME_BLACKLIST`、`LOGIN_NAME_COOLDOWN_DAYS`、`LOGIN_NAME_RESERVE_DAYS`、`WEBAUTHN_RP_ID`、`WEBAUTHN_RP_NAME`、`WEBAUTHN_ORIGINS`、`QQ_APPID` 与 `QQ_APPKEY`。
+`applyEnv` 只识别固定集合：`JWT_SECRET`、`MONGO_URI`、`ENCRYPTION_KEY`、`ALTCHA_HMAC_KEY`、`FRONTEND_URL`、`SITE_URL`、`ALLOWED_ORIGINS`、`EMAIL_*`（HOST/PORT/USER/PASS/FROM_NAME）、`VAPID_PUBLIC_KEY`、`VAPID_PRIVATE_KEY`、`VAPID_SUBJECT`、`DEMO_EMAILS`、`DEV_API_TOKEN`、`PORT`、`NODE_ENV`、`SKIP_RATE_LIMIT`、`TRUST_PROXY_HEADERS`、`PROXY_IP_HEADERS`、`TRUSTED_PROXIES`、`PROXY_TRUSTED_PLATFORM`，以及认证重构新增的 `IP_REGION_ENABLED`、`IP_REGION_PROVIDER`、`IP_REGION_APPCODE`、`IP_REGION_CZDB_PATH_V4`、`IP_REGION_CZDB_PATH_V6`、`IP_REGION_CZDB_KEY`、`USERNAME_BLACKLIST`、`LOGIN_NAME_COOLDOWN_DAYS`、`LOGIN_NAME_RESERVE_DAYS`、`WEBAUTHN_RP_ID`、`WEBAUTHN_RP_NAME`、`WEBAUTHN_ORIGINS`、`QQ_APPID` 与 `QQ_APPKEY`。
 
 行为细节：
 
@@ -117,7 +117,7 @@ ini 文件分为 `[server]`、`[database]`、`[jwt]`、`[email]`、`[vapid]`、`
 - `ALLOWED_ORIGINS` 与 `DEMO_EMAILS` 会替换整个列表，按逗号切分并去除空白。
 - `SKIP_RATE_LIMIT` 只有在值恰好为 `1` 时生效。
 - `PORT` 会更新 `Server.Port`，但**监听器不使用 `Server.Port`**，而是使用 `Server.Listen`。只改 `PORT` 不会改变地址，除非同时设置 `--listen` 或 ini 的 `listen`。
-- `uploads_dir` 没有环境变量覆盖，只能通过 ini 或默认值设置。
+- `uploads_dir` 没有环境变量覆盖，只能通过 ini 或默认值设置。`ICONS_DIR` 曾在固定集合内，2026-11 随图标子域一并移除。
 
 ## 派生 IsDev
 
@@ -163,7 +163,7 @@ ini 文件分为 `[server]`、`[database]`、`[jwt]`、`[email]`、`[vapid]`、`
 
 - **邮件**：`[email]` 与 `EMAIL_*` 提供给 SMTP 客户端；数据库中的邮件配置已不再读取。
 - **VAPID**：`[vapid]` 与 `VAPID_*` 返回给客户端并随推送订阅存储，尽管推送发送尚未实现。
-- **上传**：`uploads_dir` 与 `icons_dir` 选择存储位置；服务器从上传目录提供 `/uploads`。
+- **上传**：`uploads_dir` 选择存储位置；服务器从上传目录提供 `/uploads`。`icons_dir`/`ICONS_DIR` 已随图标子域（ADR-023）删除，配置不再识别该键（ini 中残留会被忽略，环境变量也不再覆盖）。
 - **CORS**：`allow_origins` 非空时整体替换默认列表；为空时按环境兜底（开发用 localhost 列表，生产从 `frontend_url`/`site_url` 派生）。
 - **限流**：`SKIP_RATE_LIMIT=1` 设置 `security.rate_limit_skip` 并传给中间件选项。
 - **CSRF**：`security.csrf_max_age_h` 设置 `XSRF-TOKEN` cookie 生命周期。

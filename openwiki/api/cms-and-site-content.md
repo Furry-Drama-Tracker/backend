@@ -1,8 +1,8 @@
 ---
 type: api-domain
 title: CMS 与站点内容 API
-description: 公告、壁纸、友情链接、主题、SVG 图标、站点内容键、创作者主页、动态流与反馈的建模、权限门控，与邮件和通知的联动，以及图标上传端点的停用状态。
-tags: [api, cms, themes, icons, announcements, creator, feedback]
+description: 公告、壁纸、友情链接、主题（图标槽已移除，仅剩单壁纸槽）、站点内容键、创作者主页、动态流与反馈的建模、权限门控、Altcha 与 24 小时判重，以及与邮件和通知的联动。
+tags: [api, cms, themes, announcements, creator, feedback]
 sources:
   - id: openwiki-source-b10e065a15408ca747b6184f
     resource: repo://internal/email/client.go
@@ -18,8 +18,6 @@ sources:
     resource: repo://internal/handler/feedback.go
   - id: openwiki-source-d96aab034efe83a94d9977ae
     resource: repo://internal/handler/friendlinks.go
-  - id: openwiki-source-72eac37f3c5cb254f4c498e7
-    resource: repo://internal/handler/icons.go
   - id: openwiki-source-2705037b16fa0486414860f8
     resource: repo://internal/handler/sitecontent.go
   - id: openwiki-source-15ee0d2d5ffabd3428b4285a
@@ -30,15 +28,17 @@ sources:
     resource: repo://internal/handler/wallpapers.go
   - id: openwiki-source-0b6d7f0465da2820a1a264ef
     resource: repo://internal/model/theme.go
-generated: { by: "zcode", at: "2026-11-16T17:33:30.305Z" }
+  - id: openwiki-source-f9cd993b1da0967b3ad454b7
+    resource: repo://internal/repository/user.go
+generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-11-16T17:33:30.305Z
+    at: 2026-12-01T17:27:15.090Z
 ---
 
 # CMS 与站点内容 API
 
-这些域共享 `cms_helpers.go` 工具，并遵循同一形态：公开读取面、登录用户自有资源，以及超管或管理员管理端点。所有路由都通过 `router.Mount` 挂在 `/api` 下（单前缀，无 v1 镜像），并且每个请求都先经过全局中间件管线。4xx/5xx 响应统一走错误信封 `{message, error, ref, status}`；本域错误码前缀：`SIT`（站点内容）、`ANN`（公告）、`WAL`（壁纸）、`THM`（主题）、`ICN`（图标）、`CRP`（创作者主页）、`ACT`（动态流）、`FBK`（反馈）等。
+这些域共享 `cms_helpers.go` 工具，并遵循同一形态：公开读取面、登录用户自有资源，以及超管或管理员管理端点。所有路由都通过 `router.Mount` 挂在 `/api` 下（单前缀，无 v1 镜像），并且每个请求都先经过全局中间件管线。4xx/5xx 响应统一走错误信封 `{message, error, ref, status}`；本域错误码前缀：`SIT`（站点内容）、`ANN`（公告）、`WAL`（壁纸）、`THM`（主题）、`CRP`（创作者主页）、`ACT`（动态流）、`FBK`（反馈）等。`ICN`（图标）前缀已随 `/api/icons` 子域删除成为空洞，取号规则不受影响。
 
 ## 站点内容
 
@@ -83,27 +83,19 @@ verified:
 
 ## 主题
 
-主题是壁纸和/或图标映射组成的外观包，不包含按钮配色。`Theme.ThemeType()` 根据存在的部分推导 `full`、`wallpaper`、`icons` 或 `legacy`。
+主题是壁纸外观包，不包含按钮配色。2026-11（ADR-023）图标槽被整体移除：`Theme.Icons` 字段、`sanitizeThemeIcons`、`themeProtectedIconKeys` 与 `POST /themes/upload-icon` 全部删除，`Theme.ThemeType()` 只剩两种取值——`wallpaper`（有壁纸）与 `legacy`（无壁纸的历史数据），`full`/`icons` 不再出现。
 
 主题有两类归属和一套状态生命周期：
 
 - 系统主题（`isSystem=true`）对所有人可见，由 `enabled` 控制。
-- 个人主题属于单个用户，默认 `draft`，可以提交审核进入 `pending`。通过后 `isSystem=true`、`status=approved`、`enabled=true`；拒绝则保持个人主题，`status=rejected` 并带审核备注。超管也可以通过管理更新端点直接转换，个人转系统会被视为已通过。
-- 站点默认主题只能有一个。`SetDefault` 要求是启用的系统主题，清除其他主题的默认标记，并允许完全取消默认（站点可以没有默认主题）。
+- 个人主题属于单个用户，默认 `draft`，可以提交审核进入 `pending`。通过后 `isSystem=true`、`status=approved`、`enabled=true`；拒绝则保持个人主题，`status=rejected` 并带审核备注（最多 200 字符，`THM0057`）。超管也可以通过管理更新端点直接转换，个人转系统会被视为已通过。
+- 站点默认主题只能有一个。`SetDefault` 要求是启用的系统主题，清除其他主题的默认标记，并允许完全取消默认（`{"default": false}`，仅系统主题可取消，否则 `THM0065`）。
 
-用户选择采用双槽：`themeWallpaperId` 与 `themeIconsId` 相互独立，因此可以组合主题 A 的壁纸与主题 B 的图标。`GET /my/selection` 在槽未设置时回退到站点默认主题，报告该槽是否为默认兜底，并把遗留的单 `themeId` 与 `applyIcons`/`applyWallpaper` 标志迁移到两个槽，同时清除失效引用。`PUT /selection` 接受双槽请求体或遗留单主题请求体；修改壁纸槽时还会同步用户背景偏好，使选择在多端生效。
+用户选择收敛为**单一壁纸槽** `themeWallpaperId`。`PUT /selection` 接受 `{wallpaperThemeId}`：空串表示清空、键存在即视为显式指定、两个键都不存在时返回 400 `THM0008`。旧 body `{themeId, applyWallpaper}` 仍兼容——`applyWallpaper=false` 时不写壁纸槽；旧客户端可能携带的 `iconsThemeId` 键被**静默忽略**（不报错也不生效），这是刻意的兼容选择而非遗漏。设置壁纸槽还会同步写入用户背景偏好（`backgroundPrefs.image`/`enabled`，保留用户自调的 opacity/blur），使选择在多端生效。
 
-主题资源必须是站内 `/uploads/` 路径或 `http(s)` URL，图标键必须匹配组件键正则，最多 64 个图标映射，`misc.logo` 不允许被主题覆盖。壁纸与图标上传上限为 8 MB。
+`GET /my/selection` 只返回 `wallpaperTheme` 与 `wallpaperIsDefault`：槽未设置时回退到站点默认主题，并以 `wallpaperIsDefault=true` 标记「生效但非用户主动选择」（前端据此不高亮卡片）。读路径顺带做单槽迁移：把遗留 `themeId` 落到壁纸槽、清理失效引用，再经 `UpdateThemeSlots` 一次 `$unset` 掉 `themeId`/`themeApplyWallpaper`/`themeApplyIcons`/`themeIconsId`——因此存量 `themeIconsId` 残留会在用户下一次读选择时被动清除；主题被删除时 `ClearThemeReferences` 对壁纸槽命中即回收背景偏好，孤立图标残留只清字段、不动背景偏好。
 
-**图标上传已停用（主题只保留壁纸）：** `POST /api/themes/upload-icon` 的路由注册被注释掉，端点对客户端表现为不存在，上传目录不再被写入。壁纸上传（`POST /api/themes/upload-wallpaper`）、主题选择（`GET /my/selection`、`PUT /selection`）与既有图标主题的读取（主题 JSON 的 `icons` 字段、`GET /themes/list`）全部保持原样，线上已有图标主题不受影响。恢复时取消 `Themes.Register` 中对应那一行注释即可。
-
-## SVG 图标
-
-`/icons` 管理存储在可配置 `IconsDir`（默认 `./uploads/icons`）下的 SVG 文件。公开 `GET /list` 返回启用图标以及从组件键到 URL 的扁平 `mappings` 对象，供前端图标引擎消费。
-
-**图标包上传已停用：** `POST /api/icons/upload` 的路由注册被注释掉（与主题图标上传同一次决策——主题只保留壁纸），端点对客户端表现为不存在，`IconsDir` 不再被新上传写入。读取链路（`GET /icons/list`、`GET /icons/all`）与管理端点（`PUT /:id`、`DELETE /:id`，仍要求超管与 `RequireEmailChanged`）照常挂载，线上既有图标文件与图标映射不受影响。恢复时取消 `Icons.Register` 中对应那一行注释即可。
-
-上传 handler 本身保留（恢复即用）：仅超管可用，接受 `files`（多文件）或 `file`（单文件），单次最多 50 个文件，分类默认 `general`。每个文件走 SVG 专用保存路径，单文件失败会进入 `failed` 数组而不使整批失败。更新会校验名称长度、分类长度、描述长度、映射与启用状态。删除会移除文档及其文件。
+壁纸资源必须是站内 `/uploads/` 路径或 `http(s)` URL，上传上限 8 MB。存量 `themes.icons` 子文档与 `icons` 集合不做迁移：字段已无读取方，仅择期手工 drop。
 
 ## 创作者主页与创作中心
 
@@ -127,7 +119,12 @@ verified:
 
 ## 反馈
 
-任何登录用户都可以提交反馈，类型为 `suggestion`、`bug`、`complaint` 或 `other`（空值默认 `suggestion`），内容最多 2000 字符。提交按端点半限流为每小时 5 次。
+任何登录用户都可以提交反馈，类型为 `suggestion`、`bug`、`complaint` 或 `other`（空值默认 `suggestion`），内容最多 2000 字符。提交按端点半限流为每小时 5 次，注册 `""` 与 `"/"` 两种形式且限流器只施加于 POST。
+
+提交自 2026-11 起多两道闸门，顺序为「类型 → 内容非空 → 长度 → Altcha → 判重 → 落库」：
+
+- **Altcha**：请求体需带 `altcha`，校验失败或未注入校验器返回 400 `FBK0014`「验证码错误或已过期」；`x-dev-token` 匹配时绕过（开发环境）。
+- **同账号 24 小时判重**：key 为 `userID + sha256(content)`，窗口内相同内容返回 409 `FBK0015`「请勿重复提交相同的内容」。判重表是进程内 `contentDedup`（重启即清空、每 256 次判定清扫过期项），与举报域共用同一类型，详见[管理与审核 API](administration-and-moderation.md)。
 
 用户可以列出自己的反馈；管理员可以列出全部反馈并更新状态（`pending`、`read`、`replied`）以及最多 1000 字符的回复。保存非空回复会创建带 50 字符预览的 `feedback_reply` 通知，并在用户邮箱已验证且开启 `feedbackReply` 偏好时异步发送邮件。管理员列表的 `limit` 没有上限钳制，这一点与大多数分页端点不同。
 
@@ -139,7 +136,7 @@ verified:
 
 - 对于 Gin 默认尾斜杠重定向会破坏契约的公开端点，会有意同时注册 `""` 与 `"/"`。
 - 上传 handler 返回本地化错误消息，并依赖 `internal/upload` 做扩展名、MIME、魔数与大小校验。
-- 超管写端点（站点内容、公告、壁纸、友链、主题壁纸上传）普遍附加 `RequireEmailChanged` 与上传/写入限流；图标包与主题图标两类上传端点当前已停用（路由注册被注释）。个人壁纸与主题文件删除只允许清理带对应前缀（`wallpaper-`、`theme-wallpaper-`）且未被引用的文件，避免通过 URL 删除任意上传文件。
+- 超管写端点（站点内容、公告、壁纸、友链、主题壁纸上传）普遍附加 `RequireEmailChanged` 与上传/写入限流；图标包上传与主题图标上传端点已在 ADR-023 中被物理删除（不是停用，无恢复开关）。个人壁纸与主题文件删除只允许清理带对应前缀（`wallpaper-`、`theme-wallpaper-`）且未被引用的文件，避免通过 URL 删除任意上传文件。
 - 多个 handler 带有 fire-and-forget 的通知与邮件副作用；这些失败不会回滚主写入。
 
 ## 相关阅读

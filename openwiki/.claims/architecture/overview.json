@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:657c824fcc1704f391576a865cb3a719fa7c900521d02847f8459ab2e6fa1b4e",
+  "pageVersion": "sha256:d19491e1c2ff967ddf27fd70b02e2d39249b1da561e57a5ce36614552e601dbe",
   "claims": [
     {
       "id": "claim_c845bf9476c04bc59d141d6f5c00fd02",
-      "statement": "启动链：解析 --config/--listen → 加载配置并打弱密钥/占位 CORS 告警与生产 trust-all 代理标头告警（trusted_proxies 未配置时 SECURITY WARN，不阻断）与 IP 地域开关状态（开启时按首选数据源打 SECURITY WARN，aliyun 未配 AppCode 追加不可用告警）→ 连接并 ping MongoDB → 构造 Repos 与 JWT 签名器 → 六项启动迁移与索引（告警不阻断）→ 启动清理 cron → 配置并创建上传/图标目录 → 装配 Gin 应用（构造 authlog.Recorder）→ 监听并等待 SIGTERM/SIGINT，10 秒优雅关停。",
+      "statement": "启动链：解析 --config/--listen → 加载配置并打弱密钥/占位 CORS 告警与生产 trust-all 代理标头告警与 IP 地域开关状态 → 连接并 ping MongoDB → 构造 Repos 与 JWT 签名器 → 七项启动迁移（含需要 auth.FieldKey 的 fieldcrypto_gcm_v1）与索引（告警不阻断）→ 启动清理 cron → 配置并创建上传目录（图标目录不再创建）→ 装配 Gin 应用 → 监听并等待 SIGTERM/SIGINT，10 秒优雅关停。",
       "evidence": [
         {
-          "resource": "repo://cmd/server/main.go#L48-L139",
-          "version": "repo-lines-v1:sha256:a742f8ba860aae2164bcce8683d52f5f556a7ef2b1d39206cffd4d2e576a0d08:eyJzZWxlY3RlZExpbmVDb3VudCI6OTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNWQ2NGY5NzFiMjRmNzAxZDM0Yzc3ZjEyNWFkOTNkNzBiN2I0MGEwMmMwMjM2YjA0NTM5M2UyNGJmNmI1ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImE1NzExYmE5OWI4MDUxMzZiNzYyODAzMDkzZmFhN2RiNWU0ZGYyOTcyNDg2ZDA5OTFjNThhZTFkMGIyMjc1YjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5N2FhOTZlM2Q5ZDhhNTVhNzI1ZGUyN2IxNGUzZjIxMzhiYTc2NTdhMDZmYzA4NmVhYTYwZTc1MzU2Njg0OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjJhZjYxN2Q4NzA2ZGM1MDgzYzBlMjEzMmYwZmJjNGRmYjIxMGU1Y2FlYWEyMGQ1NzA1YzViY2QwZWU5NTA2MGEifQ"
+          "resource": "repo://cmd/server/main.go#L48-L140",
+          "version": "repo-lines-v1:sha256:60f7f9e9f86d569596b430cdd6f6f4b53a4660af0bd4f94ac23dfe64a3f022f5:eyJzZWxlY3RlZExpbmVDb3VudCI6OTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMxNWQ2NGY5NzFiMjRmNzAxZDM0Yzc3ZjEyNWFkOTNkNzBiN2I0MGEwMmMwMjM2YjA0NTM5M2UyNGJmNmI1ZmQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNlNmM4ZmQxODA2ZDkxNDg3OWI1MTYzZGJjNGE4MzgzZDNmZWE2ODYyODg5NTZlNzUxMWI1ZTEzNWNjNmY3NjAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijk5N2FhOTZlM2Q5ZDhhNTVhNzI1ZGUyN2IxNGUzZjIxMzhiYTc2NTdhMDZmYzA4NmVhYTYwZTc1MzU2Njg0OGIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4NmNiY2NiYmU3NTNjNTZlMDQxYThkNmIzYWE3NTc5MGM1ZWI4YzJjY2JjYzQzODY1MWY1NmMxYzI5YjI1NjkifQ"
         }
       ]
     },
@@ -31,7 +31,7 @@
       "statement": "The service layer is auth-specific: content, CMS, and admin handlers access repositories directly, and the auth middleware also queries repositories without an intervening service.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L148-L328",
+          "resource": "repo://internal/handler/episodes.go#L154-L334",
           "version": "repo-lines-v1:sha256:301507520e5cd5a744453c0360a6ff7eddbe3a47299eb7243d457f6aebbe77e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWJkY2VlMjA4MWZlMDBmMTMxMTYxZDdjYmJlYWYyNTUxNmJlNWY2MjA3NzIwNjAxYTAyYmZjNzBjMGMwNGU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwOWZhNTlhMGE5NjE0NjY2ZGVhYWNkMjY0OGM1ZWU1MjUwNDY1NjJhN2JjYjBlZTljNWJjZjRjZGE0YjIzNTkyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYWYyZjAwNGIyMmU0ZDZmOTZkZjhkNzNkODAxZDVhZjAxNjlkOTNmNzk4MTFiNzQ0ZTdlZTliNDE1ZGQ1NTNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NmNkMDM4NmE0MTJhYThmOTU4MjhkZTBmYzY5MTgwOGNkMTg5ODIzMTdhOWViNTY2YTM5OGQ2OGQ1ZTg1OGI3In0"
         },
         {
@@ -46,11 +46,11 @@
     },
     {
       "id": "claim_2e5565b83de845dca1461830c591bacf",
-      "statement": "Repos 聚合包含 Users/Counters/LoginNameRes/ExternalIdents/Passkeys/Sessions/UsedTokens/Notifications/AuditLogs/AuthEvents/ApiUsage/SiteContents/Settings 及内容领域仓储，仍是指向各集合 repository 的扁平结构体（用户系统重构新增 Counters/LoginNameRes/ExternalIdents/Passkeys 四个仓储）。",
+      "statement": "Repos 聚合包含 Users/Counters/LoginNameRes/ExternalIdents/Passkeys/Sessions/UsedTokens/Notifications/AuditLogs/AuthEvents/ApiUsage/SiteContents/Settings 及内容领域仓储，仍是指向各集合 repository 的扁平结构体；ThemeRepo 保留而 IconRepo 已随图标子域删除。",
       "evidence": [
         {
-          "resource": "repo://internal/repository/repos.go#L16-L96",
-          "version": "repo-lines-v1:sha256:9fcffce4a0d0156407f09fa53dd560e5c6979a00325aee7546bea80aba09de6a:eyJzZWxlY3RlZExpbmVDb3VudCI6ODEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NGNlZTFiMTdkMjgyMjAwMTMzOGRiN2Y2OThiMzdhNTFiMTE3Y2JjZTU1MzkzOGUyMmM2MWMxYjRjMGJiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMjQyZjk2MzhkYTlmYjU4YTI5NGU4NjgyNDJkOGIwZmVmNWI4YmQwMGFkOTY4MDVkNWM1MGZlMjFlMDQ1YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhMmU2ZDQxODhhM2MxMmE4MTNhYzJkMmRmYzMxN2M2NTY1MzM3MjQ5ZjYxNWZmMzQ3OGY4MmZjYjVkOWFiMGEifQ"
+          "resource": "repo://internal/repository/repos.go#L16-L94",
+          "version": "repo-lines-v1:sha256:6475521859f44fd45c535a813156dddc8d52dfb3d110153f96e9a97bfbb10b65:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI1NGNlZTFiMTdkMjgyMjAwMTMzOGRiN2Y2OThiMzdhNTFiMTE3Y2JjZTU1MzkzOGUyMmM2MWMxYjRjMGJiYTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImViMjQyZjk2MzhkYTlmYjU4YTI5NGU4NjgyNDJkOGIwZmVmNWI4YmQwMGFkOTY4MDVkNWM1MGZlMjFlMDQ1YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhMmU2ZDQxODhhM2MxMmE4MTNhYzJkMmRmYzMxN2M2NTY1MzM3MjQ5ZjYxNWZmMzQ3OGY4MmZjYjVkOWFiMGEifQ"
         }
       ]
     },
@@ -95,10 +95,24 @@
           "version": "repo-lines-v1:sha256:05a295204d05b592b9b198d015bf17af31f4a84793a37b128d2ac90cf1a71eb5:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJiMzQ3ZjhmMWViNzNlN2MwNzQ4MmZiYWMyYjEyYjA5MmFjMDE2YzNiMGYzMjVjYzBiYjU0YmE0MWJlZjc0YWYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM4NTNkZjVhZGMwNTAyOTBhNjUwODRjYzYxYzcyY2ZjMWFhY2ZmYjU1NzMwNzA3YWNiZTAyN2RjYjlhZDY0MzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMmE2ZGRiMjIxMWEzYmY4MzgyZWRjOTM3ZGIzNjM2YmRkNGRhZjI4YTUyN2I4MDVjOTQ4ZTVhYzA5MDMxOGEifQ"
         }
       ]
+    },
+    {
+      "id": "claim_177062e323fd49bb9d4a47b5696ddb99",
+      "statement": "启动迁移对所有错误（包括 fieldcrypto_gcm_v1 的解密失败）只在 main 打印 [WARN] 并继续启动，与 ADR-025 描述的「解密失败中断启动」不一致；运行时对 enc: 的 fail-closed 才是真实防线。",
+      "evidence": [
+        {
+          "resource": "repo://cmd/server/main.go#L111-L121",
+          "version": "repo-lines-v1:sha256:c237a3c9bb5569de561448dd2fe9cf093a75a97803bd1b3c214e938adedfd965:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzODkyZWFlMzEzYjk1ZWNmNDc2YTc5YzAyZWU5NGRmYWNmNjA0OTliZGI3NmFlM2FlNThkNDJhY2U0MzY5OWYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBkZjFjMWRiNWQ2YjcxMDIyYjUzZmUxOTc1OWNhM2QyYmM0NTQ2NDY3YjMwNzgxNmFlZGM4ZDAxNGE1ZGE2YjYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY0MDUzYzM0MjRkNDFlODZiNGJmNDRmZmI1MzA1ZTA0MjBlOGJmMTFkNzgyZTBkOWVjN2U1NjExYzE1ZmI4YTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMTBlYzRmNjQ0YThkOTEzMzE3Y2JlM2I1MmEyNjk3OTkyNmEwZjBlMmU2ZDJjMGQ3ZDIyZWQ3ZGYyMGU5NzYifQ"
+        },
+        {
+          "resource": "repo://internal/migrate/migrate.go#L58-L81",
+          "version": "repo-lines-v1:sha256:42810000670dd90c7e6f13bba413a246cbebf12d8cab471c4e87b83c1e9d267b:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg1ZmZhOTVkZDZlMjAzYjlkOTQ4OTQ0MTU2YmFjZGQyMWRlN2I3MDNmZmI5NzkwMWZmMWE4NGJiZGEyNmI4NmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQxNGE2ZmM2OWUyZGQ3Yjg1NDBjNTMwZWMwMDg5MWQ1NjljMzU0ODliNzI2MTQxMWQ1MWQ2YjM1ZGNlNDU1NWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImJhM2UzYWU2YmJjYzVjNTMxMDJkY2VkOTBkYzFmZjEzZDFmYjU4Nzc2Y2MzMDcyNmRhMzU0OTQzM2M1YmM2NzYifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-11-17T17:20:26.784Z"
+    "at": "2026-12-01T17:27:15.090Z"
   }
 }
