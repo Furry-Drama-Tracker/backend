@@ -22,6 +22,8 @@ sources:
     resource: repo://internal/ipregion/client.go
   - id: openwiki-source-ab5c4b1bca556999a73341b0
     resource: repo://internal/model/authfactors.go
+  - id: openwiki-source-abb86f32cd0103731f45dfe9
+    resource: repo://internal/service/altcha_compat_test.go
   - id: openwiki-source-f7acf9d278285ec2e6b81113
     resource: repo://internal/service/auth_service.go
   - id: openwiki-source-1994cba008c20be8b9db7693
@@ -30,10 +32,10 @@ sources:
     resource: repo://internal/service/oauth.go
   - id: openwiki-source-3f2309f0c3b4e4f8068472e9
     resource: repo://internal/service/register.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-02T06:06:18.096Z
 ---
 
 # 外部服务
@@ -50,19 +52,23 @@ Altcha 是全站人机验证机制，使用 `github.com/altcha-org/altcha-lib-go
 
 后两类的校验不在中间件里，而是由 `register_routes.go` 把 `svc.VerifyAltcha` 注入 handler 容器（字段 `VerifyAltcha`），在业务校验序列中自行调用；未注入即拒绝（fail-closed），错误码按域区分但消息统一为「验证码错误或已过期」。
 
-挑战生成使用固定参数：
+挑战生成使用固定参数（ADR-026）：
 
-- 算法 `SHA-256`；
-- cost `10000`；
+- 算法 `Argon2id`（`DeriveKeyArgon2id`）；
+- cost `1`；
+- `memoryCost` `16384`（KiB，即 16 MiB）；
+- `parallelism` `1`；
 - 密钥长度 32；
-- 密钥前缀 `"00"`；
+- `counter = 0` 的确定性派生（取代旧版的 `keyPrefix "00"` 前缀挖矿，求解恰好 1 次 KDF）；
 - 五分钟过期。
 
 校验流程：
 
 1. 如果配置了 `DEV_API_TOKEN` 且请求的 `x-dev-token` 头完全匹配，立即通过。该绕过用于开发与测试。
 2. 否则把 base64 payload 解码为 challenge/solution。
-3. 使用 `DeriveKeySHA` 与配置的 HMAC 密钥校验 solution。
+3. 按 `challenge.parameters.algorithm` 选 KDF 校验 solution：`Argon2id` 用 `DeriveKeyArgon2id`，其余落 SHA 分支（保留给过渡期 ≤5 分钟的旧挑战；未知算法由官方库以 "unsupported SHA algorithm" 失败，即 fail-closed）。
+
+**`memoryCost` 与 `parallelism` 必须显式下发，这是这块最容易踩的坑**：altcha-lib-go 的缺省是 64 MiB，而前端 widget 的缺省是 16 MiB，两端靠默认值就会 KDF 参数错位、验证恒失败且看不出原因（挑战本身合法、签名也对）。测试因此锁定了 JSON 里必须出现 `"memoryCost":16384` 与 `"parallelism":1`。历史参数是 SHA-256 + cost 10000 + `keyPrefix "00"`，其期望工作量约等于 256 × 1 万轮哈希。
 
 HMAC 密钥在设置 `ALTCHA_HMAC_KEY` 时使用它，否则使用 `"altcha-" + JWT_SECRET` 的 hex SHA-256。派生规则固定；修改会让变更前签发的挑战失效，不过它们五分钟就过期。
 

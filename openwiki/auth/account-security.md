@@ -38,10 +38,10 @@ sources:
     resource: repo://internal/service/passkey.go
   - id: openwiki-source-ca7fc5574740b07d87bb29b5
     resource: repo://internal/service/password.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-02T06:06:18.096Z
 ---
 
 # 账号安全能力
@@ -61,6 +61,19 @@ verified:
 “密码长度至少8位”、“密码必须包含至少一个字母”、“密码必须包含至少一个数字”是契约字符串，不得本地化或改写。
 
 `service.ValidatePassword` 与 `security.ValidatePassword` 都存在且规则相同；注册与管理员创建账号使用 service 版本。
+
+## 人机校验的难度模型（ADR-026）
+
+Altcha 的 proof-of-work 从「SHA-256 迭代 10000 次」换成了「Argon2id 恰好 1 次」，参数为 `cost=1`、`memoryCost=16384`（KiB，即 16 MiB）、`parallelism=1`、`keyLength=32`，并用 `counter=0` 的确定性派生取代原来的 `keyPrefix="00"` 前缀挖矿。
+
+这不是「降低难度」，而是把成本从**算力**换成**内存**：
+
+- **内存困难**：每次求解都要占 16 MiB，GPU/ASIC 的并行优势被显存带宽卡住，单次成本远高于同算力的 SHA 迭代；
+- **恰好一次**：`counter=0` 让求解方无需循环尝试，服务端只做一次 KDF 验证，避免「客户端烧 CPU、服务端也烧 CPU」的双向成本；
+<!-- openwiki: broken internal link [../architecture/boot-and-providers.md] file "../architecture/boot-and-providers.md" does not exist. Fix the href or restore the target, then delete this comment. -->
+- **老设备可用**：走纯 WASM，不依赖 `crypto.subtle`，所以非 HTTPS 上下文（内网 IP 直连）与缺 WebCrypto 的老浏览器也能求解；前端注册 worker 的方式见[启动链](../architecture/boot-and-providers.md)。
+
+两条**必须记住的契约**：`cost`/`memoryCost`/`parallelism` 是前后端共享的固定参数，改任何一项都会让另一端的 KDF 结果错位、验证恒失败；`memoryCost` 必须显式携带，因为 Go 库缺省 64 MiB 而前端 widget 缺省 16 MiB，靠默认值就是错位。验证侧按挑战里的 `algorithm` 分派 KDF，保留 SHA 分支只是为了发布过渡期（≤5 分钟）内仍在途的旧挑战，未知算法一律 fail-closed。
 
 ## 密码修改与重置
 

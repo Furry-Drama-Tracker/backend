@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:1bf1fc30c1c0aa27ed4570f9ee9ad3952842ce49f5fe3a02187629e03de4b517",
+  "pageVersion": "sha256:44ae52924fc06ffdbbcc1a982b9dee12a5a272ebd28c3c20f7f3a65accfde1ee",
   "claims": [
     {
       "id": "claim_ad8616456be14998a10dc7de860bbbf0",
@@ -167,10 +167,24 @@
           "version": "repo-lines-v1:sha256:ad31b3fe89641d530f21bd169dfc591e84e49bcf43021cb1d9d902626ec3fa58:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTliNWU5MDE5YzhkYjg3ODNlYzljM2ZlYmIwYTJjOTg2MmY2MWEwNWMzMDhmZTg5NWU0YTliZWQwM2VkYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNmM5ZDRjZWFjN2IxMjg3ZGE1MGIxMzY5Y2ViMzNjZmJiNzQ4MzA0NmI0OTk1ODViNzY0NWNlODdmNDk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwOGNlMzRkMGQ5YTVmZWJmMzhmZDdmMTcyYTk0NjY3MWI2ZTBmZWYyZjkyZmE1Yzg4M2NkMGUxM2UzZmE0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNTE3NDJhZDQ0NTQ0OTY1NzA3NDBjNjQ5MjRlNWYxNTYzOTEwOTViNTNhZjMyOTA1NTFjZGExOWI3YTBlYjYifQ"
         }
       ]
+    },
+    {
+      "id": "claim_90fafc39da054d208344ce39487a72b6",
+      "statement": "VerifyAltcha 在解开 payload 后按 challenge.parameters.algorithm 分派 KDF：altchaDeriveKey 对 \"Argon2id\" 返回 DeriveKeyArgon2id()，其余一律返回 DeriveKeySHA()，未知算法会在官方库内以 unsupported SHA algorithm 失败（fail-closed）；DEV_API_TOKEN 与 x-dev-token 匹配时仍直接返回 true。对 handler 而言只有通过/不通过两态，失败可能来自客户端与服务端 KDF 参数不一致而非伪造。",
+      "evidence": [
+        {
+          "resource": "repo://internal/service/auth_service.go#L108-L139",
+          "version": "repo-lines-v1:sha256:43fedaa1c5be1f552dae8439d66aed1c7424f0295bef54f859046b5b5e217dcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMGVhM2MwNDIwYmExOGVkNTUwNmQzY2U2YTZkMmYyYzA3NDY5OGU5ZTIxYTQ1ZTNmYmE2OTk2NDFjOGQ3YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMTQ5ZGZjY2QzNjkyODkzNzAxNDhhZTA5ZTVhZmNhYmJlMjgzNThjNjMzMTlhNGNiZGNkNWExMzlmMDBhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMTViYmQ3YjFjODY4OTQ2M2NlYTI5NTgzOWFkZDA0NzVhMGE2NDE1YmM0YTRlYzA4NDZiZjc5NjgxYzNhYzEifQ"
+        },
+        {
+          "resource": "repo://internal/service/auth_service.go#L134-L139",
+          "version": "repo-lines-v1:sha256:7bfb6b2962df7d9b5de420372a21e3dd7179dc80735dcaa3e9fac771d8f09619:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiM2I4NjBjOTI1YmE4NmYwNGIyMDllZDVhMGQxMGY3YzdiNWM2MzIxNjhmMWNlNWI5MzNiMDAzMWQwNDExMjY2ZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzNiODFiZTIyMThiOGFiMGFiNzUyZTE4N2EzYjgxYTg2MjM4OWYxMGZlZjg0NWQyNTgxNjZkNThmY2UzMGMyOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMGUxNWJiZDdiMWM4Njg5NDYzY2VhMjk1ODM5YWRkMDQ3NWEwYTY0MTViYzRhNGVjMDg0NmJmNzk2ODFjM2FjMSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-02T06:06:18.096Z"
   }
 }

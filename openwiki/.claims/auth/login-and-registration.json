@@ -1,14 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:ab3641e7c3179b0ca6cf44b7c12cd9a6f2971e4166e136c6cdcefc187d85e6e9",
+  "pageVersion": "sha256:7a30997a9ca8ac6ece95c805acb97a2df6b0904386c23d402bc676b34f054fa8",
   "claims": [
     {
       "id": "claim_663a630ac6fb40d4ad42080b26bcfb33",
-      "statement": "Altcha challenges use SHA-256, cost 10000, 32-byte keys, prefix 00, and a five-minute expiry, and the verification accepts the configured x-dev-token as a development bypass.",
+      "statement": "Altcha 挑战现在由 altcha-lib-go 以 Argon2id 签发：cost 1、memoryCost 16384 KiB、parallelism 1、keyLength 32、counter=0 确定性派生、5 分钟过期，取代旧版 SHA-256 cost 10000 + keyPrefix \"00\"；VerifyAltcha 按挑战携带的 algorithm 分派 KDF（Argon2id → argon2id，SHA 系列保留以兼容过渡期 ≤5min 在途旧挑战），DEV_API_TOKEN 与 x-dev-token 匹配时仍直接通过；ADR-026 指定部署顺序为先前端后后端，因为旧前端拿到 Argon2id 挑战会抛 Unsupported algorithm。",
       "evidence": [
         {
-          "resource": "repo://internal/service/auth_service.go#L95-L145",
-          "version": "repo-lines-v1:sha256:01b29438050bcccc48dbf84d907b7b273889e57c406acb3d8cfe6e27a7ebb494:eyJzZWxlY3RlZExpbmVDb3VudCI6NTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU0ZGY4OTljZTRjNDczNjZkOWI5ZjcwM2ZkMjI4YzZlZjg2ZGRiMjQ0ZjA0MzMxMzJlNzdjY2NiMThiMWY5MGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4YWJmMTY1NzBkM2JlZjE4NzhkNzAwMWZhZWUxOWFjYzM4MmUwYTUyOGVjYmQ3ZDQ5Y2YwZTkyYjAzMmNmYTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc2NGNlYjcxOTJhMmRjNjI2OTBmMGEzODdhYTAxMjk5ZmZiYmNjZDBlODhlNGQyMzJkYTk0MDQwZWNhYmM4MTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjFlNTk2MmRhY2RkM2U0ODUxMDkzYmUyZjA0Yjg5NGYxZDQ4MTMxMDdkY2M0MGZjNWYwYjE1YmQ0ZjRhOWVhMWYifQ"
+          "resource": "repo://docs/decisions.md#L326-L340",
+          "version": "repo-lines-v1:sha256:0b78e3ebcf2ffd69c2f07404027ffd914b2f1d5b3f85fd20c63a6f4b75d0858b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YzBmMWExMWI3YzY4MmMzYzJlOTMwZjQwMjRkNzg2NWRlMTViM2E0NGZiMGY5N2FiNTA5NzQ0NzM0ZTBlZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkN2ZmMTdkZmMyODM3ZmZmN2Y4ZDQ5ZjE3YzhkYTBiOTY3YWJjNWI3ZjYwODZmNWQ1MTc1MmZmMGNmOWY4YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYzk5YzczODNjZTFlM2Y5MDVjMWY4ZTIwOGUyYmY4NjFjNTFhNGUyNGRjZGI2Nzg1MjU0ZDY4ZmIzNzllN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
+          "resource": "repo://internal/service/auth_service.go#L108-L139",
+          "version": "repo-lines-v1:sha256:43fedaa1c5be1f552dae8439d66aed1c7424f0295bef54f859046b5b5e217dcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMGVhM2MwNDIwYmExOGVkNTUwNmQzY2U2YTZkMmYyYzA3NDY5OGU5ZTIxYTQ1ZTNmYmE2OTk2NDFjOGQ3YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMTQ5ZGZjY2QzNjkyODkzNzAxNDhhZTA5ZTVhZmNhYmJlMjgzNThjNjMzMTlhNGNiZGNkNWExMzlmMDBhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMTViYmQ3YjFjODY4OTQ2M2NlYTI5NTgzOWFkZDA0NzVhMGE2NDE1YmM0YTRlYzA4NDZiZjc5NjgxYzNhYzEifQ"
+        },
+        {
+          "resource": "repo://internal/service/auth_service.go#L141-L164",
+          "version": "repo-lines-v1:sha256:9c70b66e688ec18699d5fd09aacf291c21c932e8ffb29740eb6d7e711e73dfff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ODBlODk1MjllYzk0MWQ2N2Q2MThmYjAxNGI3YmQ3NzE5ZWE3NGY1MTU5ZGY5YmZiYWI0MTdlNjIwYjlkNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlODllMjBjN2U3OThlN2VhMWYzMjdiNjcxMDc3NDA3YjNjM2MwODUyN2E0MjM5MTZiMTBjNDkwNzg5OGNiYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNGVkN2FjNzlmZWQ3MmRhYjdhOGExNjliOTcxMjM5NTE1ZTNhZDc2YjExMmQwZWJmNTViOTZiMzYwNTVjNzcifQ"
         }
       ]
     },
@@ -109,7 +117,7 @@
       "statement": "Successful login converges on IssueSession, which signs a 15-minute access token and a 7-day refresh token with random jti claims, stores the SHA-256 hashes of both tokens plus the device token hash in a usersessions document, sets the auth cookies and the fdt-device cookie, and audits asynchronously.",
       "evidence": [
         {
-          "resource": "repo://internal/service/auth_service.go#L215-L237",
+          "resource": "repo://internal/service/auth_service.go#L236-L258",
           "version": "repo-lines-v1:sha256:774eb9ec542c54f888f91d5ef1ea3d03df4a160ebc19e69f3a006b965d000d1d:eyJzZWxlY3RlZExpbmVDb3VudCI6MjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjIxN2M1NDhkMzczNTRlNDA1YWI1ZGU0ZmE0MWFlZDhlNTUyY2FhNTc3NTZlZDM4YWI2ZWQ1ZGJjZGViNDFiYmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwYTRlOTkzYWY2NDMwOTI2ZWZkNzE2MzAyNTE4NmNkYTZmYTQ2YzZjNTkzNTYzYzQ1MDIyOGU4YjFhOTEyZDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImJhNzUxOGM2NjkzMDQwNmY2NTQ1NjFiZDFhNjg5OWMyYTViMjJjMThkYWZhNGI1NzUzZDY1YWYzZjEzZDRkOGUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFlYjU4YmZlY2EyMTI0NjNkOGZjZDYzNDUwNTg0MmIwNjhlZDA2NDdlMWYxNzY4MTY4Zjk2ZTE3NDJhYzA3MTcifQ"
         }
       ]
@@ -163,6 +171,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-02T06:06:18.096Z"
   }
 }

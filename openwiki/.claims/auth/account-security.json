@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:259fa8186f0d80c8a09b6f8245f097c055fbee00c358f5a0b620a223852de002",
+  "pageVersion": "sha256:f262ddb31e7cbd2b798c2c0e011f8994440997921e4c71ab7e5bafcd138f075d",
   "claims": [
     {
       "id": "claim_3dc757f78d214ae8806c94eae0464b20",
@@ -147,7 +147,7 @@
           "version": "repo-lines-v1:sha256:063ec30357a098849a45a53dddbf472b4d07f9297724d6342985c39368b3133e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMmQyZGMxYjQ1MTI3ZjY4ZjE0ZDgzNTQ0ZDM2MzFlNWY2MTI3M2Y5ODNmMDkwZmI3YzdiOGRmZjY2OTMyZDNmIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIxMTA4NDViYjgwOTU0MDNkMWNhOTZhMTg0MTlkOTU3YTNlYjhlN2RlNmE0MDQ5Y2ZmYjRjMDlkY2Y3ODUxZmYxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3OTNjOWM0MTAzNTY0YWFhNTlhY2U5YjRkZDAxOGU3MTExMWQyNTQzZGJkYjU0NjU2ZmJiZGFiZmU2M2YzZmJmIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiJjM2Q5OGRmMDgyZTNjNzlkOTc2Yjg3NjlkZjQ1OWNhMmVkNDZmNmUwNWIxZTBlYTI3NzFmZjk0ZWE5MGQ3NGYzIn0"
         },
         {
-          "resource": "repo://internal/service/auth_service.go#L160-L205",
+          "resource": "repo://internal/service/auth_service.go#L181-L226",
           "version": "repo-lines-v1:sha256:f348d179ad1b60c6d07d39ef14a4fa7fd8c454dbd644d807724784cf57a329e6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImEyMmM4NWFmYjc2MjhmMTA1ZDdhNDMwNTExNzRlNWE1NTU1NWVjZWU5MjNhODc3N2ExNjNhYTBhZmIxYjNjZmEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMyOTNkOTVlODhkYzkzMTYyZTk5NGZiM2ViZGY5ZjlmYTQzNGY1MWRmZWZhNWY3MTkyOTA1ZjI5ZDhmMjkzOTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ZDFhYTQ2MTZmMDY0M2ZjMDI1Y2RkODQ4OGZlNTliZDU5ZTE3YjZlMjg0OTU2NGRjMGE5OTdkZjFkY2I4OGIifQ"
         }
       ]
@@ -235,10 +235,20 @@
           "version": "repo-lines-v1:sha256:889e49ea7ae671391dc99593a2d92fc680b49e46c17aa6e103d9bac86d608efa:eyJzZWxlY3RlZExpbmVDb3VudCI6NzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRhNzhhMTI2ODhlNDNiZDEzMThiYjY1NjcxMzA5ZWQ3ZDc2YzNhYTc3Y2IwNjE5YTgxODMzNTk2ZTExOGEwYjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMTY1OTU3MWEwYjk5MjYwNDg4NjQ5MTI3MTY2NmZlZDVhZTViZWYzMGFhNjQ4OTNjM2U5OWQwNjgzNTQwOGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjM5YTQzZjU1MTI4ZTVlNjc4NDgxY2FiZTU1NzkxNTg0YjBlYzFkYWFmM2JiZmI2NDAyYzVmYmM1NDA2NGRhNGMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVkN2Y1NGVhY2NjMmFkNTZmYTZhNDk3MGRiZGIzMGU3NWRmOTQwZWRjY2ZiNDU0MGMxNmRlODBmMTg4MzM4M2YifQ"
         }
       ]
+    },
+    {
+      "id": "claim_0034630eed014fd5a0c764449e33cdb5",
+      "statement": "CreateCaptcha 现在用 Argon2id：Algorithm \"Argon2id\"、DeriveKeyArgon2id()、Cost=1、MemoryCost=16384（KiB）、Parallelism=1、KeyLength=32、Counter=0（确定性派生，取代原 keyPrefix），5 分钟过期；源码注释明确说明「内存困难抵抗 GPU/ASIC、恰好 1 次运算、纯 WASM 不依赖 WebCrypto」，且 memoryCost/parallelism 必须显式携带——Go 库缺省 64 MiB 与前端 widget 缺省 16 MiB 不一致，缺字段会导致两端 KDF 错位、验证恒失败；cost/memoryCost/parallelism 为固定契约。",
+      "evidence": [
+        {
+          "resource": "repo://internal/service/auth_service.go#L141-L164",
+          "version": "repo-lines-v1:sha256:9c70b66e688ec18699d5fd09aacf291c21c932e8ffb29740eb6d7e711e73dfff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ODBlODk1MjllYzk0MWQ2N2Q2MThmYjAxNGI3YmQ3NzE5ZWE3NGY1MTU5ZGY5YmZiYWI0MTdlNjIwYjlkNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlODllMjBjN2U3OThlN2VhMWYzMjdiNjcxMDc3NDA3YjNjM2MwODUyN2E0MjM5MTZiMTBjNDkwNzg5OGNiYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNGVkN2FjNzlmZWQ3MmRhYjdhOGExNjliOTcxMjM5NTE1ZTNhZDc2YjExMmQwZWJmNTViOTZiMzYwNTVjNzcifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-02T06:06:18.096Z"
   }
 }

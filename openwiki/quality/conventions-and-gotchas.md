@@ -40,17 +40,21 @@ sources:
     resource: repo://internal/security/xss.go
   - id: openwiki-source-ebbcecfb3e8c07ba5e940ccd
     resource: repo://internal/server/register_routes.go
+  - id: openwiki-source-abb86f32cd0103731f45dfe9
+    resource: repo://internal/service/altcha_compat_test.go
+  - id: openwiki-source-f7acf9d278285ec2e6b81113
+    resource: repo://internal/service/auth_service.go
   - id: openwiki-source-3f2309f0c3b4e4f8068472e9
     resource: repo://internal/service/register.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-02T06:06:18.096Z
 ---
 
 # 约定与有意保留的怪癖
 
-本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼——站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。ADR-023（移除 SVG 图标包与 `/api/icons` 子域，主题收敛为单壁纸槽，前端图标改用 Font Awesome）、ADR-024（三处轮子换现成件：fieldcrypto AES-256-GCM fail-closed、UA 解析、调度换 `robfig/cron/v3`）、ADR-025（UA 解析改用 mileusna，新增 `fieldcrypto_gcm_v1` 启动迁移把存量 `enc:` CBC 重加密为 `enc2:` GCM，运行时不再支持 CBC）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
+本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼——站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。ADR-023（移除 SVG 图标包与 `/api/icons` 子域，主题收敛为单壁纸槽，前端图标改用 Font Awesome）、ADR-024（三处轮子换现成件：fieldcrypto AES-256-GCM fail-closed、UA 解析、调度换 `robfig/cron/v3`）、ADR-025（UA 解析改用 mileusna，新增 `fieldcrypto_gcm_v1` 启动迁移把存量 `enc:` CBC 重加密为 `enc2:` GCM，运行时不再支持 CBC）、ADR-026（Altcha PoW 从 SHA-256 切 Argon2id：cost 1 / memoryCost 16384 / parallelism 1 / counter=0 确定性派生，验证按 `algorithm` 分派 KDF 并保留 SHA 兼容过渡期在途挑战，部署顺序先前端后后端）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
 
 ## 编码规则
 
@@ -124,6 +128,7 @@ verified:
 | 非对象 JSON 请求体（数组/标量）→ 400 SYS0002 | 旧行为静默丢弃、handler 读零值后表现为误导性业务错误 | API 请求体必须是 JSON 对象；JSON 语法错误仍是 `BDP0003`（encoding/json 原文） |
 | 任何写路径不得写 `users.email:""` | email 是可选字段（ADR-020）：空串是"字段存在"，稀疏唯一索引 email_1 仍对其计唯一性 | 无邮箱 = 文档缺省该字段；存量空串/null 由 `email_unique_sparse_v1` 迁移清理；API 输出缺省为 `""` 由前端按空值展示 |
 | `enc:`（AES-CBC）前缀不再可解密，遇之报错 | ADR-025：存量由 `fieldcrypto_gcm_v1` 一次性重加密为 `enc2:`，运行时保留 CBC 双前缀分派的长期成本大于迁移成本 | 迁移遗漏或失败即 fail-closed 暴露（2FA 相关返回 500 `TFA0018`-`TFA0020`/`DEV0018`），不会被静默当成空 secret；`decryptLegacyCBC` 只存在于 migrate 包 |
+| Altcha 挑战的 `cost`/`memoryCost`/`parallelism` 是前后端共享的固定契约 | ADR-026：Argon2id 的 KDF 参数必须两端一致才能验签；Go 库缺省 64 MiB、widget 缺省 16 MiB，不显式下发就错位 | 挑战 JSON 必须含 `"memoryCost":16384` 与 `"parallelism":1`（测试已锁定）；改任何一项都会让所有带校验位的表单验证恒失败，而错误只是「验证码错误或已过期」，看不出根因 |
 | 字段加密对无前缀输入按明文透传 | 历史明文数据兜底，避免上线即读不出 | 无前缀既是「未加密」也是「解密结果」，因此不能靠前缀判断数据是否加密过 |
 | 删除代码会留下永久的错误码空洞 | 注册表按 HEAD 扫描，取号规则是「当前最大序号 + 1」，号码不回收 | `ICN0001`-`ICN0016` 与 `THM0015`/`THM0025`/`THM0076`/`THM0077` 已不存在但不会被复用；无法从号码推断功能是否还在 |
 | otpauth secret 展示格式是 RFC 4648 Base32，内部存储保持标准 base64 | otpauth:// 规范要求 Base32（无填充大写），既有密文是 base64 | `/2fa/enable` 同时返回 `secret`（base64，既有字段）与 `secretBase32`（工具识别用）；两格式勿混改 |

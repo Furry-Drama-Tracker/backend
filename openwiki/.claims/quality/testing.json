@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e029b0f5d1931b7b8ffe6ae23ac3eaee1e284959e7a415c549339df541bc337f",
+  "pageVersion": "sha256:e4bf80670d2dd1a1958ebadcbcff99bb462a299e58ef1c3c23f562efff626bc0",
   "claims": [
     {
       "id": "claim_56a4f99a099548d1b930f956550caa7e",
@@ -107,7 +107,7 @@
           "version": "repo-lines-v1:sha256:b8ea10235be9ad034fd824c113150b88851d040c81474bfc27df7d4d53fdba82:eyJzZWxlY3RlZExpbmVDb3VudCI6MjA5LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiJkYmFiZGMwYTUzMTI2ZTA0NTljNWFlZGYyM2FiYTA5NzNiOThiZmYzZDg5Njk3Mzk5NTAxOTllY2RiM2RkZjFjIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwZTQ0ZGE4YjI2NjAwN2QxYmViMWE5M2NmMDQyN2E1YWM0NmUxOWJiNGUxNDA0MWNmNGRhZWVhY2QyM2RiZTcwIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI3MDJlNDUxNzYyYzc0NmVlN2Y4YjA1NDgzYjNjZmM2YjAwYWZjN2ExOTM2NGVhZjJiODk3OTZlMmJjN2ZmNjdlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiIxMDlmMThhMjY0ODQ4YjA4YzEzODdjNTA1M2YwMThkYjZjNzgxNWNmZDI4NmIzODAwZGEyNTM5ODhmZWNlMWFlIn0"
         },
         {
-          "resource": "repo://internal/server/auth_security_regression_test.go#L109-L463",
+          "resource": "repo://internal/server/auth_security_regression_test.go#L115-L469",
           "version": "repo-lines-v1:sha256:60cd14743c1d83204d449655c18d6d5a1dd12d93334516bed4082dfc834daa44:eyJzZWxlY3RlZExpbmVDb3VudCI6MzU1LCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiIzMTA3OGY1YzE4NjZmNGE1N2FiNjU2ZDU1YzAyM2ViOGQ1ZmE1ZDFkMDRiZTNiNzAyYjgyMzgwOWM5YmE0YWY0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiI2MDc1MGZhN2RmYTMxYjlhNGM3MDllMDc0ODM1YTg2MzMwZDljMzA2Mzc1M2RlZjNlYzIzMTUzMmVjYmY1N2NlIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
         },
         {
@@ -185,10 +185,28 @@
           "version": "repo-lines-v1:sha256:85bc70bc1c5bd68425cc88a2ee1084cda44f7542431d98bcd383853e9280e95e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZjQ3MTIxNGVhZmQxMzUyN2UyMGI5MzJiZDQ4OGQ0MDM0NDc4Y2YxZGVlZGMyZDE3OGNiM2RmNDE1MWNiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZDM5YzM3OTQ0MTg1NzYwYWFjNjE5MTZmMzA0YzE3MzdmNDZkOGJiMTY0ZTk0NWNhZDRhMDRhYWMzYTBiNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3YWE3MGQ1NDcxNzhjYjlhMzkyZmU2YTY2ZDUxYTFhMDU1NThiOTUxNDdkNjI2NDVhMTQ0ZWU2OWVhMjE4NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyZTkyN2U2ZDJjMDkyNjk5YmFkMTlkODAzNWI4ZTg2NDZhOTg4YmJkYWE3NjdjOTJkZDI0NGY0MDhhZTI5NzIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_ccfde5a650024d6f9878703acdcd225d",
+      "statement": "ADR-026 的测试面：altcha_compat_test 锁定挑战 JSON 含 memoryCost 16384 与 parallelism 1，并覆盖过渡期旧 SHA-256 挑战仍可验证（TestAltchaLegacySHAChallengeStillVerified）与篡改 algorithm 的未知算法 fail-closed（TestAltchaUnknownAlgorithmRejected）；服务端集成测试的 solveCaptcha 改为按 ch.Parameters.Algorithm 分派 KDF（Argon2id 用 DeriveKeyArgon2id，否则 SHA），与 service.VerifyAltcha 同规则，否则它自身求解 Argon2id 挑战会失败。",
+      "evidence": [
+        {
+          "resource": "repo://internal/server/auth_security_regression_test.go#L31-L43",
+          "version": "repo-lines-v1:sha256:d9ca5bdb6dde8214e918d953906fa4d086e881b668e0f1f19e516bc9a54a209a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQ1ZDk3ZTczNTNlNjYyYzAxN2IxYzg0MDgxNWNjMDdmMDg2MDljZGY4ZTkzODJjYTAzMDJlYWVjOTJhNzQyOGQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE0ODViZTk3ZWFhNmEyYWJjYTUwM2M1NTQ4Yzc0Nzc0MTQyYjFiZmQ0ODBlZmM2MzcyNGI1MjU4Y2I4MjdmMWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc5MTE5MmMxYTRmZjliMzliOTI5OWEyOTMzODJmYzUxY2JlOWZjNjcxNDU0MmIyMDE5Zjg5MzUxMzA0MzI2N2UiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjMWViMmM1OTg1MjJhYTZkYjdmOWU4NDlhYjNkYWJhY2I2ZDljYWFjZGM0MGNiMDU2OGU1YThjNTU0M2FjNjYifQ"
+        },
+        {
+          "resource": "repo://internal/service/altcha_compat_test.go#L117-L160",
+          "version": "repo-lines-v1:sha256:ce6b3ecf63ac17f64146da22b50705adc1c7a52496792061b1551f317c908753:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE4NTIzMGM5MzEzNjgwYjUxN2EwM2UyMTUzYWQ1ZDUxMGExOWQyMmU5NzQwYzlhMTU2ZjA4OTI5ZTVhMTJlZTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlMWI0OWRjNzJmNjMyNjNkYzRmODFkZDIxZGYzZWRiZmU2NWU5NjVlN2FmMjhjNDM4OGFmMjc0NThlZTYwY2YiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOTY0MDc5YzNjNWM4MTUyMGVmMzNhMmI5ZDJlMTVhMWI4NGQ3MjgwZGI4NTkwZGNkNjU3NDdlM2UwMTJhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwYzU5MzM0ZThlYTRkN2Q1NzEwZGUwOGIwZmYwNWQ3YjljNjI0MWQ1YzNhYjQ0MzBjZjliMDA4MmNhNGEzMDcifQ"
+        },
+        {
+          "resource": "repo://internal/service/altcha_compat_test.go#L37-L46",
+          "version": "repo-lines-v1:sha256:cb494291f834150e6dab674e6166f53fb8d3711c1fde60f35fe298c76fc7ba3e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQzZjE0MTkzMDNiNGRkZGMyYjBjMDdlMzQxZjFmZmUxOGI1ZDkyZDUyN2FhNTM1NWVmMmZmYjU3MDNjOTY2NWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZmNWM1MmEyOWNiZDYyNDUwZDdjMTQwMzQ3NDJlZjQ2Yjc5MzIwOTViMDNjYWUxMzE5ZDc5MGNhZjA5YjcxYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlkMDQyN2ZhMWQ4NzQ5Nzg5NjNhYzA2N2VhOTkwNjk4M2JkNTliZGQwMTYyMWZkZjRjMTFlZTFkZWQ2ZjUyZDQifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-02T06:06:18.096Z"
   }
 }

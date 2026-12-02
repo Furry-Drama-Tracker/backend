@@ -4,6 +4,8 @@ title: 注册与登录流程
 description: 注册与登录的有序校验分支、Altcha 工作量证明、登录标识符折叠（用户名/邮箱）、UID 发号、账号锁定、注销清理、验证码 Mint 防覆盖、带邮箱 OTP 方法的 2FA 挑战（含 DEV0018 fail-closed）、设备令牌判定的新设备提醒与 mileusna UA 兜底口径，以及串联这些流程的内存验证码存储。
 tags: [auth, login, registration, altcha, identifier, 2fa, email-otp, device-token]
 sources:
+  - id: openwiki-source-5e8cfa6ef22542c9ea8aaf4a
+    resource: repo://docs/decisions.md
   - id: openwiki-source-23003eb756962feb57338738
     resource: repo://internal/auth/parseuseragent.go
   - id: openwiki-source-6ca2ae0d44448102cf549f8a
@@ -24,10 +26,10 @@ sources:
     resource: repo://internal/service/password.go
   - id: openwiki-source-3f2309f0c3b4e4f8068472e9
     resource: repo://internal/service/register.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-02T06:06:18.096Z
 ---
 
 # 注册与登录流程
@@ -42,9 +44,13 @@ verified:
 
 - 配置了 `DEV_API_TOKEN` 且 `x-dev-token` 头匹配时接受开发绕过；
 - base64 解码 payload 并反序列化 challenge/solution；
-- 用配置的 HMAC 密钥以 SHA-256 校验 solution。
+- 用配置的 HMAC 密钥以 SHA-256 校验 solution；**KDF 按挑战自带的 `algorithm` 分派**（`Argon2id` 走 Argon2id，其余落 SHA 分支）。
 
-挑战由 `altcha-lib-go` 生成：`SHA-256`、cost `10000`、密钥长度 32、密钥前缀 `"00"`、五分钟过期。HMAC 密钥在配置了 `ALTCHA_HMAC_KEY` 时使用它，否则使用 `"altcha-" + JWT_SECRET` 的 hex SHA-256。这些参数与前端求解器共享，不能修改。
+挑战由 `altcha-lib-go` 生成：`Argon2id`、cost `1`、`memoryCost 16384`（16 MiB）、`parallelism 1`、密钥长度 32、`counter=0` 的确定性派生（取代旧版的 `keyPrefix "00"` 前缀挖矿）、五分钟过期。HMAC 密钥在配置了 `ALTCHA_HMAC_KEY` 时使用它，否则使用 `"altcha-" + JWT_SECRET` 的 hex SHA-256。这些参数与前端求解器共享，不能修改，`memoryCost` 尤其不能省——Go 库缺省 64 MiB、前端缺省 16 MiB，靠默认值就会两端错位。难度模型与安全取舍见[账号安全能力](./account-security.md)。
+
+验证侧保留 SHA 分支是为了发布过渡：切算法的窗口内，仍在途（≤5 分钟）的旧 SHA-256 挑战必须还能通过，否则正在填表的用户会莫名失败。发布顺序也因此固定为**先前端后后端**：前端先注册好 Argon2id worker，后端再开始下发 Argon2id 挑战。
+
+`GET /auth/captcha` 的响应 `parameters` 里因此新增了 `memoryCost` 与 `parallelism` 两个字段（`docs/API.md` 已同步）——前端 widget 直接照抄这几个值求解，所以它们既是响应字段也是两端共享的契约。`/api/auth/captcha` 与 `/api/translate` 是全局限流器显式跳过的路径（前者要支撑登录页反复取挑战），见[请求生命周期](../architecture/request-lifecycle.md)。
 
 ## 注册顺序
 

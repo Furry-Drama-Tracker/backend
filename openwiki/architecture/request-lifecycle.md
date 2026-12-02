@@ -26,10 +26,12 @@ sources:
     resource: repo://internal/server/app.go
   - id: openwiki-source-ebbcecfb3e8c07ba5e940ccd
     resource: repo://internal/server/register_routes.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+  - id: openwiki-source-f7acf9d278285ec2e6b81113
+    resource: repo://internal/service/auth_service.go
+generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-02T06:06:18.096Z
 ---
 
 # 请求生命周期与中间件管线
@@ -170,6 +172,7 @@ Altcha 不是中间件、也不是路由守卫，而是**注入到 handler 的�
 - 校验位置由每个 handler 自己决定，错误码也分域（`EPS0040`-`EPS0042`、`RPT0007`、`FBK0014`、`FLK…`），不像限流那样统一在组上；
 - 装配遗漏是**静默的但 fail-closed**——所有调用点都写成 `h.VerifyAltcha == nil || !h.VerifyAltcha(...)`，没注入就一律拒绝，不会裸奔；
 - 新增需要人机门槛的写路由时，必须同时改构造函数签名、`register_routes.go` 装配与 handler 内的调用点，不能只挂中间件。
+- **校验内部有一层按算法分派的 KDF**：`VerifyAltcha` 先把 payload 解包出 challenge，再按 `challenge.parameters.algorithm` 选 `Argon2id` 或 SHA 分支（`altchaDeriveKey`），未知算法落到 SHA 分支并由官方库以 "unsupported SHA algorithm" 失败——所以对 handler 而言只有「通过 / 不通过」两态，但排障时要意识到失败可能来自客户端与服务的 KDF 参数不一致，而不是 payload 伪造（细节见[外部服务](../integrations/external-services.md)）。
 
 ## 静态上传
 

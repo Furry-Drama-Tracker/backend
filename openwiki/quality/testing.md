@@ -40,12 +40,14 @@ sources:
     resource: repo://internal/server/loginname_passkey_test.go
   - id: openwiki-source-6070436ccd2d188f29f21465
     resource: repo://internal/server/series_test.go
+  - id: openwiki-source-abb86f32cd0103731f45dfe9
+    resource: repo://internal/service/altcha_compat_test.go
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-02T06:06:18.096Z
 ---
 
 # 测试策略
@@ -80,7 +82,7 @@ CI 只构建不测试：`.github/workflows/release.yml` 在每次推送时做 8 
 - `internal/ratelimit`：spec 与 IP key 行为。
 - `internal/router`：锁定 `Mount` 只在 `/api` 下注册，`/api/v1` 返回 404 且不带 `Deprecation` 头。
 - `internal/upload`：图片校验、魔数、SVG 规则与路径安全，以及 Unix 落盘权限回归（`perm_unix_test.go`：落盘后执行位被剥离、`O_EXCL` 不覆盖已有文件）。
-- `internal/altcha` 行为通过 service 测试覆盖：用官方库创建、求解并验证挑战。
+- `internal/altcha` 行为通过 service 测试覆盖：用官方库创建、求解并验证挑战。ADR-026 之后这组用例集中在 `internal/service/altcha_compat_test.go`，锁四件事——挑战 JSON 含 `"memoryCost":16384` 与 `"parallelism":1`（两端缺省值不同，靠默认值会错位）、按挑战 `algorithm` 分派 KDF 后能正常求解验证、过渡期旧 SHA-256 挑战仍可通过（`TestAltchaLegacySHAChallengeStillVerified`）、被篡改 `algorithm` 的未知算法 fail-closed（`TestAltchaUnknownAlgorithmRejected`，挑战 HMAC 亦随之失效）。服务端集成侧的 `solveCaptcha` 也改成按挑战 `algorithm` 分派 KDF，否则它自己对 Argon2id 挑战求解会失败。
 
 这些测试快速且确定；外部网络调用由注入函数替换（ipregion 另有 `NewDisabled()` 不外呼的用例）。
 

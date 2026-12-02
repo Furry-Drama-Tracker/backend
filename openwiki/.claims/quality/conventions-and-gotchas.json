@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:a5b0a4deca1ef636452adf2ee93a5346248549576aba9a0d720617a347221b84",
+  "pageVersion": "sha256:d81fc37c9a39d04dedc7563a65bff007d037ba5c364c8cb8e67b00a9a19d8aee",
   "claims": [
     {
       "id": "claim_deb47bdd79be4295a6916727d8f6bc09",
@@ -52,11 +52,15 @@
     },
     {
       "id": "claim_3659554e27ba4b15bea8a5fdb8869ca2",
-      "statement": "XSS 清洗仍剥除不允许的标签而保留文本（不转义标记），与 bluemonday 替换决策一致；该决策在 docs/decisions.md 中的位置随新增 ADR-013..025 后移。",
+      "statement": "XSS 清洗仍剥除不允许的标签而保留文本（不转义标记），与 bluemonday 替换决策（ADR-008）一致；该契约在 docs/decisions.md 的选型表（L63）与偏离清单（L88）中各写一次，ADR 编号本身不随后续新增 ADR 变化（现已到 ADR-026）。",
       "evidence": [
         {
-          "resource": "repo://docs/decisions.md",
-          "version": "repo-file-v1:sha256:fa364e16c9708e5d2d1fa41e8341653273d2012bbead646dea66dceab0d7ef09"
+          "resource": "repo://docs/decisions.md#L63-L63",
+          "version": "repo-lines-v1:sha256:fa7e2fb69a151044e153604f3b8fe79dfed7971452f1d9e872e0ceb6566f7030:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE3ZTJmYjY5YTE1MTA0NGUxNTM2MDRmM2I4ZmU3OWRmZWQ3OTcxNDUyZjFkOWU4NzJlMGNlYjY1NjZmNzAzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE3ZTJmYjY5YTE1MTA0NGUxNTM2MDRmM2I4ZmU3OWRmZWQ3OTcxNDUyZjFkOWU4NzJlMGNlYjY1NjZmNzAzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjE3MjY2ZjJmY2NhYzcxYjc0YjE2OWQwZmJjMzI5ZDk2OTdhNjI4ZDFkMjc1MTdlMWVkZDNhMTg3OTk1ZDFkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc1YzBjNzQyODg0M2FhZjQ2NmNiYjAzNzdkNDI3OWY3MTlmZDNhM2FkZGU1M2Q5MjRmNTA5MDE4MmUxNGM4OSJ9"
+        },
+        {
+          "resource": "repo://docs/decisions.md#L88-L88",
+          "version": "repo-lines-v1:sha256:ce4fa9c22032f23b10e8ec275d1fdbf5809040c2152fcb234f8540e938a654bb:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2U0ZmE5YzIyMDMyZjIzYjEwZThlYzI3NWQxZmRiZjU4MDkwNDBjMjE1MmZjYjIzNGY4NTQwZTkzOGE2NTRiYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2U0ZmE5YzIyMDMyZjIzYjEwZThlYzI3NWQxZmRiZjU4MDkwNDBjMjE1MmZjYjIzNGY4NTQwZTkzOGE2NTRiYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWUyMjA0Yjc4MGY4ODY3ZDE4NTRmNWZlZmFmMjAzMWU4ZWRjZTY3ZjNmYWYxYWZmZWE2MzRmZmU0OWJhY2M3ZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNGVhOWQ3ZjQxOGIyMjE2YjY0N2Y5ZjJmNmQ2NjFkODI2YjcxNTExNjcyMzUxMGYzNzgwZDIyYmI1MWU5ZGJlOCJ9"
         },
         {
           "resource": "repo://internal/security/xss.go#L32-L52",
@@ -163,10 +167,24 @@
           "version": "repo-file-v1:sha256:ffb69f2e4a3e3a56e6e5bd51ccee85867ca4a977c637f46e80ae035df15e9d53"
         }
       ]
+    },
+    {
+      "id": "claim_7757d4cdb6584bfeb14ba8602824ad14",
+      "statement": "Altcha 的 cost/memoryCost/parallelism 是前后端共享的固定契约（ADR-026）：CreateCaptcha 显式下发 memoryCost 16384 与 parallelism 1，测试断言挑战 JSON 必须包含这两个字段，因为 Go 库缺省 64 MiB 与前端 widget 缺省 16 MiB 不一致，不显式下发会两端 KDF 错位、验证恒失败。",
+      "evidence": [
+        {
+          "resource": "repo://internal/service/altcha_compat_test.go#L43-L45",
+          "version": "repo-lines-v1:sha256:6906ba59a85f0b1ba488c8ab915ba614c59410084b09daf0d52bc9c134ba69c8:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTY0MDI0M2QwZWE5YmE2MzM0NTM0ZTNiMzBjODhhMzI4ZjhjMDVmZmM4MzkxZjRiMGNjNjA3MDU1YmJiOTBlNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMzhmM2Y1MDM3YjVhZWI2ODgyOTY5ZWEzOWEwOWE3ZDk2ZTgzYzAzMDM0M2QyOTFhZDQ1YTJiY2EwOThiNGZkYSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZWY2ZmJlZDE4ZDFkNWRlMWFlYmQ3NGQ2ZTU5MWJjNTQ3NWY3NzQ3NjMyMGMzNjBkM2JlZDMyMTVlNDQ4NWRiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZGUxNjBlNWIxODcxOTgyMGIxMWVhNDQxMjE5MTJhMzUyOWQ3ZTMyYTYwOGVkMDIwODc2ZWIyMjYxNjZlZDYwMiJ9"
+        },
+        {
+          "resource": "repo://internal/service/auth_service.go#L141-L149",
+          "version": "repo-lines-v1:sha256:a9b94069d59e56e70f2e041ac55025e8f6e35dd2ee416c39c283f5f78a85dbef:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMTY4MGU4OTUyOWVjOTQxZDY3ZDYxOGZiMDE0YjdiZDc3MTllYTc0ZjUxNTlkZjliZmJhYjQxN2U2MjBiOWQ0OCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODRiMWM5OWJhMjY4NjIzY2U4Zjc3MDdiNTc0Y2U1MDVkNTUzYzRmZTMzYmY0ZWZjMWVmNGE3ZDIzZWY1Y2U1MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGU4OWUyMGM3ZTc5OGU3ZWExZjMyN2I2NzEwNzc0MDdiM2MzYzA4NTI3YTQyMzkxNmIxMGM0OTA3ODk4Y2JhNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmE4Yzg5NGIxYWQ0ZjJkYTBjNTliZTg4NTBhZDc0MTk2ODE3Njc3MDNlNDgzNTdhMmRmZTg5NTVkMTg3ODFlZiJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-02T06:06:18.096Z"
   }
 }
