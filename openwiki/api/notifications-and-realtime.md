@@ -46,7 +46,7 @@ verified:
 | `feedback_reply` | 管理员反馈回复 |
 | `announcement` | 公告广播 |
 
-追番更新类通知（`new_episode`）的站内文案与 Push 正文按 `episodeRefText` 解析集数称呼——单集自定义 `episodeLabel` 非空时用它，否则回退「第N集」；label 非空时 metadata 还会携带 `episodeLabel`。
+追番更新类通知（`new_episode`）的站内文案与 Push 正文按 `episodeRefText` 解析集数称呼：单集自定义 `episodeLabel` 非空时用它，否则回退「第N集」；label 非空时 metadata 还会携带 `episodeLabel`。
 
 ## 端点
 
@@ -66,7 +66,7 @@ verified:
 | `POST /push/subscribe` | 为调用者 upsert 推送订阅 |
 | `POST /push/unsubscribe` | 按 endpoint 删除订阅 |
 
-`subscribe-reminder` 复用追番机制而不是独立订阅存储：订阅更新提醒本质上就是“确保追番关系存在”。
+`subscribe-reminder` 复用追番机制：订阅更新提醒本质上就是“确保追番关系存在”。
 
 分页使用类似 JavaScript 的转换：`page` 默认 1 并强制为正；`limit` 默认 20，负值变为 1，零回退默认值，超过 100 被钳制。
 
@@ -112,8 +112,8 @@ handler 写入 SSE 头（`text/event-stream`、`no-cache`、`keep-alive`、`X-Ac
 
 ## 相关阅读
 
-- [错误信封与错误码契约](error-envelope.md)——`{message, error, ref, status}` 响应体与 `NTF` 错误码。
-- [会话与令牌生命周期](../auth/session-and-token-lifecycle.md)——令牌 purpose 与签名。
-- [邮件发送](../integrations/email-delivery.md)——实际邮件传输与偏好检查。
-- [外部服务](../integrations/external-services.md)——VAPID 配置。
-- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)——客户端 IP 的统一解析策略。
+- [错误信封与错误码契约](error-envelope.md)：`{message, error, ref, status}` 响应体与 `NTF` 错误码。
+- [会话与令牌生命周期](../auth/session-and-token-lifecycle.md)：令牌 purpose 与签名。
+- [邮件发送](../integrations/email-delivery.md)：实际邮件传输与偏好检查。
+- [外部服务](../integrations/external-services.md)：VAPID 配置。
+- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)：客户端 IP 的统一解析策略。

@@ -57,7 +57,7 @@ verified:
 - **结构化日志写 stderr**：`event=session_revoked reason=refresh_reuse ...`，现场可直接 `journalctl -u <unit> | grep 'event='` 过滤；
 - **`authevents` 集合异步落库**（30 天 TTL）：日志轮转/重启后仍可回溯，由 `cmd/diag` 汇总为时间线。
 
-只记录**失败与吊销**类事件（正常登录成功不记，量级很小），覆盖六类：`session_revoked`（带吊销原因）、`refresh_grace`（409 宽限）、`refresh_reuse`（401 吊销全部；登出携带已消费 refresh 令牌也会触发）、`refresh_invalid`（缺 cookie/过期/非法）、`twofa_replay`（TOTP 同一时间步重放）与 `ratelimited`（429，reason 为限流器名——此前日志里只有一个 429 状态码，无法区分登录、refresh 还是全局限流命中）。`device_code_miss` 是历史事件类型（设备验证码链已随 2026-11 用户系统重构移除，不再产生新事件），仅存在于重构前的历史数据中。
+只记录**失败与吊销**类事件（正常登录成功不记，量级很小），覆盖六类：`session_revoked`（带吊销原因）、`refresh_grace`（409 宽限）、`refresh_reuse`（401 吊销全部；登出携带已消费 refresh 令牌也会触发）、`refresh_invalid`（缺 cookie/过期/非法）、`twofa_replay`（TOTP 同一时间步重放）与 `ratelimited`（429，reason 为限流器名；此前日志里只有一个 429 状态码，无法区分登录、refresh 还是全局限流命中）。`device_code_miss` 是历史事件类型（设备验证码链已随 2026-11 用户系统重构移除，不再产生新事件），仅存在于重构前的历史数据中。
 
 落库是 fire-and-forget：独立 3 秒超时上下文（与请求解耦，响应返回后仍写完），失败只记一行 warn；按 `event + 来源（userId/email/ip）` 30 秒节流，避免被吊销令牌卡住的客户端一次页面刷新就把集合写爆。`Record` 的 nil receiver 安全，log/repo 任一为 nil 时只走另一出口。
 
@@ -83,7 +83,7 @@ Gin 在开发环境使用 debug 模式，生产环境使用 release 模式。因
 
 `RequestLogger` 在鉴权之后运行，当方法不是 GET、状态至少 400 或耗时超过一秒时记录。字段包括 method、path、status、duration、客户端 IP（统一取自 `c.ClientIP()`；签名已简化为 `RequestLogger(log)`，不再接收 trustXFF 参数）、上下文中的 user ID，以及 2026-11 起每行都带的 **ref**（`middleware.RequestRef` 写入上下文的请求参考号）。5xx 为 ERROR，4xx 或慢请求为 WARN，其余为 INFO。
 
-参考号是错误排障的关联键：响应头 `X-Ref-ID` 与 4xx/5xx 响应体 `ref` 字段同值，`RequestLogger` 行、5xx 渲染的专用 ERROR 行（`internal/errors` 包的 `log5xx`：`code`/`ref`/`path`/`site`——错误构造点 file:line——与 `cause`）以及 panic 恢复日志（`panic recovered`，带 ref 与 stack）都可以用同一个 ref 串联。2026-11 ADR-021 修正后 `site` 可信地指向**真实调用点**：errors 包各构造器的 skip 自指（`callerSite(1)` 抓到 errors 自身行号）修正为 `CallerSite(2)`，共享错误助手（如 episodes 全模块共用的 `serverError`/`EPS0037` 500 兜底）改以 `Abort500SiteC` 显式转递调用方行号——此前这类 5xx 日志 site 恒为 `apperror.go` 行号、无法定位到具体端点，现在形如 `episodes.go:1072`。排障流程：拿用户报的错误码 grep 源码定位调用点，拿 ref grep 日志定位请求，必要时用 site 直接跳到端点行（详见[错误信封与错误码契约](../api/error-envelope.md)）。
+参考号是错误排障的关联键：响应头 `X-Ref-ID` 与 4xx/5xx 响应体 `ref` 字段同值，`RequestLogger` 行、5xx 渲染的专用 ERROR 行（`internal/errors` 包的 `log5xx`，字段为 `code`/`ref`/`path`/`site`/`cause`，其中 `site` 是错误构造点 file:line）以及 panic 恢复日志（`panic recovered`，带 ref 与 stack）都可以用同一个 ref 串联。2026-11 ADR-021 修正后 `site` 可信地指向**真实调用点**：errors 包各构造器的 skip 自指（`callerSite(1)` 抓到 errors 自身行号）修正为 `CallerSite(2)`，共享错误助手（如 episodes 全模块共用的 `serverError`/`EPS0037` 500 兜底）改以 `Abort500SiteC` 显式转递调用方行号；此前这类 5xx 日志 site 恒为 `apperror.go` 行号、无法定位到具体端点，现在形如 `episodes.go:1072`。排障流程：拿用户报的错误码 grep 源码定位调用点，拿 ref grep 日志定位请求，必要时用 site 直接跳到端点行（详见[错误信封与错误码契约](../api/error-envelope.md)）。
 
 由于一秒以内且状态低于 400 的 GET 请求会被跳过，普通读取不会记录。这降低了日志量，但也意味着成功的公开流量在请求日志中不可见。
 
@@ -111,7 +111,7 @@ Gin 在开发环境使用 debug 模式，生产环境使用 release 模式。因
 - 角色降级自动关闭 2FA（`ROLE_DOWNGRADE_2FA_OFF`，仅当目标账号开启了 2FA）；
 - 备份导入（`数据恢复`）。
 
-审计写入是尽力而为的，部分路径异步。值得注意的是，其余日常管理变更——创建或删除账号、普通角色变更、创作者主页通过、公告、审核决定——仍**不会**写审计条目。因此审计日志是认证与数据导入轨迹，不是完整的管理轨迹。
+审计写入是尽力而为的，部分路径异步。其余日常管理变更（创建或删除账号、普通角色变更、创作者主页通过、公告、审核决定）仍**不会**写审计条目。因此审计日志是认证与数据导入轨迹，不是完整的管理轨迹。
 
 ## 定时任务
 
@@ -123,9 +123,9 @@ Gin 在开发环境使用 debug 模式，生产环境使用 release 模式。因
 | 已读通知清理 | 每天本地时间 03:00 | 删除超过 30 天的已读通知 |
 | 注销账号清理 | 墙钟 `0 6-18/6 * * *`（每天 6/12/18 点整） | 物理删除 `deletionRequestedAt` 超过 7 天宽限期的用户，并调用 `PurgeUserData` 级联清理 |
 
-调度自 ADR-024 起改用 `github.com/robfig/cron/v3`，三个任务都以墙钟 cron spec 注册（`0 * * * *` / `0 3 * * *` / `0 6-18/6 * * *`，按进程本地时区解析），spec 是编译期常量，注册失败直接 panic（`mustAdd`）——写错 spec 属于编码错误，应在启动期暴露而不是静默不跑。
+调度自 ADR-024 起改用 `github.com/robfig/cron/v3`，三个任务都以墙钟 cron spec 注册（`0 * * * *` / `0 3 * * *` / `0 6-18/6 * * *`，按进程本地时区解析），spec 是编译期常量，注册失败直接 panic（`mustAdd`），写错 spec 属于编码错误，应在启动期暴露。
 
-- 与旧手写 `time.Timer` + `Ticker` 对齐循环的差别：墙钟 spec 重启不漂移、只在固定时刻触发。注销清理因此不再需要「启动后延迟 6 小时」的保护——升级/重启瞬间不会落在 6/12/18 点，也就不会批量删除历史注销申请。
+- 与旧手写 `time.Timer` + `Ticker` 对齐循环的差别：墙钟 spec 重启不漂移、只在固定时刻触发。注销清理因此不再需要「启动后延迟 6 小时」的保护：升级/重启瞬间不会落在 6/12/18 点，也就不会批量删除历史注销申请。
 - 调度器挂了 `cron.WithChain(cron.Recover(...))`：单次任务 panic 只记日志，不终止调度器。
 - `StartSessions` 立即返回；`ctx` 取消时 `Stop()` 并等待在跑任务收尾（`<-c.Stop().Done()`），配合 `main` 的 10 秒优雅关停。
 - cron 包仍保留自动完结连载剧的 TODO；`/auto-status` 是它的手动等价物。
@@ -157,6 +157,6 @@ Gin 在开发环境使用 debug 模式，生产环境使用 release 模式。因
 
 ## 相关阅读
 
-- [部署与运行时](deployment-and-runtime.md)——进程守护与启动顺序。
-- [持久化与数据模型](../architecture/persistence-and-data-model.md)——索引与迁移定义。
-- [管理与审核 API](../api/administration-and-moderation.md)——审计日志端点的访问规则。
+- [部署与运行时](deployment-and-runtime.md)：进程守护与启动顺序。
+- [持久化与数据模型](../architecture/persistence-and-data-model.md)：索引与迁移定义。
+- [管理与审核 API](../api/administration-and-moderation.md)：审计日志端点的访问规则。

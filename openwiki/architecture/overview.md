@@ -58,10 +58,10 @@ middleware  handler  <-- HTTP 关注点
 
 阅读代码时需要注意两点限定：
 
-1. **`middleware` 会直接访问 `repository`。** 认证中间件直接加载用户并更新会话活跃时间，不经过 service。因此依赖规则更准确地说是“禁止向上导入”，而不是严格的线性管线。
-2. **大多数 handler 并不薄。** 认证 handler 委托给 `service.AuthService`，但内容、CMS 与管理 handler 经常直接查询 repository、聚合数据并在内联做业务决策。仅 `internal/handler/episodes.go` 就超过 2000 行。应把 service 层理解为认证专用，而不是通用业务层。
+1. **`middleware` 会直接访问 `repository`。** 认证中间件直接加载用户并更新会话活跃时间，不经过 service。因此依赖规则的准确表述是“禁止向上导入”，中间件直连 repository 属于其中的合法形态。
+2. **大多数 handler 并不薄。** 认证 handler 委托给 `service.AuthService`，但内容、CMS 与管理 handler 经常直接查询 repository、聚合数据并在内联做业务决策。仅 `internal/handler/episodes.go` 就超过 2000 行。应把 service 层理解为认证专用层。
 
-另有一条横切所有层的响应契约：全部 4xx/5xx 响应体为统一错误信封 `{message, error, ref, status}`（2026-11 起），由 `internal/errors` 包统一渲染，各层按构造器选型协作——详见[错误信封与错误码契约](../api/error-envelope.md)。
+另有一条横切所有层的响应契约：全部 4xx/5xx 响应体为统一错误信封 `{message, error, ref, status}`（2026-11 起），由 `internal/errors` 包统一渲染，各层按构造器选型协作，详见[错误信封与错误码契约](../api/error-envelope.md)。
 
 `internal/server` 是唯一知道所有依赖的包。它以下的包不会自行构造协作者，只有少数有记录的例外（通知 handler 从数据库句柄自行构造推送订阅 repository）。
 
@@ -70,15 +70,15 @@ middleware  handler  <-- HTTP 关注点
 `cmd/server/main.go` 只做这些事：
 
 1. 解析 `--config` 与 `--listen`。
-2. `config.Load`——缺少、过短或不合规的密钥会致命退出；示例/历史弱密钥与占位生产 CORS 源只打印 `[SECURITY WARN]`。生产环境信任代理标头但 `trusted_proxies` 未配置时同样只打 `[SECURITY WARN]`（2026-11 ADR-022 新增：trust-all 下 IP 维度限流可被伪造标头轮换绕过、IP 归因可被伪造）。
+2. `config.Load`：缺少、过短或不合规的密钥会致命退出；示例/历史弱密钥与占位生产 CORS 源只打印 `[SECURITY WARN]`。生产环境信任代理标头但 `trusted_proxies` 未配置时同样只打 `[SECURITY WARN]`（2026-11 ADR-022 新增：trust-all 下 IP 维度限流可被伪造标头轮换绕过、IP 归因可被伪造）。
 3. 打印 IP 地域解析开关状态：开启时打 `[SECURITY WARN]` 并注明首选数据源（aliyun 会把客户端 IP 发送至该 API；czdb 查询走本地库），首选为 aliyun 且未配置 AppCode 时追加不可用告警；关闭时提示 `LastLoginRegion` 记为「未知」。
-4. `repository.Connect`——用 15 秒上下文连接并 ping MongoDB。
-5. `repository.NewRepos`——针对命名集合构造全部 repository。
-6. `auth.NewSigner`——用配置的 secret 构造 JWT 签名器。
-7. 运行启动迁移（`migrate.Run`，七项幂等迁移，其中 `fieldcrypto_gcm_v1` 需要 `auth.FieldKey` 派生的密钥）与索引创建；失败只打印 `[WARN]` 并继续，避免已有数据导致服务无法启动。注意 ADR-025 把「`fieldcrypto_gcm_v1` 解密失败即中断启动」写作设计意图，但 `main` 对所有迁移错误一视同仁地告警继续——真实行为见[持久化与数据模型](persistence-and-data-model.md)。
+4. `repository.Connect`：用 15 秒上下文连接并 ping MongoDB。
+5. `repository.NewRepos`：针对命名集合构造全部 repository。
+6. `auth.NewSigner`：用配置的 secret 构造 JWT 签名器。
+7. 运行启动迁移（`migrate.Run`，七项幂等迁移，其中 `fieldcrypto_gcm_v1` 需要 `auth.FieldKey` 派生的密钥）与索引创建；失败只打印 `[WARN]` 并继续，避免已有数据导致服务无法启动。注意 ADR-025 把「`fieldcrypto_gcm_v1` 解密失败即中断启动」写作设计意图，但 `main` 对所有迁移错误一视同仁地告警继续，真实行为见[持久化与数据模型](persistence-and-data-model.md)。
 8. 启动后台清理任务（会话、已读通知、到期注销账号）。
 9. 配置上传目录（`upload.SetDir`）并创建它；图标目录随 SVG 图标子域删除，不再创建。
-10. `server.NewApp(server.Deps{...})`——装配中间件与路由，并构造 `authlog.Recorder`（认证诊断事件双出口）注入鉴权链。
+10. `server.NewApp(server.Deps{...})`：装配中间件与路由，并构造 `authlog.Recorder`（认证诊断事件双出口）注入鉴权链。
 11. 创建 TCP 或 Unix 监听器，开始服务，等待 SIGTERM/SIGINT 并执行 10 秒优雅关停。
 
 迁移、索引与定时任务都已接线，但采用“失败告警继续”的平滑升级策略；详见运维页面。
@@ -101,7 +101,7 @@ type Deps struct {
 
 - `email.NewClient`（SMTP、模板、收件人限流）；
 - `ipregion` 客户端：默认 `NewDisabled()` 不外呼；显式开启 `Security.IPRegionEnabled` 时用 `NewConfiguredClient` 按 `[security].ip_region_provider` 装配首选数据源（aliyun 云市场 API / czdb 离线库，另一数据源配置齐全时兜底），czdb 加载失败或无任何数据源时告警并回退禁用态；
-- `service.NewAuthService`（持有 repository、签名器、邮件、IP 地域、配置、两个内存验证码存储——注册/登录验证码与 2FA 邮件 OTP 各一个、Passkey/WebAuthn 引擎与仪式会话存储、QQ 预留 provider），并把 `rec` 注入 `svc.Rec`；
+- `service.NewAuthService`（持有 repository、签名器、邮件、IP 地域、配置、注册/登录验证码与 2FA 邮件 OTP 两个内存验证码存储、Passkey/WebAuthn 引擎与仪式会话存储、QQ 预留 provider），并把 `rec` 注入 `svc.Rec`；
 - `middleware.NewAuth`（JWT 校验与角色检查），同样注入 `amw.Rec`；
 - 每个挂载路由组一个 handler 容器，接收 repository、配置、认证中间件与限流器工厂。
 
@@ -157,11 +157,11 @@ router.Mount(apiGroup, "/x", handler.Register)
 
 ## 为什么是这个形态
 
-ADR 记录了取舍：独立仓库与 AGPL 许可、显式四层分离、构造注入而非全局、ini 优先配置。分层是务实的而非教条的：它让 HTTP 与持久化可分离、可测试，同时允许复杂领域留在 handler 文件中，而不是为每个功能强行造一个 service 对象。
+ADR 记录了取舍：独立仓库与 AGPL 许可、显式四层分离、构造注入取代全局单例、ini 优先配置。分层是务实的：它让 HTTP 与持久化可分离、可测试，同时允许复杂领域留在 handler 文件中。
 
 ## 相关阅读
 
-- [错误信封与错误码契约](../api/error-envelope.md)——横切所有 handler 的 4xx/5xx 响应契约。
-- [请求生命周期与中间件管线](request-lifecycle.md)——准确的中间件顺序。
-- [持久化与数据模型](persistence-and-data-model.md)——集合与 ObjectID 规则。
-- [约定与有意保留的怪癖](../quality/conventions-and-gotchas.md)——不能被“清理”的规则。
+- [错误信封与错误码契约](../api/error-envelope.md)：横切所有 handler 的 4xx/5xx 响应契约。
+- [请求生命周期与中间件管线](request-lifecycle.md)：准确的中间件顺序。
+- [持久化与数据模型](persistence-and-data-model.md)：集合与 ObjectID 规则。
+- [约定与有意保留的怪癖](../quality/conventions-and-gotchas.md)：不能被“清理”的规则。

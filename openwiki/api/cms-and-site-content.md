@@ -44,8 +44,8 @@ verified:
 
 `/site-content` 是 `sitecontents` 集合之上的键值存储。默认键顺序为 `privacy`、`terms`、`about`、`settings`，`List` 会惰性创建缺失的默认文档，因此后台总能看到四个键。
 
-- `GET /:key` 公开，但 `key=email` 例外：它由内联超管校验保护。`email` 键由运行时配置合成而非存储：host、port、user、from name 和 `enabled` 标志，密码始终为空。
-- `PUT /:key` 仅超管可用，并直接拒绝 `email`，因为 SMTP 凭据通过 ini 或环境变量配置，而不是数据库。更新 `about` 与 `settings` 时 `content` 必须是合法 JSON。
+- `GET /:key` 公开，但 `key=email` 例外：它由内联超管校验保护。`email` 键由运行时配置合成：host、port、user、from name 和 `enabled` 标志，密码始终为空。
+- `PUT /:key` 仅超管可用，并直接拒绝 `email`，因为 SMTP 凭据统一通过 ini 或环境变量配置。更新 `about` 与 `settings` 时 `content` 必须是合法 JSON。
 - `GET /`（管理员）返回全部键，缺失时按需创建默认值。
 - `POST /upload` 接收最大 5 MB 的图片并返回 `/uploads/...` URL。
 - `POST /test-email` 使用请求体提供的凭据发送测试邮件。
@@ -83,7 +83,7 @@ verified:
 
 ## 主题
 
-主题是壁纸外观包，不包含按钮配色。2026-11（ADR-023）图标槽被整体移除：`Theme.Icons` 字段、`sanitizeThemeIcons`、`themeProtectedIconKeys` 与 `POST /themes/upload-icon` 全部删除，`Theme.ThemeType()` 只剩两种取值——`wallpaper`（有壁纸）与 `legacy`（无壁纸的历史数据），`full`/`icons` 不再出现。
+主题是壁纸外观包，不包含按钮配色。2026-11（ADR-023）图标槽被整体移除：`Theme.Icons` 字段、`sanitizeThemeIcons`、`themeProtectedIconKeys` 与 `POST /themes/upload-icon` 全部删除，`Theme.ThemeType()` 只剩两种取值：`wallpaper`（有壁纸）与 `legacy`（无壁纸的历史数据），`full`/`icons` 不再出现。
 
 主题有两类归属和一套状态生命周期：
 
@@ -91,9 +91,9 @@ verified:
 - 个人主题属于单个用户，默认 `draft`，可以提交审核进入 `pending`。通过后 `isSystem=true`、`status=approved`、`enabled=true`；拒绝则保持个人主题，`status=rejected` 并带审核备注（最多 200 字符，`THM0057`）。超管也可以通过管理更新端点直接转换，个人转系统会被视为已通过。
 - 站点默认主题只能有一个。`SetDefault` 要求是启用的系统主题，清除其他主题的默认标记，并允许完全取消默认（`{"default": false}`，仅系统主题可取消，否则 `THM0065`）。
 
-用户选择收敛为**单一壁纸槽** `themeWallpaperId`。`PUT /selection` 接受 `{wallpaperThemeId}`：空串表示清空、键存在即视为显式指定、两个键都不存在时返回 400 `THM0008`。旧 body `{themeId, applyWallpaper}` 仍兼容——`applyWallpaper=false` 时不写壁纸槽；旧客户端可能携带的 `iconsThemeId` 键被**静默忽略**（不报错也不生效），这是刻意的兼容选择而非遗漏。设置壁纸槽还会同步写入用户背景偏好（`backgroundPrefs.image`/`enabled`，保留用户自调的 opacity/blur），使选择在多端生效。
+用户选择收敛为**单一壁纸槽** `themeWallpaperId`。`PUT /selection` 接受 `{wallpaperThemeId}`：空串表示清空、键存在即视为显式指定、两个键都不存在时返回 400 `THM0008`。旧 body `{themeId, applyWallpaper}` 仍兼容：`applyWallpaper=false` 时不写壁纸槽；旧客户端可能携带的 `iconsThemeId` 键被**静默忽略**（不报错也不生效），这是刻意的兼容选择。设置壁纸槽还会同步写入用户背景偏好（`backgroundPrefs.image`/`enabled`，保留用户自调的 opacity/blur），使选择在多端生效。
 
-`GET /my/selection` 只返回 `wallpaperTheme` 与 `wallpaperIsDefault`：槽未设置时回退到站点默认主题，并以 `wallpaperIsDefault=true` 标记「生效但非用户主动选择」（前端据此不高亮卡片）。读路径顺带做单槽迁移：把遗留 `themeId` 落到壁纸槽、清理失效引用，再经 `UpdateThemeSlots` 一次 `$unset` 掉 `themeId`/`themeApplyWallpaper`/`themeApplyIcons`/`themeIconsId`——因此存量 `themeIconsId` 残留会在用户下一次读选择时被动清除；主题被删除时 `ClearThemeReferences` 对壁纸槽命中即回收背景偏好，孤立图标残留只清字段、不动背景偏好。
+`GET /my/selection` 只返回 `wallpaperTheme` 与 `wallpaperIsDefault`：槽未设置时回退到站点默认主题，并以 `wallpaperIsDefault=true` 标记「生效但非用户主动选择」（前端据此不高亮卡片）。读路径顺带做单槽迁移：把遗留 `themeId` 落到壁纸槽、清理失效引用，再经 `UpdateThemeSlots` 一次 `$unset` 掉 `themeId`/`themeApplyWallpaper`/`themeApplyIcons`/`themeIconsId`，因此存量 `themeIconsId` 残留会在用户下一次读选择时被动清除；主题被删除时 `ClearThemeReferences` 对壁纸槽命中即回收背景偏好，孤立图标残留只清字段、不动背景偏好。
 
 壁纸资源必须是站内 `/uploads/` 路径或 `http(s)` URL，上传上限 8 MB。存量 `themes.icons` 子文档与 `icons` 集合不做迁移：字段已无读取方，仅择期手工 drop。
 
@@ -115,7 +115,7 @@ verified:
 2. 最近更新的已追剧集；
 3. 已追剧集的高分评分（`score >= 4`，最多 50 条）。
 
-条目按日期排序并在内存中分页。新单集条目的集数称呼经 `episodeRefText` 解析——单集自定义显示序号非空时直接用它（英文描述同样用 label，否则 `Ep.N`），否则回退「第N集」；label 非空时还会写入条目 `metadata.episodeLabel`。`GET /activity/public` 无需认证，改为聚合最近 30 个已发布单集、平均分至少 4 的前 10 个已审核剧集，以及最近更新的 10 个已审核剧集，固定最多返回 20 条。
+条目按日期排序并在内存中分页。新单集条目的集数称呼经 `episodeRefText` 解析：单集自定义显示序号非空时直接用它（英文描述同样用 label，否则 `Ep.N`），否则回退「第N集」；label 非空时还会写入条目 `metadata.episodeLabel`。`GET /activity/public` 无需认证，改为聚合最近 30 个已发布单集、平均分至少 4 的前 10 个已审核剧集，以及最近更新的 10 个已审核剧集，固定最多返回 20 条。
 
 ## 反馈
 
@@ -136,12 +136,12 @@ verified:
 
 - 对于 Gin 默认尾斜杠重定向会破坏契约的公开端点，会有意同时注册 `""` 与 `"/"`。
 - 上传 handler 返回本地化错误消息，并依赖 `internal/upload` 做扩展名、MIME、魔数与大小校验。
-- 超管写端点（站点内容、公告、壁纸、友链、主题壁纸上传）普遍附加 `RequireEmailChanged` 与上传/写入限流；图标包上传与主题图标上传端点已在 ADR-023 中被物理删除（不是停用，无恢复开关）。个人壁纸与主题文件删除只允许清理带对应前缀（`wallpaper-`、`theme-wallpaper-`）且未被引用的文件，避免通过 URL 删除任意上传文件。
+- 超管写端点（站点内容、公告、壁纸、友链、主题壁纸上传）普遍附加 `RequireEmailChanged` 与上传/写入限流；图标包上传与主题图标上传端点已在 ADR-023 中被物理删除，无恢复开关。个人壁纸与主题文件删除只允许清理带对应前缀（`wallpaper-`、`theme-wallpaper-`）且未被引用的文件，避免通过 URL 删除任意上传文件。
 - 多个 handler 带有 fire-and-forget 的通知与邮件副作用；这些失败不会回滚主写入。
 
 ## 相关阅读
 
-- [错误信封与错误码契约](error-envelope.md)——`{message, error, ref, status}` 响应体、错误码前缀与上传错误映射。
-- [上传、RSS、翻译、备份与分页](utilities-and-uploads.md)——共享上传实现与落盘安全约束。
-- [邮件发送](../integrations/email-delivery.md)——模板辅助函数与按收件人限流。
-- [外部服务](../integrations/external-services.md)——友链申请使用的 Altcha 校验。
+- [错误信封与错误码契约](error-envelope.md)：`{message, error, ref, status}` 响应体、错误码前缀与上传错误映射。
+- [上传、RSS、翻译、备份与分页](utilities-and-uploads.md)：共享上传实现与落盘安全约束。
+- [邮件发送](../integrations/email-delivery.md)：模板辅助函数与按收件人限流。
+- [外部服务](../integrations/external-services.md)：友链申请使用的 Altcha 校验。

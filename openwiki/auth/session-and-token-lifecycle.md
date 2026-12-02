@@ -56,7 +56,7 @@ refresh cookie 的窄路径意味着刷新与登出请求必须位于 `/api/auth
 
 `usersessions` 文档包含用户 ID、refresh 令牌的 SHA-256 hex 哈希（`refreshTokenHash`）、access 令牌的 SHA-256 hex 哈希（`tokenHash`）、设备令牌的 SHA-256 hex 哈希（`deviceTokenHash`，已知设备识别依据）、设备信息、IP、`isActive`、`loginAt`、`lastActiveAt`、`logoutAt` 与 `revokeReason`。只存哈希，不存令牌原文。`auth.HashToken` 是普通 SHA-256 hex 摘要，不能改变，否则既有哈希无法比较。
 
-`revokeReason` 是会话被置为 inactive 的原因墓碑（取值见 `model.Revoke*` 常量），覆盖登出（`logout`）、refresh 轮换（`rotated`，正常不是吊销）、改密（`password_changed`）、密码重置（`password_reset`）、改绑邮箱（`email_changed`）、refresh 重用检测（`refresh_reuse`）、用户自助下线（`user_revoked`/`user_revoked_all`）、管理员强制下线（`admin_revoked`）与超期清理（`expired`）。它只存在于库与日志，不进 API 响应——排障时直接查 `usersessions` 或用 `make diag` 即可知道会话"为什么"被置废。
+`revokeReason` 是会话被置为 inactive 的原因墓碑（取值见 `model.Revoke*` 常量），覆盖登出（`logout`）、refresh 轮换（`rotated`，正常不是吊销）、改密（`password_changed`）、密码重置（`password_reset`）、改绑邮箱（`email_changed`）、refresh 重用检测（`refresh_reuse`）、用户自助下线（`user_revoked`/`user_revoked_all`）、管理员强制下线（`admin_revoked`）与超期清理（`expired`）。它只存在于库与日志，不进 API 响应；排障时直接查 `usersessions` 或用 `make diag` 即可知道会话"为什么"被置废。
 
 `Protect` 对带 `jti` 的 access 令牌按 `tokenHash` 反查会话；会话被登出、改密或管理员下线后，access 令牌立即失效。没有 `jti` 的历史令牌跳过该检查，最多再存活一个 access TTL。
 
@@ -79,7 +79,7 @@ refresh cookie 的窄路径意味着刷新与登出请求必须位于 `/api/auth
 3. purpose 错误 → 401 `auth.invalidToken`。
 4. 通过 `findOneAndUpdate({refreshTokenHash, isActive:true}, {$set:{isActive:false, logoutAt:now, revokeReason:"rotated"}})` 原子占用会话。只有一个并发请求能成功。
 
-该端点使用独立的 `RefreshSpec` 限流器（60 次/15 分钟），不再与 2FA 桶（5/15min）共享配额——正常轮换流量与 TOTP 试错共桶曾让运营商 NAT 共享出口 IP 的用户被 429 打成登出（ADR-015）。
+该端点使用独立的 `RefreshSpec` 限流器（60 次/15 分钟），不再与 2FA 桶（5/15min）共享配额；正常轮换流量与 TOTP 试错共桶曾让运营商 NAT 共享出口 IP 的用户被 429 打成登出（ADR-015）。
 
 如果原子占用失败，`handleRefreshMiss` 会查询同一哈希（包括非活跃会话）并区分两种情况：
 
@@ -88,7 +88,7 @@ refresh cookie 的窄路径意味着刷新与登出请求必须位于 `/api/auth
 
 成功占用后加载用户并轮换：带新 `jti` 的新 access 令牌、带新 `jti` 的新 refresh 令牌、继承设备信息与原登录时间且记录两者哈希的新会话，以及新 cookie。旧会话保持非活跃。**轮换防栅（2026-11，CWE-367 修复）**：`VerifyRefreshToken` 原子取用与插入新会话之间存在窗口，改密/重置触发的 `DeactivateAllByUser` 可能已提交却扫不到尚未插入的新会话，新会话会"逃脱吊销"。`RotateRefresh` 因此在插入后复核 `passwordChangedAt`（`RefreshResult.StartedAt` 记录本次校验起点）：若在起点之后被更新，立即以 `password_changed` 原因作废刚插入的会话并返回 401 `AUT0110`，让客户端停止使用已消费的 refresh 链；handler 对该 AppError 按标准错误信封渲染。
 
-**会话复活 TOCTOU（2026-11，同轮修复）**：历史登录路径的 `UpsertByTokenHash` 过滤只按 `tokenHash` 匹配——并发下"取用作废"与"upsert 刷新"交错时，upsert 会把刚吊销的会话重新置回 `isActive: true`（复活已吊销会话）。现在过滤条件加 `isActive: true`：已吊销文档不再匹配，upsert 的插入分支撞 `tokenHash` 唯一稀疏索引（E11000 → `SES0001`），而不是把 `isActive` 写回 true。
+**会话复活 TOCTOU（2026-11，同轮修复）**：历史登录路径的 `UpsertByTokenHash` 过滤只按 `tokenHash` 匹配：并发下"取用作废"与"upsert 刷新"交错时，upsert 会把刚吊销的会话重新置回 `isActive: true`（复活已吊销会话）。现在过滤条件加 `isActive: true`：已吊销文档不再匹配，upsert 转入插入分支并撞 `tokenHash` 唯一稀疏索引（E11000 → `SES0001`）。
 
 `jti` 是安全关键。没有它，同一秒内的两次轮换可能签发出字节完全相同的 refresh 令牌，存储哈希也会与新会话匹配，重用检测会静默失效。
 
@@ -100,13 +100,13 @@ refresh cookie 的窄路径意味着刷新与登出请求必须位于 `/api/auth
 | 409 | 宽限期内并发刷新 | 保留 cookie，不吊销 |
 | 401 | refresh 缺失、非法、过期或重用 | handler 清除 cookie，重用时吊销 |
 
-除 409 外，handler 会为所有 refresh 错误清除鉴权 cookie，并按错误 messageKey 记录 `refresh_invalid` 诊断事件（detail 区分 cookie missing / expired / invalid）——409 与 401 在响应上都是 4xx，但排障含义完全不同。
+除 409 外，handler 会为所有 refresh 错误清除鉴权 cookie，并按错误 messageKey 记录 `refresh_invalid` 诊断事件（detail 区分 cookie missing / expired / invalid）。409 与 401 在响应上都是 4xx，但排障含义完全不同。
 
 ## 登出
 
 `POST /api/auth/logout` 受保护，因此带有效 access 令牌。`DeactivateForLogout` 的行为：
 
-1. 哈希 refresh cookie 并查找匹配会话：**会话已是 inactive = 令牌重用信号**（该令牌已被他人先行轮换/吊销）——按重用语义吊销该用户全部活跃会话（`revokeReason="refresh_reuse"`）并记录 `refresh_reuse` 认证事件，防止先行轮换的窃贼会话在受害者登出后继续存活；会话仍活跃则按 ID 停用（`revokeReason="logout"`）。
+1. 哈希 refresh cookie 并查找匹配会话：**会话已是 inactive = 令牌重用信号**（该令牌已被他人先行轮换/吊销），此时按重用语义吊销该用户全部活跃会话（`revokeReason="refresh_reuse"`）并记录 `refresh_reuse` 认证事件，防止先行轮换的窃贼会话在受害者登出后继续存活；会话仍活跃则按 ID 停用（`revokeReason="logout"`）。
 2. 哈希 access 令牌并停用任何遗留 `tokenHash` 匹配的会话（`revokeReason="logout"`）。
 3. 清除鉴权 cookie。没有匹配时静默。
 
@@ -133,7 +133,7 @@ refresh cookie 的窄路径意味着刷新与登出请求必须位于 `/api/auth
 
 ## 相关阅读
 
-- [错误信封与错误码契约](../api/error-envelope.md)——`AUT007x`/`AUT0110`/`SES0001` 等错误码。
-- [注册与登录流程](login-and-registration.md)——会话最初如何创建。
-- [鉴权中间件与角色](middleware-and-authorization.md)——419 处理与守卫行为。
-- [通知与实时推送](../api/notifications-and-realtime.md)——SSE 票据变体。
+- [错误信封与错误码契约](../api/error-envelope.md)：`AUT007x`/`AUT0110`/`SES0001` 等错误码。
+- [注册与登录流程](login-and-registration.md)：会话最初如何创建。
+- [鉴权中间件与角色](middleware-and-authorization.md)：419 处理与守卫行为。
+- [通知与实时推送](../api/notifications-and-realtime.md)：SSE 票据变体。

@@ -67,7 +67,7 @@ verified:
 - 单集更新与删除同样校验归属：创作者只能操作其有权编辑的父剧集下的单集，越权返回 403。
 - `POST /episodes/:id/episodes`（创建单集）对必填字段做前置校验：`title` 为空（或非字符串）或 `episodeNumber` 字段缺失时，聚合为 400 `EPS0038`（mongoose 风格消息 ``Path `title` is required., …``；2026-11 之前该路径走 500 catch-all，ADR-021 修正）。
 - **创作者单集播放链接门禁**（2026-11，CWE-863）：单集集合没有审核字段（无 `pendingChanges` 等价物），创作者写入的 `platformLinks` 会绕过审核直接公开到已过审剧集的详情页并随追更通知/邮件广播。因此 `CreateSingle` 与 `UpdateSingle` 对 `role=creator` 且请求体携带非空 `platformLinks`（map 中任一非空字符串值）返回 403 `EPS0039`；空对象/缺省视为未提交，不影响清空语义；编号/标题/排期等常规字段与管理员操作不受限。
-- **创作者写路由的 Altcha 门禁**（2026-11）：三个会触发追更广播的创作者写路径都要求请求体携带 `altcha`——`PUT /episodes/:id`（失败 400 `EPS0042`）、`POST /episodes/:id/episodes`（`EPS0041`）、`PUT /episodes/:id/episodes/:episodeId`（`EPS0040`），消息统一为「验证码错误或已过期」，`x-dev-token` 匹配时绕过；校验器未注入（`nil`）时一律拒绝。门禁位置不同因而错误码优先级不同：`Update` 在确认剧集、记下 `oldCurrentEpisodes` 之后、字段清洗之前校验；`CreateSingle` 在归属校验之后、必填字段聚合（`EPS0038`）之前；`UpdateSingle` 读 body 后立刻校验，早于 `platformLinks` 清洗（`EPS0013`）与链接门禁（`EPS0039`）——即缺验证码时 400 会先于这些域内错误出现。
+- **创作者写路由的 Altcha 门禁**（2026-11）：三个会触发追更广播的创作者写路径都要求请求体携带 `altcha`：`PUT /episodes/:id`（失败 400 `EPS0042`）、`POST /episodes/:id/episodes`（`EPS0041`）、`PUT /episodes/:id/episodes/:episodeId`（`EPS0040`），消息统一为「验证码错误或已过期」，`x-dev-token` 匹配时绕过；校验器未注入（`nil`）时一律拒绝。门禁位置不同因而错误码优先级不同：`Update` 在确认剧集、记下 `oldCurrentEpisodes` 之后、字段清洗之前校验；`CreateSingle` 在归属校验之后、必填字段聚合（`EPS0038`）之前；`UpdateSingle` 读 body 后立刻校验，早于 `platformLinks` 清洗（`EPS0013`）与链接门禁（`EPS0039`），即缺验证码时 400 会先于这些域内错误出现。
 - 创建与更新单集都接受 `episodeLabel` 并去除首尾空白后持久化，作为显示用序号；`episodeNumber` 仍是排序、`currentEpisodes` 计数与已看/新更新判断依据。
 - 创建与更新会校验资源地址：`coverImage` 必须是 `/uploads/` 或 `http(s)`，`platformLinks` 经过清洗，`qqGroupLink` 必须是 `http(s)`。
 
@@ -75,7 +75,7 @@ verified:
 
 ## 系列
 
-系列是剧集 ID 的有序数组加多语言名称与简介。列表与详情响应会把这些 ID 填充为剧集投影：列表投影包含标题、封面、计数、状态和评分；详情投影额外包含简介、分类、标签和观看量。系列分页默认每页 50 条（不是共享默认的 20），并钳制到 100。
+系列是剧集 ID 的有序数组加多语言名称与简介。列表与详情响应会把这些 ID 填充为剧集投影：列表投影包含标题、封面、计数、状态和评分；详情投影额外包含简介、分类、标签和观看量。系列分页有独立默认值：每页 50 条，并钳制到 100。
 
 创建要求名称和 creator 及以上角色。更新会校验归属：创作者只能修改自己创建的系列，管理员与超管可以修改任意系列；删除同样校验归属，创作者删除他人系列返回 403。删除系列只移除系列文档，引用的剧集不受影响。
 
@@ -119,14 +119,14 @@ verified:
 
 - 所有用户内容库端点都需要认证，并且只操作调用者自己的文档。
 - 对象 ID 是 hex 字符串；路径或请求体中格式非法的 ID 通常表现为 500 `Server error`（信封码 `EPS0037`），与旧 API 一致。
-- **版本历史读取授权**：`GET /versions/list|:id|diff` 在读取前经 `canReadVersions` 校验——剧集不存在（含已进回收站）或调用者既非管理员/超管、又非创作者本人或授权编辑时，一律按 404 `VER0011` 处理（CWE-639 IDOR 修复，2026-11；用 404 而非 403 以避免泄露剧集存在性）。回滚端点本就要求可编辑权限。
+- **版本历史读取授权**：`GET /versions/list|:id|diff` 在读取前经 `canReadVersions` 校验：剧集不存在（含已进回收站）或调用者既非管理员/超管、又非创作者本人或授权编辑时，一律按 404 `VER0011` 处理（CWE-639 IDOR 修复，2026-11；选 404 以避免泄露剧集存在性）。回滚端点本就要求可编辑权限。
 - 目录变更会使共享剧集缓存失效；部分操作还会触发站内通知与邮件。
 - 推送发送在该域中已定义但当前为空实现。
 
 ## 相关阅读
 
-- [错误信封与错误码契约](error-envelope.md)——`{message, error, ref, status}` 响应体与错误码注册表。
-- [管理与审核 API](administration-and-moderation.md)——通过/拒绝与回收站语义。
-- [上传、RSS、翻译、备份与分页](utilities-and-uploads.md)——封面上传与分页。
-- [持久化与数据模型](../architecture/persistence-and-data-model.md)——集合布局与 ObjectID 处理。
-- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)——客户端 IP 的统一解析策略。
+- [错误信封与错误码契约](error-envelope.md)：`{message, error, ref, status}` 响应体与错误码注册表。
+- [管理与审核 API](administration-and-moderation.md)：通过/拒绝与回收站语义。
+- [上传、RSS、翻译、备份与分页](utilities-and-uploads.md)：封面上传与分页。
+- [持久化与数据模型](../architecture/persistence-and-data-model.md)：集合布局与 ObjectID 处理。
+- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)：客户端 IP 的统一解析策略。

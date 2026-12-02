@@ -57,7 +57,7 @@ make build
 ./bin/furry-drama-be-neo
 ```
 
-发布构建用 `make release`（`-trimpath -ldflags "-s -w"`），需要初始超管时用 `make seed`，认证排障用 `make diag ARGS="-user=<邮箱|ObjectID> -days=7"`（只读，输出会话墓碑 + 认证事件时间线）。用户救砖走第四个入口 `cmd/useradmin`（无 make 目标）：`go run ./cmd/useradmin <命令>`——`clear-2fa`（管理员丢失 2FA 设备）、`unlock`、`set-role`、`reset-password`、`rename`、`revoke-sessions` 等，破坏性命令需 `--yes`。
+发布构建用 `make release`（`-trimpath -ldflags "-s -w"`），需要初始超管时用 `make seed`，认证排障用 `make diag ARGS="-user=<邮箱|ObjectID> -days=7"`（只读，输出会话墓碑 + 认证事件时间线）。用户救砖走第四个入口 `cmd/useradmin`（无 make 目标）：`go run ./cmd/useradmin <命令>`：`clear-2fa`（管理员丢失 2FA 设备）、`unlock`、`set-role`、`reset-password`、`rename`、`revoke-sessions` 等，破坏性命令需 `--yes`。
 
 开发时创建 `backend/.env`，至少包含：
 
@@ -83,7 +83,7 @@ go test ./...    # 单元与集成测试；集成测试需要 127.0.0.1:27017 �
 go vet ./...
 ```
 
-`go test ./...` 是行为回归闸门。CI（`.github/workflows/release.yml`）的 `test` job 先跑 `go vet` + `go test -count=1`（mongod 由 `mongo:8` service 容器提供），构建 job 通过 `needs: test` 依赖它——因此推送到 main 的 8 目标交叉构建与滚动 Release 只从通过测试的代码产生。
+`go test ./...` 是行为回归闸门。CI（`.github/workflows/release.yml`）的 `test` job 先跑 `go vet` + `go test -count=1`（mongod 由 `mongo:8` service 容器提供），构建 job 通过 `needs: test` 依赖它，因此推送到 main 的 8 目标交叉构建与滚动 Release 只从通过测试的代码产生。
 
 ## 接下来读什么
 
@@ -110,15 +110,15 @@ go vet ./...
 
 - 每个领域路由只挂载在 `/api` 下（单前缀，v1 镜像已移除）；端点限流只匹配 `/api/<mount>`，全局限流覆盖所有 `/api/*`。
 - 管理员与普通用户共用 `/api/auth/login`；登录标识符支持用户名（折叠小写）与邮箱；登录后由 `GET /api/admin/verify` 校验后台权限，没有独立的 `/api/admin/login`。
-- **角色化 2FA**：普通用户禁开 2FA，admin/superadmin 强制开启且不可自行关闭——未开启时非 GET 写操作被 force2FASetup 门禁拦截（403 + `force2FASetup`）；管理员丢失验证器用 `cmd/useradmin clear-2fa` 带外恢复。2026-11 起 `POST /api/2fa/enable` 额外要求请求体携带 `currentPassword`（密码再认证），并已纳入 2FA 限流桶。
+- **角色化 2FA**：普通用户禁开 2FA，admin/superadmin 强制开启且不可自行关闭：未开启时非 GET 写操作被 force2FASetup 门禁拦截（403 + `force2FASetup`）；管理员丢失验证器用 `cmd/useradmin clear-2fa` 带外恢复。2026-11 起 `POST /api/2fa/enable` 额外要求请求体携带 `currentPassword`（密码再认证），并已纳入 2FA 限流桶。
 - **新设备不再拦截登录**（2026-11 重构）：登录成功后只发提醒邮件，"已知设备"由 `fdt-device` cookie ↔ 会话 `deviceTokenHash` 判定；User-Agent 仅作展示。
-- **登录/2FA 失败配额前置占用**（2026-11 ADR-022）：失败名额在密码/第二因素猜测前经 `TryIncLoginAttempts` 原子占用（并发猜测预算恒为锁定阈值，占不到名额直接拒绝且不执行 bcrypt）；正确密码签发 2FA 挑战也计入名额——反复只签发挑战不完成 2FA 会触发 30 分钟瞬态锁，正常单次登录成功即清除。凭证类限流键按请求体 `identifier` 绑定（login/login-2fa 的实际认证字段，email 仅旧客户端回退）。
-- **错误排障口径（2026-11 契约）**：所有 4xx/5xx 响应体为 `{message, error, ref, status}`——拿用户报的错误码（如 `USR0007`）grep 源码直达唯一调用点，拿 `ref`（或响应头 `X-Ref-ID`）grep 服务日志定位请求；message 恒为纯文案，生产 5xx 掩码「服务器内部错误」。详见[错误信封与错误码契约](api/error-envelope.md)。
+- **登录/2FA 失败配额前置占用**（2026-11 ADR-022）：失败名额在密码/第二因素猜测前经 `TryIncLoginAttempts` 原子占用（并发猜测预算恒为锁定阈值，占不到名额直接拒绝且不执行 bcrypt）；正确密码签发 2FA 挑战也计入名额：反复只签发挑战不完成 2FA 会触发 30 分钟瞬态锁，正常单次登录成功即清除。凭证类限流键按请求体 `identifier` 绑定（login/login-2fa 的实际认证字段，email 仅旧客户端回退）。
+- **错误排障口径（2026-11 契约）**：所有 4xx/5xx 响应体为 `{message, error, ref, status}`：拿用户报的错误码（如 `USR0007`）grep 源码直达唯一调用点，拿 `ref`（或响应头 `X-Ref-ID`）grep 服务日志定位请求；message 恒为纯文案，生产 5xx 掩码「服务器内部错误」。详见[错误信封与错误码契约](api/error-envelope.md)。
 - **email 是可选字段**（ADR-020）：无邮箱用户（外部登录预留）的文档缺省该字段、API 输出 `""`；任何写路径不得写 `email:""`。
 - 非 GET 请求需要 CSRF，419 表示 access 令牌过期。
 - Refresh 令牌带随机 `jti` 轮换；2 分钟并发宽限期外的重用会吊销全部会话（`/auth/refresh` 有独立的 60 次/15 分钟限流，不与 2FA 桶共享）。带 `jti` 的 access 令牌也会在会话失效后立即被拒绝。用户报"掉登录"时用 `make diag` 查会话吊销原因与认证事件。
 - IP 地域解析默认禁用（`IP_REGION_ENABLED`/`ip_region_enabled` 缺省 false，数据出境合规）：登录/注册不外呼，`LastLoginRegion` 记为「未知」；开启后按 `[security].ip_region_provider` 装配 aliyun 云市场 API 或 czdb 离线库并互相兜底（ADR-018）。代理标头信任策略由 `[server]` 的 `trust_proxy_headers`/`proxy_ip_headers`/`trusted_proxies` 配置装配。
-- 索引创建、七项数据迁移（含 email 稀疏唯一 `email_unique_sparse_v1` 与 CBC→GCM 重加密 `fieldcrypto_gcm_v1`）与会话/通知/注销账号清理 cron 都在启动时执行，但失败只告警——包括 `fieldcrypto_gcm_v1` 的解密失败（服务仍会起来，2FA 使用时报 500，ADR-025 描述的「中断启动」并未实现）。调度用的是 `robfig/cron/v3` 墙钟 spec（注销清理在 6/12/18 点）。Web Push 发送仍是空实现。不要假设它们成功。
+- 索引创建、七项数据迁移（含 email 稀疏唯一 `email_unique_sparse_v1` 与 CBC→GCM 重加密 `fieldcrypto_gcm_v1`）与会话/通知/注销账号清理 cron 都在启动时执行，但失败只告警，包括 `fieldcrypto_gcm_v1` 的解密失败（服务仍会起来，2FA 使用时报 500，ADR-025 描述的「中断启动」并未实现）。调度用的是 `robfig/cron/v3` 墙钟 spec（注销清理在 6/12/18 点）。Web Push 发送仍是空实现。不要假设它们成功。
 - 验证码（含 2FA 邮件 OTP 独立 store）、Passkey 仪式会话、限流计数、剧集缓存与 SSE 连接状态是进程本地的，多实例部署需要共享存储。
 - **图标子域已删除**（2026-11 ADR-023）：`/api/icons` 全部端点、`IconsDir`/`ICONS_DIR`/`icons_dir` 配置、`internal/upload/svg.go` 与主题图标槽一并移除，主题只剩壁纸单槽；前端图标改用 Font Awesome。存量 `icons` 集合与 `uploads/icons/` 文件失去服务端读取/回收通道，需要时手工清理。
 - **Altcha 覆盖到用户提交面**（2026-11）：除注册/登录/密码找回/友链申请外，反馈（`FBK0014`）、举报（`RPT0007`）与三条会触发追更邮件广播的创作者剧集写路由（`EPS0040`-`EPS0042`）也要求 `altcha` 载荷，缺失即 400；开发环境用 `x-dev-token` 绕过。反馈与举报另有同账号 24 小时内容判重（`FBK0015`/`RPT0008`，409）。

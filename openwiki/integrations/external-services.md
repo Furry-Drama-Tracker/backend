@@ -48,7 +48,7 @@ Altcha 是全站人机验证机制，使用 `github.com/altcha-org/altcha-lib-go
 
 - **认证域**（`service.AuthService` 内部校验）：注册、登录、密码重置、邮箱重发、邮箱变更请求；
 - **匿名可达的内容提交**：友链申请（`POST /friend-links/apply`，`OptionalAuth`）；
-- **登录用户的高广播面写入**（2026-11 补入）：反馈提交（`FBK0014`）、举报提交（`RPT0007`），以及会触发追更邮件广播的三个创作者剧集写路由——`PUT /episodes/:id`（`EPS0042`）、`POST /episodes/:id/episodes`（`EPS0041`）、`PUT /episodes/:id/episodes/:episodeId`（`EPS0040`）。
+- **登录用户的高广播面写入**（2026-11 补入）：反馈提交（`FBK0014`）、举报提交（`RPT0007`），以及会触发追更邮件广播的三个创作者剧集写路由：`PUT /episodes/:id`（`EPS0042`）、`POST /episodes/:id/episodes`（`EPS0041`）、`PUT /episodes/:id/episodes/:episodeId`（`EPS0040`）。
 
 后两类的校验不在中间件里，而是由 `register_routes.go` 把 `svc.VerifyAltcha` 注入 handler 容器（字段 `VerifyAltcha`），在业务校验序列中自行调用；未注入即拒绝（fail-closed），错误码按域区分但消息统一为「验证码错误或已过期」。
 
@@ -88,7 +88,7 @@ HMAC 密钥在设置 `ALTCHA_HMAC_KEY` 时使用它，否则使用 `"altcha-" + 
 
 - **aliyun（默认首选）**：阿里云云市场纯真 IP 地域 API（`cz88geo.market.alicloudapi.com/search/ip/geo`，cmapi00053387），鉴权 `Authorization: APPCODE <code>`（`[security].ip_region_appcode` / `IP_REGION_APPCODE`），5 秒超时。取响应 `data` 的 country/province/city/districts 四字段用 ` · ` 连接（缺失与字面「未知」的区县跳过），区县级精度、按量计费、依赖外呼。
 - **czdb**：纯真离线库（`github.com/tagphi/czdb-search-golang`，MEMORY 模式）。`ip_region_czdb_path_v4`/`ip_region_czdb_path_v6` 分别指定 IPv4/IPv6 的 .czdb 库文件路径，`ip_region_czdb_key` 两库共用。本地查询**无网络外呼**，查询按 IP 协议路由到对应库；MEMORY 模式构造期预热全量入内存后即释放文件句柄，之后查询为纯内存读、可安全并发。库文件损坏/密钥错误/协议放反时构造报错（调用方记告警并继续其它数据源）；仅配一个协议的库时另一协议 IP 记 `未知`。更新库文件后需重启生效（不做热更新）。
-- **自动兜底**：`NewConfiguredClient` 把两个数据源用 `WithFallback` 串起来——首选返回「未知」（外呼失败/未命中）时改走另一数据源；任一未配置则退化为单源；两个都不可用时返回 nil，调用方保持 `NewDisabled` 并告警。
+- **自动兜底**：`NewConfiguredClient` 把两个数据源用 `WithFallback` 串起来：首选返回「未知」（外呼失败/未命中）时改走另一数据源；任一未配置则退化为单源；两个都不可用时返回 nil，调用方保持 `NewDisabled` 并告警。
 - **输出统一**为 `country · province · city · districts` 风格。czdb 官方库实测输出为 `国家–省–市[–区]<TAB>归属描述`（– 为 en-dash）：`formatCzdb` 取首个 tab 段按 – 拆段、丢弃归属描述；同时兼容 tab 分隔列形态（geo mapping 列，取前 4 列非空）。区分启发式：首段含 – 或 tab 段不足 3 列按单行形态处理。
 
 `service/handler/API` 契约零变化：`LastLoginRegion` 仍是 ` · ` 拼接字符串。真实数据源冒烟测试在 `internal/ipregion/local_smoke_test.go`（环境变量门控，默认跳过）。
@@ -99,9 +99,9 @@ HMAC 密钥在设置 `ALTCHA_HMAC_KEY` 时使用它，否则使用 `"altcha-" + 
 
 ## QQ 互联 OAuth（预留，501）
 
-`/api/auth/qq/*`（`status`/`start`/`callback`）是外部身份提供方的预留路由。`OAuthConfig`（`[oauth]` 的 `qq_app_id`/`qq_app_key` 或 `QQ_APPID`/`QQ_APPKEY`）配置齐全时 provider 视为启用，但当前后端实现仍返回 501「QQ 登录尚未开放」，待接入 SDK。`GET /api/auth/qq/status` 返回 `{"enabled": <bool>}` 供前端探测。`externalidentities` 集合已建好（`(provider, openid)` 唯一索引，provider 预留 `"qq"`），上线前不会有数据；注册路径已为「OAuth 绑定、无邮箱」的外部身份预留分支——这正是 ADR-020 把 `users.email` 改为可选字段（缺字段 + 稀疏唯一索引）的直接动机：外部登录发号的用户没有邮箱，非稀疏的唯一索引会让第二个无邮箱用户必然撞唯一约束。
+`/api/auth/qq/*`（`status`/`start`/`callback`）是外部身份提供方的预留路由。`OAuthConfig`（`[oauth]` 的 `qq_app_id`/`qq_app_key` 或 `QQ_APPID`/`QQ_APPKEY`）配置齐全时 provider 视为启用，但当前后端实现仍返回 501「QQ 登录尚未开放」，待接入 SDK。`GET /api/auth/qq/status` 返回 `{"enabled": <bool>}` 供前端探测。`externalidentities` 集合已建好（`(provider, openid)` 唯一索引，provider 预留 `"qq"`），上线前不会有数据；注册路径已为「OAuth 绑定、无邮箱」的外部身份预留分支，这正是 ADR-020 把 `users.email` 改为可选字段（缺字段 + 稀疏唯一索引）的直接动机：外部登录发号的用户没有邮箱，非稀疏的唯一索引会让第二个无邮箱用户必然撞唯一约束。
 
-501 响应保持 `{"message": "QQ 登录尚未开放"}` 裸形态，**不**带错误信封的 `error`/`ref`/`status` 字段——这是错误码契约明列的例外（业务性"未开放"）；Swagger 注解虽统一引用 `errors.ErrorBody`，本端点的实际响应仍按例外处理。
+501 响应保持 `{"message": "QQ 登录尚未开放"}` 裸形态，**不**带错误信封的 `error`/`ref`/`status` 字段；这是错误码契约明列的例外（业务性"未开放"），Swagger 注解虽统一引用 `errors.ErrorBody`，本端点的实际响应仍按例外处理。
 
 ## VAPID 与 Web Push
 
@@ -126,7 +126,7 @@ Web Push 投递尚未实现：每个领域的 `sendPushToUser` 辅助函数都�
 
 ## 相关阅读
 
-- [错误信封与错误码契约](../api/error-envelope.md)——错误码契约及其 501/oauth 例外。
-- [配置与环境变量](../architecture/configuration.md)——密钥与 VAPID 配置。
-- [注册与登录流程](../auth/login-and-registration.md)——验证码与地域查询所在位置。
-- [通知与实时推送](../api/notifications-and-realtime.md)——推送订阅及其当前空发送器。
+- [错误信封与错误码契约](../api/error-envelope.md)：错误码契约及其 501/oauth 例外。
+- [配置与环境变量](../architecture/configuration.md)：密钥与 VAPID 配置。
+- [注册与登录流程](../auth/login-and-registration.md)：验证码与地域查询所在位置。
+- [通知与实时推送](../api/notifications-and-realtime.md)：推送订阅及其当前空发送器。

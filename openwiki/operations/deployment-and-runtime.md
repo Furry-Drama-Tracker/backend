@@ -68,20 +68,20 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 - `main` 分支推送额外把产物覆盖发布到 tag=`latest` 的滚动 Release：先删后建（`gh release delete latest --cleanup-tag`），含 `checksums.txt`；`concurrency: release, cancel-in-progress` 保证只保留最新一次。
 - CI 干净检出使 Go 自动烙入 `vcs.revision`，无 `+dirty`，产物随代码变化可复现。
 
-改动错误码后的发布前检查：新增/调整任何带码错误响应后重跑 `python3 docs/gen_errors_json.py` 刷新机器注册表 `docs/errors.json`（输出字节稳定可直接提交），改了 Swagger 注解则重跑 `make docs`——两者都是已提交契约的一部分，未提交的 WIP 修改不会进入注册表（详见[错误信封与错误码契约](../api/error-envelope.md)）。
+改动错误码后的发布前检查：新增/调整任何带码错误响应后重跑 `python3 docs/gen_errors_json.py` 刷新机器注册表 `docs/errors.json`（输出字节稳定可直接提交），改了 Swagger 注解则重跑 `make docs`；两者都是已提交契约的一部分，未提交的 WIP 修改不会进入注册表（详见[错误信封与错误码契约](../api/error-envelope.md)）。
 
 ## 启动顺序
 
 `cmd/server/main.go` 按顺序执行：
 
 1. 解析 `--config` 与 `--listen`。
-2. `config.Load`——缺少或过短的 `JWT_SECRET`、过短的 `ENCRYPTION_KEY`，或缺少 `MONGO_URI`，以状态码 1 退出；弱密钥与占位 CORS 源只打印 `[SECURITY WARN]`；生产环境信任代理标头但 `trusted_proxies` 未配置时同样只打 `[SECURITY WARN]`（2026-11 ADR-022 新增，见下文「反向代理加固」）；随后打印 IP 地域解析开关状态（开启时按首选数据源打 `[SECURITY WARN]`：aliyun 提示会把客户端 IP 发送至该 API，czdb 提示查询走本地库；首选为 aliyun 且未配 AppCode 时追加不可用告警；关闭时提示记「未知」）。
-3. `repository.Connect`，15 秒上下文——连接或 ping 失败即退出。
+2. `config.Load`：缺少或过短的 `JWT_SECRET`、过短的 `ENCRYPTION_KEY`，或缺少 `MONGO_URI`，以状态码 1 退出；弱密钥与占位 CORS 源只打印 `[SECURITY WARN]`；生产环境信任代理标头但 `trusted_proxies` 未配置时同样只打 `[SECURITY WARN]`（2026-11 ADR-022 新增，见下文「反向代理加固」）；随后打印 IP 地域解析开关状态（开启时按首选数据源打 `[SECURITY WARN]`：aliyun 提示会把客户端 IP 发送至该 API，czdb 提示查询走本地库；首选为 aliyun 且未配 AppCode 时追加不可用告警；关闭时提示记「未知」）。
+3. `repository.Connect`，15 秒上下文，连接或 ping 失败即退出。
 4. 构造 `Repos` 与 JWT 签名器。
-5. 运行 `migrate.Run`（七项，需传入 `auth.FieldKey` 派生密钥）与 `indexes.Ensure`（60 秒上下文）；失败只打印 `[WARN]` 并继续启动——包括 `fieldcrypto_gcm_v1` 的解密失败（与 ADR-025 的「中断启动」表述不一致，见[持久化与数据模型](../architecture/persistence-and-data-model.md)）。
+5. 运行 `migrate.Run`（七项，需传入 `auth.FieldKey` 派生密钥）与 `indexes.Ensure`（60 秒上下文）；失败只打印 `[WARN]` 并继续启动，包括 `fieldcrypto_gcm_v1` 的解密失败（与 ADR-025 的「中断启动」表述不一致，见[持久化与数据模型](../architecture/persistence-and-data-model.md)）。
 6. 启动 `cron.StartSessions`：过期会话、已读通知、到期注销账号清理。
-7. 应用上传目录配置（`upload.SetDir`）并用 `MkdirAll` 创建；失败只告警。图标目录随 SVG 图标子域（ADR-023）删除，不再创建——存量 `uploads/icons/` 需要清盘时只能手工删除。
-8. 构建 Gin 应用——`server.NewApp` 在装配时调用 `errors.SetLogger(log)` 把 slog 注入 errors 包（5xx ERROR 日志输出器），注册 JSON panic 恢复（`SYS0500`）与 `NoRoute` 404 信封（`SYS0003`）。
+7. 应用上传目录配置（`upload.SetDir`）并用 `MkdirAll` 创建；失败只告警。图标目录随 SVG 图标子域（ADR-023）删除，不再创建：存量 `uploads/icons/` 需要清盘时只能手工删除。
+8. 构建 Gin 应用：`server.NewApp` 在装配时调用 `errors.SetLogger(log)` 把 slog 注入 errors 包（5xx ERROR 日志输出器），注册 JSON panic 恢复（`SYS0500`）与 `NoRoute` 404 信封（`SYS0003`）。
 9. 创建监听器；失败即退出。
 10. 开始服务。
 11. 等待 SIGTERM/SIGINT 或服务错误。
@@ -104,7 +104,7 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 - `unix:/path/to.sock` → Unix domain socket，先删除残留文件并设置权限 `0660`；
 - `unix:@name` → Linux abstract socket，无文件或权限。
 
-默认是 `tcp:127.0.0.1:5000`（仅回环）。缺少 flag 时使用 ini 的 `listen`，但要注意省略该键的 ini 会清空默认值而不是保留。要从外部访问必须显式设置 `tcp:0.0.0.0:5000`——**勿绑 `0.0.0.0` 直曝公网**（2026-11 ADR-022 部署加固口径：`run.sh` 默认值与 systemd 注释均已从 `0.0.0.0:5000` 收紧为 `127.0.0.1:5000`），对外访问统一经反向代理（见下文「反向代理加固」）。
+默认是 `tcp:127.0.0.1:5000`（仅回环）。缺少 flag 时使用 ini 的 `listen`，但要注意省略该键的 ini 会清空默认值。要从外部访问必须显式设置 `tcp:0.0.0.0:5000`，**勿绑 `0.0.0.0` 直曝公网**（2026-11 ADR-022 部署加固口径：`run.sh` 默认值与 systemd 注释均已从 `0.0.0.0:5000` 收紧为 `127.0.0.1:5000`），对外访问统一经反向代理（见下文「反向代理加固」）。
 
 ## HTTP 服务器超时
 
@@ -146,7 +146,7 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 3. 设置 `[database].uri` 与可选 `name`；
 4. 把 `uploads_dir` 设为持久可写路径；
 5. 如需邮件，配置 `[email]`；
-6. 把 `allow_origins` 设为真实前端源；按反代拓扑核对 `[server]` 代理标头四键（`trust_proxy_headers`、`proxy_ip_headers`、`trusted_proxies`、`proxy_trusted_platform`，ESA → 本机反代拓扑建议 `trusted_proxies = 127.0.0.1, ::1`）——注意 `trusted_proxies` 只校验直连对端，还须按「反向代理加固」一节在反代层处理代理标头，否则生产启动会打 trust-all `[SECURITY WARN]`（未配置时）或伪造标头仍被透传采信（已配置但反代未覆盖写入时）；
+6. 把 `allow_origins` 设为真实前端源；按反代拓扑核对 `[server]` 代理标头四键（`trust_proxy_headers`、`proxy_ip_headers`、`trusted_proxies`、`proxy_trusted_platform`，ESA → 本机反代拓扑建议 `trusted_proxies = 127.0.0.1, ::1`）。注意 `trusted_proxies` 只校验直连对端，还须按「反向代理加固」一节在反代层处理代理标头，否则生产启动会打 trust-all `[SECURITY WARN]`（未配置时）或伪造标头仍被透传采信（已配置但反代未覆盖写入时）；
 7. 保持 `[security].ip_region_enabled = false`（数据出境合规，ADR-017/ADR-018）；开启才需配置 provider 与对应数据源凭据；
 8. Passkey 默认从 `frontend_url`/`site_url` 推导 RP；站点走裸域名下子域部署时按需显式设置 `[webauthn].rp_id`；
 9. 可选地显式设置 `encryption_key` 与 `altcha_hmac_key`。
@@ -155,11 +155,11 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 
 ## run.sh
 
-`deploy/run.sh` 是无 systemd 主机上的最小备选。尽管注释提到 nohup，它当前在前台 `exec` 二进制，并期望外部守护进程将其转入后台。二进制缺失时快速失败，使用 `CONFIG` 与可选的 listen 参数——默认监听自 2026-11 起收紧为 `tcp:127.0.0.1:5000`（仅回环），对外访问须经反代（见下节）。
+`deploy/run.sh` 是无 systemd 主机上的最小备选。尽管注释提到 nohup，它当前在前台 `exec` 二进制，并期望外部守护进程将其转入后台。二进制缺失时快速失败，使用 `CONFIG` 与可选的 listen 参数；默认监听自 2026-11 起收紧为 `tcp:127.0.0.1:5000`（仅回环），对外访问须经反代（见下节）。
 
 ## 反向代理加固（nginx.conf.example）
 
-`deploy/nginx.conf.example`（2026-11 ADR-022 新增）回答一个核心问题：**让 Go 进程看到的代理标头（`CF-Connecting-IP` / `X-Real-IP` / `X-Forwarded-For`）一定来自可信网关，而不是客户端伪造**——这是 IP 维度限流（登录/注册/验证码/全局限流）与审计归因（`LastLoginIP`、新设备提醒邮件、authevents）可信的前提。仅在 Go 侧配 `trusted_proxies` 封不死伪造路径：socket/loopback 部署下 Go 的直连对端恒为本机反代、永远「受信」，客户端经反代透传的伪造 `CF-Connecting-IP` 仍会被原样采信。示例给出两种互补形态：
+`deploy/nginx.conf.example`（2026-11 ADR-022 新增）回答一个核心问题：**让 Go 进程看到的代理标头（`CF-Connecting-IP` / `X-Real-IP` / `X-Forwarded-For`）只能出自可信网关的覆盖写入，客户端伪造值不会被采信**。这是 IP 维度限流（登录/注册/验证码/全局限流）与审计归因（`LastLoginIP`、新设备提醒邮件、authevents）可信的前提。仅在 Go 侧配 `trusted_proxies` 封不死伪造路径：socket/loopback 部署下 Go 的直连对端恒为本机反代、永远「受信」，客户端经反代透传的伪造 `CF-Connecting-IP` 仍会被原样采信。示例给出两种互补形态：
 
 - **形态 A（经 CDN/ESA 回源）**：用 `geo` + `allow`/防火墙把源站限制为只接受 CDN 回源网段，让 `CF-Connecting-IP` 只可能由 CDN 边缘覆盖写入；nginx 原样转发该头，**禁加** `proxy_set_header CF-Connecting-IP ...`（会覆盖掉 CDN 写入的真实访客 IP，后端记录到的一律是 CDN 节点 IP）。
 - **形态 B（无 CDN，访客直连本机 nginx）**：nginx 用 `$remote_addr` 覆盖写入全部优先标头，客户端自带的任何代理标头都不外传。
@@ -209,6 +209,6 @@ Windows 可执行文件内嵌应用图标与版本元数据：`FDT-Icon.ico` 经
 
 ## 相关阅读
 
-- [配置与环境变量](../architecture/configuration.md)——所有设置与优先级。
-- [架构总览](../architecture/overview.md)——启动链的上下文。
-- [可观测性与后台任务](observability-and-background-jobs.md)——日志、迁移与清理任务。
+- [配置与环境变量](../architecture/configuration.md)：所有设置与优先级。
+- [架构总览](../architecture/overview.md)：启动链的上下文。
+- [可观测性与后台任务](observability-and-background-jobs.md)：日志、迁移与清理任务。

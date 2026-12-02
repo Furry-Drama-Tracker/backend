@@ -1,12 +1,12 @@
 # 架构决策记录 (ADR)
 
-本文档记录 neo-server 的关键架构决策与取舍，供维护者理解"为什么这样做"。格式：决策 → 背景 → 替代方案 → 取舍。**每个决策都是权衡，不是绝对正确**——改动前请先读对应决策。
+本文档记录 neo-server 的关键架构决策与取舍，供维护者理解"为什么这样做"。格式：决策 → 背景 → 替代方案 → 取舍。**每个决策都是针对当时条件的权衡**，改动前请先读对应决策。
 
 ---
 
 ## ADR-001 独立仓库 + AGPL 许可
 
-- **决策**：neo-server 是独立 git 仓库（非 furry-drama-tracker 子目录模块），license AGPL-3.0-or-later，module `github.com/Furry-Drama-Tracker/backend`。
+- **决策**：neo-server 是独立 git 仓库，不作为 furry-drama-tracker 的子目录模块，license AGPL-3.0-or-later，module `github.com/Furry-Drama-Tracker/backend`。
 - **背景**：后端独立于前端仓库演进，用户指定独立仓库、继续 AGPL。
 - **取舍**：独立仓库避免污染其他项目的 git 历史；代价是与前端仓库的接口变更需手动同步。
 
@@ -35,8 +35,8 @@
 - **决策**：HTTP 行为以既有契约为准：响应结构、状态码、错误 key、限流窗口与文案都是**对外承诺**，不能凭直觉"修正"。已知的怪癖集中在下表与 ADR-011，改动任何一项都视为行为变更。
 - **背景**：API 文档与实际行为存在历史偏差，实际响应才是前端依赖的真值。
 - **取舍**：容忍怪癖、保住兼容。典型的有意怪癖：
-  - `requestEmailChange` 限流 key 由来源 IP 与目标邮箱小写值组成——防止用不同邮箱刷验证邮件，**勿简化回单一 IP**；
-  - XSS 白名单外标签剥除而非转义——见 ADR-008。
+  - `requestEmailChange` 限流 key 由来源 IP 与目标邮箱小写值组成，防止用不同邮箱刷验证邮件，**勿简化回单一 IP**；
+  - XSS 白名单外标签一律剥除、仅保留文本内容，见 ADR-008。
 
 ## ADR-006 认证：双 token + refresh 轮换 + jti
 
@@ -46,8 +46,8 @@
 
 ## ADR-007 字段加密 AES-256-CBC 兼容既有数据
 
-- **决策**：敏感字段（twoFactorSecret/backupCodes、SiteContent email.pass）用 AES-256-CBC，key=`sha256(ENCRYPTION_KEY 或 JWT_SECRET)`（二选一非拼接），格式 `enc:iv:ct`。
-- **背景**：必须能解密既有加密数据（2FA secret 是 base64 存储的 20 字节，email.pass 用独立的 `sha256(JWT_SECRET)` 解密——**注意 email.pass 与字段加密用不同 key 派生**，见 `internal/email/client.go decryptEmailPass`）。
+- **决策**：敏感字段（twoFactorSecret/backupCodes、SiteContent email.pass）用 AES-256-CBC，key=`sha256(ENCRYPTION_KEY 或 JWT_SECRET)`（二选一，以其中之一为哈希输入），格式 `enc:iv:ct`。
+- **背景**：必须能解密既有加密数据（2FA secret 是 base64 存储的 20 字节，email.pass 用独立的 `sha256(JWT_SECRET)` 解密，**注意 email.pass 与字段加密用不同 key 派生**，见 `internal/email/client.go decryptEmailPass`）。
 - **取舍**：算法与 key 派生固定不变以兼容既有数据；未来如改 key 需迁移。
 
 ## ADR-008 换库决策（尽量不造轮子）
@@ -60,7 +60,7 @@
 | TOTP | `pquerna/otp`（hotp 底层） | 手写 RFC6238 | **secret 保持 base64 存储格式**（兼容既有数据），内部字节转 base32 供 pquerna（保字节不变） |
 | IP 地域缓存 | `hashicorp/golang-lru` | 手写 map+order | 上限 1000 + 24h TTL（命中时淘汰过期） |
 | 限流 | `ulule/limiter` | 手写滑动窗口 | **固定窗口语义**（沿用既定行为）；Reset/Retry-After 为近似值（客户端不依赖其精确值）；挂载规则/IP key/skip 是应用层逻辑仍自持 |
-| XSS | `microcosm-cc/bluemonday` | 此前 920 行逐字节移植的清洗实现 | **行为契约：白名单外标签【剥除】而非转义**（转义会输出 `&lt;...&gt;`）；script 连同内容删除、javascript: URL/事件属性过滤。已接受此偏离（用户"向下兼容不求完美"） |
+| XSS | `microcosm-cc/bluemonday` | 此前 920 行逐字节移植的清洗实现 | **行为契约：白名单外标签【剥除】**（转义会输出 `&lt;...&gt;`）；script 连同内容删除、javascript: URL/事件属性过滤。已接受此偏离（用户"向下兼容不求完美"） |
 
 **保留的自实现（无成熟等价或标准库更合适）**：
 - `internal/code/`（验证码内存存储）：进程内 Map + TTL + 尝试上限，无成熟等价库，已接口化（未来可换 Redis）。
@@ -78,7 +78,7 @@
 
 - **决策**：不再提供 `/api/v1` 镜像。所有领域端点只在 `/api/X` 注册一次；`router.Mount` 只做单前缀挂载，不再注入 `Deprecation`/`Sunset` 头。
 - **背景**：v1 是旧后端对外承诺的弃用镜像，但唯一客户端前端从不使用 v1。它只是同一 handler 的第二条 URL，无法独立演进，还带来 refresh cookie 路径不匹配、限流/统计/文档分裂与单边漏挂风险。
-- **取舍**：这是一次有意的破坏性变更，放弃 2027-01-01 的 Sunset 承诺。若未来确实需要版本化，应通过独立 handler 或转换层实现，而不是再挂一条相同路由。
+- **取舍**：这是一次有意的破坏性变更，放弃 2027-01-01 的 Sunset 承诺。若未来确实需要版本化，应通过独立 handler 或转换层实现。
 - **历史**：旧实现为 `router.MountDual` + `/api/v1` + 固定 `Deprecation`/`Sunset` 头；相关不对称规则随 v1 一并删除。
 
 ## ADR-011 接受的行为偏离清单（与其他实现约定不完全一致处）
@@ -94,7 +94,7 @@
 
 - **决策**：移除 `POST /api/admin/login`、`Admin.Login`、`AdminAuthSpec` 以及只服务于它的 `AdminFindByIdentifierWithAuth` / `AdminUpdateLastLogin`。管理员统一走 `POST /api/auth/login`，之后用 `/api/admin/verify` 校验后台权限。
 - **背景**：旧 Express 后端有独立管理员表与登录入口；迁移后管理员已是 `users` 集合中带 `admin`/`superadmin` 角色的普通账号，原入口没有独立数据模型支撑。现有前端从不调用该路径（`apiEndpoints.js` 里的 `ADMIN.LOGIN` 常量已删除）。
-- **取舍**：删除重复且更弱的认证路径——它缺少新设备验证、2FA 与注销宽限检查，仅以“邮箱已验证 + 未开启 2FA”作为放行条件。任何未知外部调用方会收到 404；已确认无此类客户端。
+- **取舍**：删除重复且更弱的认证路径：它缺少新设备验证、2FA 与注销宽限检查，仅以“邮箱已验证 + 未开启 2FA”作为放行条件。任何未知外部调用方会收到 404；已确认无此类客户端。
 
 ## ADR-013 客户端 IP 识别统一走 gin `c.ClientIP()`（配置化代理标头）
 
@@ -113,8 +113,8 @@
 - **决策**（三项均为纯服务端行为，不改变任何响应字段）：
   1. POST /api/2fa/enable 在 	woFactorEnabled=true 时返回 **400**，不再用新 secret 覆盖既有配置（原实现会顺带写入 	woFactorEnabled=false）；
   2. 备份码改为**单向哈希**存储，格式 `bc:<sha256 hex>`（`internal/auth/backupcode.go`）；旧数据仍是 AES 密文（`enc:`），读取时兼容并在命中时就地升级整个数组；
-  3. TOTP 增加**一次性消费**：登录成功后把命中的时间步写入 `users.twoFactorLastStep`，同一步的重复提交按校验失败处理（计入失败次数）——满足 NIST SP 800-63B「同一 OTP 在有效期内只能被接受一次」。
-- **背景**：/2fa/enable 原本不检查既有状态，而 `SetTwoFactorSetup` 会写 `twoFactorEnabled=false`——结果是**一个有效会话就能在不知道任何 TOTP 的情况下关掉 2FA**（比需要 TOTP/备份码的 `/2fa/disable` 更弱）。备份码是等效于口令的凭据，可逆加密意味着密钥泄露即全部泄露。TOTP 无步长记录则可被窗口内重放。
+  3. TOTP 增加**一次性消费**：登录成功后把命中的时间步写入 `users.twoFactorLastStep`，同一步的重复提交按校验失败处理（计入失败次数），满足 NIST SP 800-63B「同一 OTP 在有效期内只能被接受一次」。
+- **背景**：/2fa/enable 原本不检查既有状态，而 `SetTwoFactorSetup` 会写 `twoFactorEnabled=false`，结果是**一个有效会话就能在不知道任何 TOTP 的情况下关掉 2FA**（比需要 TOTP/备份码的 `/2fa/disable` 更弱）。备份码是等效于口令的凭据，可逆加密意味着密钥泄露即全部泄露。TOTP 无步长记录则可被窗口内重放。
 - **替代方案**：
   - 备份码用 bcrypt：更慢（10 个码 × cost12 ≈ 数秒/次登录），且备份码是高熵随机值（64 位），无字典攻击面，快哈希已足够（GitHub 同做法）；
   - 给备份码加 pepper（HMAC）：更强，但与 `ENCRYPTION_KEY` 轮换耦合，且当前无独立的 2FA 专用密钥；
@@ -122,14 +122,14 @@
 - **取舍 / 兼容性**：
   - 已启用 2FA 的用户若再次点"开启"，现在收到 400 而非静默重置；前端只应展示开启入口一次（现有 UI 已按状态切换）；
   - 旧备份码在**首次使用**时自动升级，未使用的旧码保持密文直到被使用；
-  - 一次性消费只作用于 `/auth/login-2fa`（认证入口）；`/2fa/disable`、`/2fa/verify`、`/2fa/verify-enable` 不记步长——避免"启用 2FA 的码不能立刻用于登录"这类体验倒退；
+  - 一次性消费只作用于 `/auth/login-2fa`（认证入口）；`/2fa/disable`、`/2fa/verify`、`/2fa/verify-enable` 不记步长，避免"启用 2FA 的码不能立刻用于登录"这类体验倒退；
   - `TwoFactorLastStep` 是瞬时反重放计数，不参与备份导出白名单（`handler/backup.go`），恢复后会失效（可接受）。
 ## ADR-015 refresh 独立限流 + 并发宽限放宽到 2min
 
 - **决策**：
   1. /api/auth/refresh 从 TwoFactorSpec（5 次/15min）中摘出，改用新增的 RefreshSpec（**60 次/15min**，atelimit.RefreshName）；TwoFactorSpec 保留其余 6 个 2FA/设备端点；
   2. service.ConcurrentRefreshGrace 由 **30s** 放宽到 **2min**；同时删除 middleware 包里那份从未被使用、且已与 service 版本重复定义的 ConcurrentRefreshGrace（消除常量漂移源）。
-- **背景**：/auth/refresh 被挂在 2FA 暴力破解限流器上，等于让"正常令牌轮换"与"TOTP 试错"共享 5 次/15min 配额。access 只有 15min，单用户约 4 次/小时刷新；移动网络大量用户共享运营商 NAT 出口 IP，任一用户把配额用掉，整片区用户在剩余窗口内全部 429 —— 而前端把 refresh 失败当作登出处理，表现为"用着用着突然掉登录"（并连带触发重新登录 → 新设备验证码）。
+- **背景**：/auth/refresh 被挂在 2FA 暴力破解限流器上，等于让"正常令牌轮换"与"TOTP 试错"共享 5 次/15min 配额。access 只有 15min，单用户约 4 次/小时刷新；移动网络大量用户共享运营商 NAT 出口 IP，任一用户把配额用掉，整片区用户在剩余窗口内全部 429；前端把 refresh 失败当作登出处理，表现为"用着用着突然掉登录"（并连带触发重新登录 → 新设备验证码）。
 - **替代方案**：
   - 按用户而非 IP 限流：能精确隔离，但 middleware.RateLimit 的 key 生成是 IP 语义，改造面更大，留待后续；
   - 直接关闭 refresh 限流：失去 DoS 兜底，不采纳；
@@ -155,7 +155,7 @@
   - `authevents` 只记失败/吊销（成功登录不记），量级很小；TTL 30 天自动清理，无需人工归档；
   - 落库是 fire-and-forget（3s 超时 + 失败只记一行 warn），**不影响响应**，Mongo 抖动也不会让登录失败；
   - API 响应**未新增字段**：`handler.sessionJSON` 是显式字段集，`revokeReason` 只存在于库与日志中（避开客户端契约冻结）；
-  - 新增集合意味着备份/恢复白名单不含它（`handler/backup.go`）——排障数据不入备份，属预期。
+  - 新增集合意味着备份/恢复白名单不含它（`handler/backup.go`），排障数据不入备份，属预期。
 - **怎么用**：
   - 现场：`journalctl -u <unit> | grep 'event='`（看实时，含 spec/reason/detail）；
   - 事后：`make diag ARGS="-user=someone@example.com -days=7"`（结论直接给"第几秒被谁以什么原因吊销"）；
@@ -166,7 +166,7 @@
 - **决策**：
   1. `internal/ipregion` 新增 `NewDisabled()`：只识别本地 IP（`本地`），其余 IP 一律返回 `未知`，**不发起任何网络外呼**；
   2. `RegisterRoutes` 默认装配 `NewDisabled()`，仅当 `[security].ip_region_enabled = true`（环境变量 `IP_REGION_ENABLED`，优先级同其它配置）时才装配原来的 ipapi.co 客户端；
-  3. 开关缺省 **false**——不依赖运维改配置，拉到新代码即停止出境；`deploy/furry-drama-be-neo.ini` 显式写出并注明合规原因。
+  3. 开关缺省 **false**，运维无需改任何配置，拉到新代码即停止出境；`deploy/furry-drama-be-neo.ini` 显式写出并注明合规原因。
 - **背景**：登录、注册、设备确认、2FA 登录会把客户端 IP 内联发给第三方 `https://ipapi.co/<ip>/json/`（同步、5s 超时）来拼 `LastLoginRegion`。IP 属个人信息，向境外第三方 API 传递构成数据出境，需按合规要求先停用；后续计划换成本地离线库（如 ip2region 一类）查询。
 - **替代方案**：
   - 直接删掉 `ipregion` 包与外呼代码：最彻底，但未来接本地库要重写四处调用点与字段语义；保留注入点更省事；
@@ -184,9 +184,9 @@
 - **决策**：
   1. 外呼数据源由 ipapi.co 换成**阿里云云市场纯真 IP 地域 API**（cmapi00053387，`GET https://cz88geo.market.alicloudapi.com/search/ip/geo?ip=<ip>`，鉴权 `Authorization: APPCODE <code>`，境内服务）；AppCode 走 `[security].ip_region_appcode` / `IP_REGION_APPCODE`；
   2. 新增**纯真离线库 czdb** 数据源（`github.com/tagphi/czdb-search-golang`，MEMORY 模式，构造期预热避免懒加载竞态后即释放文件句柄），`[security].ip_region_czdb_path_v4` + `ip_region_czdb_path_v6` 分别指定 IPv4/IPv6 的 .czdb 库文件路径，密钥 `ip_region_czdb_key` 两库共用；本地查询**无网络外呼**，查询按 IP 协议路由到对应库；
-  3. `[security].ip_region_provider`（`IP_REGION_PROVIDER`，缺省 `aliyun`）选择首选数据源；**另一数据源配置齐全时自动兜底**——首选返回 `未知`（外呼失败/IP 未命中）时改走它，封装在 `ipregion.NewConfiguredClient`；
+  3. `[security].ip_region_provider`（`IP_REGION_PROVIDER`，缺省 `aliyun`）选择首选数据源；**另一数据源配置齐全时自动兜底**：首选返回 `未知`（外呼失败/IP 未命中）时改走它，封装在 `ipregion.NewConfiguredClient`；
   4. 输出统一为 `country · province · city · districts` 风格。实测官方 czdb 输出为 `国家–省–市[–区]<TAB>归属描述`（– 为 en-dash U+2013，列选择为 0 时 lib 直接返回 otherData）：取首个 tab 段按 – 拆段、丢弃归属描述；兼容 geo mapping 列形态（tab 分隔列取前 4 列非空）。阿里云 API 取 data 四字段，缺失的区县会返回字面 `未知`，与空值一并跳过。
-- **背景**：ADR-017 停用的 ipapi.co 是无 SLA 的免费境外服务；需求回归后选定纯真系数据源——云市场 API 精度高（区县级）但按量计费且依赖外呼，czdb 离线库免费无外呼但需人工下载/更新库文件。两者互补，故做成可切换 + 兜底而非二选一。
+- **背景**：ADR-017 停用的 ipapi.co 是无 SLA 的免费境外服务；需求回归后选定纯真系数据源：云市场 API 精度高（区县级）但按量计费且依赖外呼，czdb 离线库免费无外呼但需人工下载/更新库文件。两者互补，故做成可切换 + 兜底而非二选一。
 - **替代方案**：
   - 只接云市场 API：外呼失败/欠费即全量 `未知`，无兜底；
   - 只接 czdb：v4/v6 双库、需定期更新，忘记维护则长期陈旧；
@@ -195,17 +195,17 @@
   - `ip_region_enabled` 语义与缺省值不变（ADR-017 仍成立）：默认关闭，开启才外呼/查库；开启但未配置任何数据源时保持禁用态并告警；
   - `LastLoginRegion` 格式仍是 `·` 拼接字符串，service/handler/API 契约零变化；区县级比旧 ipapi.co 多一列区县；
   - czdb 仅配一个协议的库时，另一协议 IP 记 `未知`（可由 aliyun 兜底）；
-  - czdb 搜索器生命周期与进程一致（MEMORY 模式全量入内存，v4+v6 约几十 MB），不做热更新——更新库文件后重启服务生效；
+  - czdb 搜索器生命周期与进程一致（MEMORY 模式全量入内存，v4+v6 约几十 MB），不做热更新，更新库文件后重启服务生效；
   - 单行形态的启发式（首段含 `–` 或 tab 段 <3）用于区分实测形态与假想的 geo mapping 列形态，若未来换用列形态库版本需以真实样本复核 `formatCzdb`。
 - **怎么配**：ini `[security]` 段（模板见 `deploy/furry-drama-be-neo.ini`）或同名大写环境变量；AppCode 在云市场控制台获取（https://market.aliyun.com/detail/cmapi00053387），czdb 密钥随库文件由纯真官方下发。真实数据源冒烟：`internal/ipregion/local_smoke_test.go`（环境变量门控，默认跳过）。
 
 ## ADR-019 认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖
 
 - **决策**（六项均为纯服务端改动；安全审计 BUG-R2 系列的修复落地）：
-  1. **注销申请只定点写一个字段**：`request-deletion` / `cancel-deletion` 改用 `UserRepo.SetDeletionRequestedAt`（`$set deletionRequestedAt`），不再对中间件投影加载的 user 做整文档 `Save`。`publicProjection` 不含 `password/twoFactorSecret/twoFactorBackupCodes/loginAttempts/lockUntil`，整文档替换会把它们覆写成零值——一次"申请注销"就会静默销毁凭据（2FA 账号永久锁死、宽限期内无法再取消，7 天后即被物理清除）；
+  1. **注销申请只定点写一个字段**：`request-deletion` / `cancel-deletion` 改用 `UserRepo.SetDeletionRequestedAt`（`$set deletionRequestedAt`），不再对中间件投影加载的 user 做整文档 `Save`。`publicProjection` 不含 `password/twoFactorSecret/twoFactorBackupCodes/loginAttempts/lockUntil`，整文档替换会把它们覆写成零值，一次"申请注销"就会静默销毁凭据（2FA 账号永久锁死、宽限期内无法再取消，7 天后即被物理清除）；
   2. **"已知设备"改由设备令牌判定**：新签发 `fdt-device` cookie（httpOnly、secure=prod、sameSite=lax、365d、256 位随机值），会话文档存其 sha256 哈希（`usersessions.deviceTokenHash`）；login 的已知设备判定只比对 `cookie ↔ deviceTokenHash`，**不再比对 User-Agent**（客户端完全可控、可枚举重放，CWE-290：泄露密码者重放 UA 字符串即可绕过邮件验证屏障拿到完整会话）。refresh 轮换延续旧会话的哈希；
   3. **凭证/邮件类限流 key 绑定目标邮箱**：`auth / twoFactor / passwordReset / emailVerify` 四个 spec 的计数 key 在请求体带 `email` 时改为 `spec:邮箱`（无邮箱体的挂载回退 IP key）。来源 IP 可经伪造代理标头轮换（CWE-348），纯 IP key 在轮换下退化为无限流；绑定邮箱后对同一账号的猜测无论换多少来源 IP 都共享同一计数桶；
-  4. **验证码 Mint 防跨用户覆盖**：`code.Store` 新增 `SetFresh`/`Mint`，全部签发点（login/register/change-email/resend/verify-device）改用 `Mint`——6 位码是全用户共享的 900k 命名空间，旧 `Set` 静默覆盖同码条目会把攻击者已知的 code 解析到别的账号（设备码链可据此接管）；mint 保证不覆盖任何未过期条目。尝试计数等原地写回仍走 `Set`；
+  4. **验证码 Mint 防跨用户覆盖**：`code.Store` 新增 `SetFresh`/`Mint`，全部签发点（login/register/change-email/resend/verify-device）改用 `Mint`：6 位码是全用户共享的 900k 命名空间，旧 `Set` 静默覆盖同码条目会把攻击者已知的 code 解析到别的账号（设备码链可据此接管）；mint 保证不覆盖任何未过期条目。尝试计数等原地写回仍走 `Set`；
   5. **登录态字段定点更新**：login / confirm-device-login / login-2fa 的登录成功簿记改走 `UpdateDeviceInfoAndLogin`（既有但此前零调用的四字段 `$set`）+ `UpdateVerified` / `UpdateTwoFactorBackupCodes`（新增），消灭整文档替换回滚并发密码轮换的竞态（旧哈希复活、吊销前签发的会话存活）；超管 `change-email` 同步改为 `SetEmailPendingVerification`（定点），不再清空 2FA 密文；
   6. **2FA 无凭据恢复通道显式化**：`/2fa/disable` 在存储的 secret 与备份码均为空（配置完整性损坏，如历史版本曾覆写）时，允许持有效会话的所有者直接关闭 2FA 重新启用（审计事件注明 "no verifiable credential stored"）；正常账户行为不变。此前该状态只能靠 pquerna hotp 对空密钥的 HMAC 恰好校验通过的"意外后门"恢复。
 - **背景**：OpenVuln 审计（快照 3058134）确认上述缺陷均可端到端利用：注销流程凭据清零（BUG-R2-C1-A1-H1）、UA 重放绕过设备验证（A3-H3）、设备码喷洒不可见（A3-H1）、IP 轮换击穿限流族（C2-A3-H2）、验证码跨用户覆盖（A3-H2/C1）、登录簿记竞态复活旧密码（A1-H4）、2FA 账号不可恢复（A1-H2）。其中锁定计数原子化（C2-A3-H3）已在 cfad7fc 单独修复，本批不含。
@@ -216,7 +216,7 @@
 - **取舍 / 兼容性**：
   - **新增 cookie `fdt-device`**：浏览器自动携带，前端零改动；旧会话无 `deviceTokenHash` → 首次登录按新设备处理（走一次邮箱验证码后写入），fail-closed 属预期一次性摩擦；
   - 清 cookie / 换浏览器 → 重新走一次设备验证码（新令牌）；"记住设备"语义不变；
-  - 邮箱绑定限流使"对同一账号"的 429 与来源无关：NAT 共享出口的多用户各自账号互不影响（比旧 IP key 更友好）；攻击者可在 15min 窗口内对任意账号打满 5 次——与账号锁定（5 次/30min）同量级，属预期；
+  - 邮箱绑定限流使"对同一账号"的 429 与来源无关：NAT 共享出口的多用户各自账号互不影响（比旧 IP key 更友好）；攻击者可在 15min 窗口内对任意账号打满 5 次，与账号锁定（5 次/30min）同量级，属预期；
   - `reset-password` / `change-password` / 2fa 管理 / `confirm-device-login` 等无邮箱体端点仍按 IP key（行为不变）；
   - Mint 在连续 100 次冲突（概率≈0）时回退 `Set` 保证可用性；
   - `SetDeletionRequestedAt(nil)` 写 BSON null，与 `*time.Time` 零值解码及 `FindDeletionRequestedBefore`（`$ne: nil`）语义一致；
@@ -224,7 +224,7 @@
 
 ## ADR-020 users.email 成为可选字段（稀疏唯一索引 + 迁移）
 
-- **决策**：`users.email` 改为**可选字段**——`model.User.Email` 的 bson 标签加 `omitempty`（文档缺省该字段即"未绑定邮箱"）；`users.email_1` 唯一索引迁移为 **unique+sparse**（迁移 `email_unique_sparse_v1`：drop 旧非 sparse 索引 + `$unset` 存量 `email:""`/null，随后 `indexes.Ensure` 按新 spec 重建）。**写入口径铁律：不得写 `email:""`**——空串是"字段存在"，稀疏索引仍对其计唯一性；有无邮箱以字段缺省为准。
+- **决策**：`users.email` 改为**可选字段**：`model.User.Email` 的 bson 标签加 `omitempty`（文档缺省该字段即"未绑定邮箱"）；`users.email_1` 唯一索引迁移为 **unique+sparse**（迁移 `email_unique_sparse_v1`：drop 旧非 sparse 索引 + `$unset` 存量 `email:""`/null，随后 `indexes.Ensure` 按新 spec 重建）。**写入口径铁律：不得写 `email:""`**，空串是"字段存在"，稀疏索引仍对其计唯一性；有无邮箱以字段缺省为准。
 - **背景**：外部登录（QQ 互联等）发号路径的用户没有邮箱；非 sparse 的 email 唯一索引使第二个无邮箱用户必然撞唯一约束。为 QQ 登录上线做数据结构预留（2026-11，应用审核中，登录链路另行落地）。
 - **替代方案**：
   - 占位邮箱（`<openid>@qq.connect.…` 占位 + 按邮箱域判定"无邮箱"）：可行，但引入保留域防冒占、UI 展示噪音与清理规则，被"文档直接缺字段"取代；
@@ -242,7 +242,7 @@
   - `POST /api/episodes/:id/episodes`（CreateSingle）必填校验对齐同文件 `Create`（EPS0020）固定契约：`title` 为空/非字符串或 `episodeNumber` 字段缺失 → **400 `EPS0038`**，消息聚合 mongoose 风格 ``Path `title` is required., Path `episodeNumber` is required.``；`episodeNumber` 仍只校验字段存在性（值不校验），与旧行为一致；
   - errors 包导出 `CallerSite`、新增 `Abort500SiteC`（显式 site 的 500 出口）；`Abort500C/AbortErrC/AbortCoded/AbortKeyed/AbortWithAppError` 的 `callerSite(1)` 自指修正为 skip=2；episodes 的共享助手 `serverError` 以 `CallerSite(2)` 抓真实调用点转递。site 仅入 5xx 日志，不进响应体，对外契约不变；
   - `docs/gen_errors_json.py` CTORS/解析同步支持 `Abort500SiteC`（参数整体后移一位）。
-- **背景**：线上 EPS0037 排障受阻——该码是 episodes 模块 60 处共用的 500 兜底，5xx 日志 site 恒为 `apperror.go:252`（skip 自指）；CreateSingle 必填缺失走 catch-all 时传入的 `err == nil`，日志连 `cause` 都没有（`duration_ms=1` + 无 cause 即此特征），参考号无法定位到具体原因。同文件 `Create` 早已是 400，二者契约不一致。
+- **背景**：线上 EPS0037 排障受阻：该码是 episodes 模块 60 处共用的 500 兜底，5xx 日志 site 恒为 `apperror.go:252`（skip 自指）；CreateSingle 必填缺失走 catch-all 时传入的 `err == nil`，日志连 `cause` 都没有（`duration_ms=1` + 无 cause 即此特征），参考号无法定位到具体原因。同文件 `Create` 早已是 400，二者契约不一致。
 - **替代方案**：
   - 保留 500 仅补哨兵 cause：日志可读但语义错误（客户端错误回 5xx，污染告警与 5xx 日志）；
   - 每字段一个新码（EPS0038/39）：与 Create 的"单调用点聚合 msgs"风格不一致，被单码方案取代。
@@ -268,9 +268,9 @@
   - approve 改内容哈希/ETag 锁定：`updatedAt` 已是审核队列渲染并回传的字段，毫秒时间戳绑定即可满足，前端接入成本最低；
   - trust-all 改为启动致命：会阻断未配置 trusted_proxies 的存量部署平滑升级，先告警（与弱密钥/CORS 占位同策略）。
 - **取舍 / 兼容性**：
-  - 占名额语义下，**正确密码签发 2FA 挑战也计入名额**（既有"签发前不清零"契约的延伸）；连续 5 次只签发挑战不完成 2FA 会触发 30min 瞬态锁（正常用户单次登录即被 Login2FA/Login 成功路径的 ResetLoginAttempts 清除，仅在反复弃登录时可见）；2FA 失败响应由"第 5 次起 423"变为"第 6 次起（名额占满时）423"——对外错误码 DEV0016/DEV0017、AUT0043/AUT0045 均未变；
-  - 限流 key 变化使既有按 email 预填的桶失配一次（新桶从满额开始）——攻击面修复优先，属预期；
-  - 创作者回滚现在会把已过审剧集打回 pending（管理员需重审）——这是"创作者发起的任何内容变更都回 pending"契约（Update 已如此）的补全，管理员回滚不受影响；
+  - 占名额语义下，**正确密码签发 2FA 挑战也计入名额**（既有"签发前不清零"契约的延伸）；连续 5 次只签发挑战不完成 2FA 会触发 30min 瞬态锁（正常用户单次登录即被 Login2FA/Login 成功路径的 ResetLoginAttempts 清除，仅在反复弃登录时可见）；2FA 失败响应由"第 5 次起 423"变为"第 6 次起（名额占满时）423"，对外错误码 DEV0016/DEV0017、AUT0043/AUT0045 均未变；
+  - 限流 key 变化使既有按 email 预填的桶失配一次（新桶从满额开始），攻击面修复优先，属预期；
+  - 创作者回滚现在会把已过审剧集打回 pending（管理员需重审），这是"创作者发起的任何内容变更都回 pending"契约（Update 已如此）的补全，管理员回滚不受影响；
   - `expectedUpdatedAt` 为新增可选字段：现有前端不传则行为与旧版一致（审核绑定暂不生效），属灰度兼容设计；
   - EPS0039 / REV0007 为新增错误码（已入 `docs/errors.json` 注册表）。
 
@@ -294,43 +294,43 @@
 ## ADR-024 三处轮子换现成件：fieldcrypto AES-GCM、UA 解析 mssola、调度 robfig/cron
 
 - **决策**（轮子盘点后的三项替换）：
-  1. **fieldcrypto 改 AES-256-GCM + fail-closed**：新数据 `enc2:<nonce hex>:<ct hex>`（AEAD 带认证标签）；`EncryptField`/`DecryptField` 签名改为 `(string, error)`，失败返回错误——修复旧版 EncryptField 在 key/rand 错误路径上**静默返回明文落库**的 fail-open 设计缺陷；存量 `enc:` CBC+PKCS7 只读兼容（DecryptField 按前缀分派），无前缀明文透传兜底；死代码 EncryptArray/DecryptArray 删除；
+  1. **fieldcrypto 改 AES-256-GCM + fail-closed**：新数据 `enc2:<nonce hex>:<ct hex>`（AEAD 带认证标签）；`EncryptField`/`DecryptField` 签名改为 `(string, error)`，失败返回错误，修复旧版 EncryptField 在 key/rand 错误路径上**静默返回明文落库**的 fail-open 设计缺陷；存量 `enc:` CBC+PKCS7 只读兼容（DecryptField 按前缀分派），无前缀明文透传兜底；死代码 EncryptArray/DecryptArray 删除；
   2. **UA 解析换 github.com/mssola/useragent v1.0.0**（上游最新 tag 即 v1.0.0，v2 不存在）：`ParsedUA`/`BuildDeviceInfo` 契约不变，OS 名归一（Mac OS X→macOS、iPhone OS→iOS），DeviceModel 用其 Model() 提取；新增 parseuseragent_test.go（旧版 192 行无测试）；
-  3. **调度换 github.com/robfig/cron/v3**：三个任务改墙钟 cron spec（'0 * * * *' / '0 3 * * *' / '0 6-18/6 * * *'），注销清理从「启动后延迟 6 小时再每 6 小时」改为对齐墙钟 6/12/18 点整——只会在固定时刻触发，天然避免重启瞬间批量删除；Recover chain 保证单次任务 panic 不终止调度器；ctx 取消 → Stop 并等待在跑任务收尾。
-- **背景**：轮子盘点确认——旧 EncryptField 存在 fail-open（错误路径静默存明文，实际经 FieldKey 派生不可达但设计错误）；旧 UA 解析 192 行正则无测试且需持续追新 UA 特例；旧 cron 为手写 Timer 对齐循环。
+  3. **调度换 github.com/robfig/cron/v3**：三个任务改墙钟 cron spec（'0 * * * *' / '0 3 * * *' / '0 6-18/6 * * *'），注销清理从「启动后延迟 6 小时再每 6 小时」改为对齐墙钟 6/12/18 点整，只在固定时刻触发，天然避免重启瞬间批量删除；Recover chain 保证单次任务 panic 不终止调度器；ctx 取消 → Stop 并等待在跑任务收尾。
+- **背景**：轮子盘点确认：旧 EncryptField 存在 fail-open（错误路径静默存明文，实际经 FieldKey 派生不可达但设计错误）；旧 UA 解析 192 行正则无测试且需持续追新 UA 特例；旧 cron 为手写 Timer 对齐循环。
 - **替代方案**：
   - fieldcrypto 用 Tink：重依赖，stdlib GCM 已是「现成件」，无需引入；
-  - UA 换 mileusna/useragent（v1.3.5）或保留手写：mssola 与 mileusna 均多年未实质更新，且旧手写版的 Safari 26→macOS 版本映射等 2025 特例任何现成库都不跟踪——UA 解析在本项目只是兜底（前端 utils/deviceInfo.js 上报的 deviceInfo 优先），口径降级可接受，选 API 更干净且有 Model() 提取的 mssola；
+  - UA 换 mileusna/useragent（v1.3.5）或保留手写：mssola 与 mileusna 均多年未实质更新，且旧手写版的 Safari 26→macOS 版本映射等 2025 特例任何现成库都不跟踪；UA 解析在本项目只是兜底（前端 utils/deviceInfo.js 上报的 deviceInfo 优先），口径降级可接受，选 API 更干净且有 Model() 提取的 mssola；
   - 存量 enc: 一次性重加密迁移：行为无差异（双前缀自动分派），暂缓，可择期补 migrate 条目。
 - **取舍 / 兼容性**：
   - EncryptField/DecryptField 签名变化涉及 7 处调用点：twofactor 新增 TFA0017（setup 加密失败）/TFA0018-0020（三处解密失败）如实 500，device 新增 DEV0018，备份码解密失败按未命中处理（数据兼容路径，不加码）；
   - enc: 只读兼容意味着 CBC 解密代码将随存量数据长期保留；是否一次性重加密由后续 migrate 决定；
-  - UA 口径变化：旧版特例不再保留，桌面端 DeviceModel 为空、OSVersion 来自 mssola 的 OSInfo（如 Windows 10.0）——客户端上报优先，兜底差异仅影响未上报 deviceInfo 的登录；
+  - UA 口径变化：旧版特例不再保留，桌面端 DeviceModel 为空、OSVersion 来自 mssola 的 OSInfo（如 Windows 10.0），客户端上报优先，兜底差异仅影响未上报 deviceInfo 的登录；
   - 注销清理触发时刻从「启动相位」变为墙钟 6/12/18 点整（部署时区语义）；错误注册表按 HEAD 扫描，提交后需重跑 `python3 docs/gen_errors_json.py`。
 
 ## ADR-025 UA 解析改用 mileusna + CBC 存量迁移完毕、fieldcrypto 移除 CBC
 
 - **决策**：
   1. **UA 解析从 mssola/useragent（ADR-024 的过渡选择）改为 github.com/mileusna/useragent v1.3.5**：其 OS 常量与既有统计口径一致（macOS/iOS/Android/Windows 原生输出，无需归一化映射），Device 字段直接给出 Android 机型 / iPhone / iPad（mssola 靠 Model() 的部分由它覆盖）；`ParsedUA`/`BuildDeviceInfo` 契约不变；
-  2. **新增启动迁移 fieldcrypto_gcm_v1**：把 users.twoFactorSecret 与 twoFactorBackupCodes 数组中的存量 enc:（AES-CBC）条目一次性重加密为 enc2:（AES-GCM）。迁移跑在流量之前（cmd/server：migrate.Run → 启动服务），解密失败（key 不符/密文损坏）中断启动——静默跳过会把故障推迟到 2FA 使用时刻；幂等可重入（settings 标记控制，崩溃重跑只处理剩余 enc: 文档）；
-  3. **fieldcrypto 移除 CBC 兼容**：DecryptField 遇 enc: 前缀返回错误（迁移遗漏即 fail-closed 暴露），pkcs7Unpad 与 CBC 分支删除；EncryptField 的 enc: 前缀幂等豁免同步移除（enc: 开头的输入按普通明文加密）。迁移自带的 decryptLegacyCBC 仅存于 migrate 包——迁移代码需要永久理解旧格式，运行时代码不需要。
+  2. **新增启动迁移 fieldcrypto_gcm_v1**：把 users.twoFactorSecret 与 twoFactorBackupCodes 数组中的存量 enc:（AES-CBC）条目一次性重加密为 enc2:（AES-GCM）。迁移跑在流量之前（cmd/server：migrate.Run → 启动服务），解密失败（key 不符/密文损坏）中断启动，静默跳过会把故障推迟到 2FA 使用时刻；幂等可重入（settings 标记控制，崩溃重跑只处理剩余 enc: 文档）；
+  3. **fieldcrypto 移除 CBC 兼容**：DecryptField 遇 enc: 前缀返回错误（迁移遗漏即 fail-closed 暴露），pkcs7Unpad 与 CBC 分支删除；EncryptField 的 enc: 前缀幂等豁免同步移除（enc: 开头的输入按普通明文加密）。迁移自带的 decryptLegacyCBC 仅存于 migrate 包：迁移代码需要永久理解旧格式，运行时代码不需要。
 - **背景**：ADR-024 曾以 mssola v1.0.0（上游 2018 年后无 tag）过渡并暂缓存量重加密；本次确认 mileusna 口径更贴合且版本维护更近，双前缀兼容的长期成本（CBC 代码永久保留在运行时）大于一次性迁移成本。
 - **替代方案**：
   - 运行时保留 CBC 双前缀分派：迁移代码与运行时代码长期并存，维护面无谓扩大；
-  - sitecontents email.pass 一并迁移：全库无任何代码对它调用 EncryptField（fieldcrypto 旧注释中的 email.pass 用途系历史遗留，已修正）——无 enc: 数据可迁，不纳入。
+  - sitecontents email.pass 一并迁移：全库无任何代码对它调用 EncryptField（fieldcrypto 旧注释中的 email.pass 用途系历史遗留，已修正），无 enc: 数据可迁，不纳入。
 - **取舍 / 兼容性**：
   - 部署顺序安全：新版二进制首次启动即执行迁移，迁移完成前不接流量，运行时无 CBC 不会读到旧格式；
-  - UA 口径：mileusna 的 OSVersion 为字符串、Windows 报 NT 版本号（Win11 显示 10.0）——客户端上报 deviceInfo 优先，兜底差异有限；
+  - UA 口径：mileusna 的 OSVersion 为字符串、Windows 报 NT 版本号（Win11 显示 10.0），客户端上报 deviceInfo 优先，兜底差异有限；
   - 无新增错误码，errors 注册表不变。
 
 ## ADR-026 Altcha PoW 挑战算法从 SHA-256 切换 Argon2id（老设备兼容）
 
-- **决策**：`CreateCaptcha` 改签发 Argon2id 挑战（官方 altcha-lib-go `DeriveKeyArgon2id`：cost 1、memoryCost 16384 KiB、parallelism 1、keyLength 32）；难度由确定性 counter=0 模式承载——keyPrefix 取 counter=0 派生键的前 16 字节，求解恰好等于 1 次内存困难运算。`VerifyAltcha` 按挑战携带的 algorithm 分派 KDF（Argon2id → argon2id；SHA 系列保留，兼容发布过渡期 ≤5min 在途的旧挑战）。前端在 widget 初始化前注册 `altcha/workers/argon2id?worker`（`$altcha.algorithms.set('Argon2id', …)`——widget 主构建不含 Argon2id，键名与后端 algorithm 字符串精确匹配）。
-- **背景**：widget 的 SHA 求解依赖 `crypto.subtle`（WebCrypto），仅在 HTTPS 安全上下文可用——老设备/非 HTTPS 部署直接求解失败；Argon2id 求解走 widget 的 hash-wasm WASM，无 WebCrypto 依赖。同时 SHA-256 PoW 可被 GPU/ASIC 轻易并行加速，Argon2id 的内存困难性天然抵抗硬件加速。旧参数（SHA-256 cost 10000 + keyPrefix "00"，期望 256 次 × 1 万轮哈希）在老设备上耗时过长。
+- **决策**：`CreateCaptcha` 改签发 Argon2id 挑战（官方 altcha-lib-go `DeriveKeyArgon2id`：cost 1、memoryCost 16384 KiB、parallelism 1、keyLength 32）；难度由确定性 counter=0 模式承载：keyPrefix 取 counter=0 派生键的前 16 字节，求解恰好等于 1 次内存困难运算。`VerifyAltcha` 按挑战携带的 algorithm 分派 KDF（Argon2id → argon2id；SHA 系列保留，兼容发布过渡期 ≤5min 在途的旧挑战）。前端在 widget 初始化前注册 `altcha/workers/argon2id?worker`（`$altcha.algorithms.set('Argon2id', …)`；widget 主构建不含 Argon2id，键名与后端 algorithm 字符串精确匹配）。
+- **背景**：widget 的 SHA 求解依赖 `crypto.subtle`（WebCrypto），仅在 HTTPS 安全上下文可用，老设备/非 HTTPS 部署直接求解失败；Argon2id 求解走 widget 的 hash-wasm WASM，无 WebCrypto 依赖。同时 SHA-256 PoW 可被 GPU/ASIC 轻易并行加速，Argon2id 的内存困难性天然抵抗硬件加速。旧参数（SHA-256 cost 10000 + keyPrefix "00"，期望 256 次 × 1 万轮哈希）在老设备上耗时过长。
 - **替代方案**：
   - 非确定性挑战（keyPrefix 固定 "00"，期望 256 次尝试）：Argon2id 下老设备需约 256 次 KDF，耗时分钟级；若压低 memoryCost（1MB 级）来换速度，内存困难性名存实亡；
   - 保持 SHA-256 仅降 cost：WebCrypto 依赖仍在，治标不治本；
-  - memoryCost/parallelism 不显式下发（靠两端缺省值）：Go 库缺省 64 MiB 与 widget 缺省 16 MiB 不一致，字段缺失时两端 KDF 参数错位、验证恒失败——故必须显式携带（测试锁定 JSON 含 `"memoryCost":16384`/`"parallelism":1`）。
+  - memoryCost/parallelism 不显式下发（靠两端缺省值）：Go 库缺省 64 MiB 与 widget 缺省 16 MiB 不一致，字段缺失时两端 KDF 参数错位、验证恒失败，故必须显式携带（测试锁定 JSON 含 `"memoryCost":16384`/`"parallelism":1`）。
 - **取舍 / 兼容性**：
   - 求解工作量从「≈256 × 10k SHA-256」变为「1 × Argon2id(16 MiB)」：桌面 ~50-150ms，老设备 ~0.3-1.5s；widget 对 Argon2 内存不足默认自动减半并发重试（retryOnOutOfMemoryError 缺省 true）；
   - 服务端成本：签发与验证各 1 次 Argon2id（~20ms 级）。签发端已有 60/min/IP 限流、各验证端点独立限流，CPU 放大面可控；

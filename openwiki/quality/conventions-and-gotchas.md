@@ -54,7 +54,7 @@ verified:
 
 # 约定与有意保留的怪癖
 
-本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼——站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。ADR-023（移除 SVG 图标包与 `/api/icons` 子域，主题收敛为单壁纸槽，前端图标改用 Font Awesome）、ADR-024（三处轮子换现成件：fieldcrypto AES-256-GCM fail-closed、UA 解析、调度换 `robfig/cron/v3`）、ADR-025（UA 解析改用 mileusna，新增 `fieldcrypto_gcm_v1` 启动迁移把存量 `enc:` CBC 重加密为 `enc2:` GCM，运行时不再支持 CBC）、ADR-026（Altcha PoW 从 SHA-256 切 Argon2id：cost 1 / memoryCost 16384 / parallelism 1 / counter=0 确定性派生，验证按 `algorithm` 分派 KDF 并保留 SHA 兼容过渡期在途挑战，部署顺序先前端后后端）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
+本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼：站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。ADR-023（移除 SVG 图标包与 `/api/icons` 子域，主题收敛为单壁纸槽，前端图标改用 Font Awesome）、ADR-024（三处轮子换现成件：fieldcrypto AES-256-GCM fail-closed、UA 解析、调度换 `robfig/cron/v3`）、ADR-025（UA 解析改用 mileusna，新增 `fieldcrypto_gcm_v1` 启动迁移把存量 `enc:` CBC 重加密为 `enc2:` GCM，运行时不再支持 CBC）、ADR-026（Altcha PoW 从 SHA-256 切 Argon2id：cost 1 / memoryCost 16384 / parallelism 1 / counter=0 确定性派生，验证按 `algorithm` 分派 KDF 并保留 SHA 兼容过渡期在途挑战，部署顺序先前端后后端）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
 
 ## 编码规则
 
@@ -76,7 +76,7 @@ verified:
 - 设置了 `messageKey` 时会包含；
 - extra 字段合并进响应体，但不能覆盖 `message` 与 `messageKey`；
 - 上传错误渲染为 400，并带“文件上传错误: ...”前缀；
-- **4xx/5xx 响应体统一为错误信封 `{message, error, ref, status}`**（2026-11 契约）：`error` 是 `XXXYYYY` 错误码（**码即注册表**——`grep` 直达唯一调用点，新站点取同前缀最大序号 +1，前缀不得跨模块复用），`ref` 是每请求 0-999999999 随机参考号（响应头 `X-Ref-ID` 同值）。**message 恒为纯文案**——绝不把编号拼进 message，展示格式 `USR0007-000123456` 由前端从字段拼装。例外：health 503 与 oauth 501 不带码；ESA 边缘信封的 `ref` 恒为 0（无服务端日志，排障用 `esa_request_id`）。
+- **4xx/5xx 响应体统一为错误信封 `{message, error, ref, status}`**（2026-11 契约）：`error` 是 `XXXYYYY` 错误码（**码即注册表**，`grep` 直达唯一调用点，新站点取同前缀最大序号 +1，前缀不得跨模块复用），`ref` 是每请求 0-999999999 随机参考号（响应头 `X-Ref-ID` 同值）。**message 恒为纯文案**：绝不把编号拼进 message，展示格式 `USR0007-000123456` 由前端从字段拼装。例外：health 503 与 oauth 501 不带码；ESA 边缘信封的 `ref` 恒为 0（无服务端日志，排障用 `esa_request_id`）。
 
 `errors.Handler` 作为全局兜底存在，但它注册在路由之后，因此实践中领域 handler 必须自行渲染错误。不要假设未处理错误会被转换。
 
@@ -96,7 +96,7 @@ verified:
 1. 在 `internal/model` 添加模型结构体，BSON 标签匹配存储文档形态，JSON 标签匹配响应契约。
 2. 在 `internal/repository` 添加 repository 文件与接收 Mongo 集合的构造函数。
 3. 在 `repository.NewRepos` 中把 repository 字段注册到 `Repos`。
-4. 如果唯一性、TTL 或查询性能需要，把索引加到 `internal/indexes`——`Ensure` 在启动时执行，失败只告警。
+4. 如果唯一性、TTL 或查询性能需要，把索引加到 `internal/indexes`：`Ensure` 在启动时执行，失败只告警。
 5. 如果既有文档需要转换，在 `internal/migrate` 添加带 `settings` 标记的幂等迁移；它同样在启动时执行。
 
 ## 新增后台任务
@@ -118,8 +118,8 @@ verified:
 | 怪癖 | 原因 | 后果 |
 |---|---|---|
 | 端点限流只匹配 `/api/<mount>` 与子路径 | 单前缀路由（v1 镜像已移除） | 其他前缀（包括 `/api/v1`）不会触发端点限流 |
-| 共享 spec 的路由共用限流器 | `RegisterRoutes` 按 spec 名/窗口/上限缓存 | 2FA 预算在 Mounts 六条路由间共享（2026-11 补入 `/2fa/enable`——它是植入持久凭据的端点，此前缺项导致实际只剩全局 300/min）；refresh 用独立 `RefreshSpec`（60/15min），见 ADR-015 |
-| 凭证/邮件类限流键绑定认证标识（identifier 优先，回退 email，小写后 sha256 摘要） | 来源 IP 可经伪造代理标头轮换，IP 键退化为无限流（ADR-019）；identifier 优先因 login/login-2fa 的实际认证字段是 identifier——按 email 取键时攻击者可轮换随机 email 每请求各得一个新桶（ADR-022）；keyDigest 同时修复 CWE-770 键驻留体积随输入长度膨胀 | auth/twoFactor/passwordReset/emailVerify 四个 spec 在带标识请求体时改用 `spec:sha256(标识)` 计数；无标识体端点回退 IP 键；`/api/auth/verify-email` 固定回退 IP key（email 与被保护资源无绑定，按 email 分桶会让爆破 spec 失效）；改 key 组成会重置既有计数 |
+| 共享 spec 的路由共用限流器 | `RegisterRoutes` 按 spec 名/窗口/上限缓存 | 2FA 预算在 Mounts 六条路由间共享（2026-11 补入 `/2fa/enable`，它是植入持久凭据的端点，此前缺项导致实际只剩全局 300/min）；refresh 用独立 `RefreshSpec`（60/15min），见 ADR-015 |
+| 凭证/邮件类限流键绑定认证标识（identifier 优先，回退 email，小写后 sha256 摘要） | 来源 IP 可经伪造代理标头轮换，IP 键退化为无限流（ADR-019）；identifier 优先因 login/login-2fa 的实际认证字段是 identifier，按 email 取键时攻击者可轮换随机 email 每请求各得一个新桶（ADR-022）；keyDigest 同时修复 CWE-770 键驻留体积随输入长度膨胀 | auth/twoFactor/passwordReset/emailVerify 四个 spec 在带标识请求体时改用 `spec:sha256(标识)` 计数；无标识体端点回退 IP 键；`/api/auth/verify-email` 固定回退 IP key（email 与被保护资源无绑定，按 email 分桶会让爆破 spec 失效）；改 key 组成会重置既有计数 |
 | 登录/2FA 失败配额前置占用（TryIncLoginAttempts），正确密码签发 2FA 挑战也计入名额 | 并发下「读快照→校验→事后计数」使猜测预算随并发数膨胀（TOCTOU）；「签发前不清零」契约延伸 | 连续 5 次只签发挑战不完成 2FA 触发 30 分钟瞬态锁；正常单次登录的成功路径经 `ResetLoginAttempts` 清除；2FA 失败响应由「第 5 次起 423」变为「名额占满时 423」，对外错误码 DEV0016/DEV0017 未变（ADR-022） |
 | 创作者版本回滚强制回 pending（剥审核态字段） | 快照逐字 `$set` 会把已拒绝下架的剧集翻回 approved 或复活 pendingChanges（CWE-863） | creator 回滚剥除 reviewNote/reviewedBy/reviewedAt/pendingChanges/hasPendingChanges/pendingChangeSummary 并置 `reviewStatus=pending`；admin/superadmin 回滚保持原语义（ADR-022） |
 | `PUT /review/approve/:id` 支持 `expectedUpdatedAt` 内容绑定（可选，缺省跳过） | 管理员查看后、审批前创作者改写正式字段或整体替换 pendingChanges 的 TOCTOU（CWE-367） | 提供且与当前 `updatedAt` 毫秒值不符 → 409 `REV0007` 强制重新查看；0/缺省向后兼容，前端接入后应必传（ADR-022） |
@@ -133,12 +133,12 @@ verified:
 | 删除代码会留下永久的错误码空洞 | 注册表按 HEAD 扫描，取号规则是「当前最大序号 + 1」，号码不回收 | `ICN0001`-`ICN0016` 与 `THM0015`/`THM0025`/`THM0076`/`THM0077` 已不存在但不会被复用；无法从号码推断功能是否还在 |
 | otpauth secret 展示格式是 RFC 4648 Base32，内部存储保持标准 base64 | otpauth:// 规范要求 Base32（无填充大写），既有密文是 base64 | `/2fa/enable` 同时返回 `secret`（base64，既有字段）与 `secretBase32`（工具识别用）；两格式勿混改 |
 | 验证码签发走 `Mint`/`SetFresh`，不覆盖未过期同码条目 | 六位码是全用户共享命名空间，静默覆盖会把攻击者已知的 code 解析到别的账号（ADR-019） | 原地写回（尝试计数）仍走 `Set`；Mint 连续 100 次冲突回退 `Set` 保可用性 |
-| 已知设备判定只比对 fdt-device cookie ↔ 会话 deviceTokenHash | User-Agent 客户端完全可控、可枚举重放（CWE-290，ADR-019） | 旧会话无 deviceTokenHash 时不匹配（fail-closed），下次登录多收一封新设备提醒邮件——一次性预期摩擦 |
+| 已知设备判定只比对 fdt-device cookie ↔ 会话 deviceTokenHash | User-Agent 客户端完全可控、可枚举重放（CWE-290，ADR-019） | 旧会话无 deviceTokenHash 时不匹配（fail-closed），下次登录多收一封新设备提醒邮件，属一次性预期摩擦 |
 | 对投影加载的 user 禁止整文档 Save，登录态/注销/邮箱变更用定点 `$set` | `publicProjection` 不含 password/2FA 密文/锁定计数，整文档替换会覆写成零值静默销毁凭据（ADR-019） | 新增写路径必须用 `UserRepo` 的定点方法（`SetDeletionRequestedAt`、`UpdateDeviceInfoAndLogin`、`SetEmailPendingVerification` 等） |
 | 客户端 IP 解析统一走 gin `c.ClientIP()` | 删除 4 处手写 X-Real-IP/XFF 解析（ADR-013） | 标头信任策略由 `[server]` 配置在引擎级装配；改限流/审计 key 组成会重置既有计数 |
 | `ulule/limiter` 的固定窗口计数 | 替换旧滑动窗口的库选型 | `RateLimit-*` 与 `Retry-After` 是近似值；窗口边界的突发行为不同 |
 | `requestEmailChange` 的键是 IP + 小写 `newEmail` | 防止用不同邮箱刷验证邮件 | 修改 key 组成会重置既有计数 |
-| XSS 清洗剥除不允许标签而不是转义 | 用 `bluemonday` 替换旧 `xss` 库 | 用户 HTML 会丢失标签，而不是显示转义标记 |
+| XSS 清洗剥除不允许的标签，仅保留文本内容 | 用 `bluemonday` 替换旧 `xss` 库 | 用户输入的 HTML 标签被移除，页面只显示文本内容 |
 | 查询字符串只剥离以 `$` 开头的键，值不做 HTML 转义 | 避免把 `&` 改成 `&amp;` 破坏 URL/搜索词 | 含 `.` 的键不再被丢弃；路由参数完全不清洗 |
 | 登录/注册邮箱先 trim 再转小写；用户名存储保留原样、唯一性按 accountIdLower 折叠 | 避免大小写不同的重复账号与登录失败（GitHub 式大小写策略） | 新增入口必须复用同一规范化；`Admin` 与 `admin` 不可并存 |
 | 动态观看路由永远不命中其配置的限流器 | 挂载匹配基于前缀，无法表达 `:id` | 十分钟的每 IP 观看冷却是真正的去重机制 |
@@ -151,7 +151,7 @@ verified:
 ## 启动时接线的行为
 
 - `indexes.Ensure` 在开始监听前执行；`users`、`usersessions`、`histories`、`notifications` 等集合的唯一与 TTL 索引会自动创建。失败只打印 `[WARN]` 并继续启动。
-- `migrate.Run` 同样在启动时执行，七项迁移（account ID 回填、角色迁移、创作者主页迁移、UID 派发、用户名折叠回填、email 稀疏唯一迁移、`fieldcrypto_gcm_v1` CBC→GCM 重加密）会自动运行；失败告警后继续——注意 `fieldcrypto_gcm_v1` 的失败也只告警，与 ADR-025 的「中断启动」表述不一致。
+- `migrate.Run` 同样在启动时执行，七项迁移（account ID 回填、角色迁移、创作者主页迁移、UID 派发、用户名折叠回填、email 稀疏唯一迁移、`fieldcrypto_gcm_v1` CBC→GCM 重加密）会自动运行；失败告警后继续，注意 `fieldcrypto_gcm_v1` 的失败也只告警，与 ADR-025 的「中断启动」表述不一致。
 - `cron.StartSessions` 用 `robfig/cron/v3` 按墙钟 spec 启动会话清理（每小时）、已读通知清理（03:00）与到期注销账号清理（6/12/18 点）。
 - Web Push 发送仍是空实现，尽管订阅会被存储。
 - SSE 流每 10 秒轮询数据库并向连接推送 `notification` 事件，但连接簿记仍是进程本地的。
@@ -171,7 +171,7 @@ verified:
 
 ## 相关阅读
 
-- [错误信封与错误码契约](../api/error-envelope.md)——信封四字段、构造器选型、注册表生成与 ESA 边缘信封。
-- [架构总览](../architecture/overview.md)——这些规则保护的分层。
-- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)——限流与 CSRF 机制。
-- [测试策略](testing.md)——回归闸门。
+- [错误信封与错误码契约](../api/error-envelope.md)：信封四字段、构造器选型、注册表生成与 ESA 边缘信封。
+- [架构总览](../architecture/overview.md)：这些规则保护的分层。
+- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)：限流与 CSRF 机制。
+- [测试策略](testing.md)：回归闸门。

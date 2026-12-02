@@ -78,7 +78,7 @@ handler 把 `UploadError` 代码翻译为固定用户消息：超限返回 400 �
 
 ## SVG 上传已移除
 
-`internal/upload/svg.go` 已在 2026-11（ADR-023）整文件删除：SVG 上传的扩展名/MIME/`<?xml` 开头/XML 结构化校验（禁 `script`、`foreignObject`、`on*` 事件、`javascript:` 等危险 URL、`DOCTYPE`/`ENTITY`）连同 `SaveSVG`/`SaveSVGHeader`/`SetIconsDir`/`IconsDir` 一起消失，`uploads/icons` 目录也不再由服务端创建。直接后果是同源服务用户上传 SVG 的存储型 XSS 面随功能一并消失——删除比 deny-list 清洗更彻底，而 SVG 清洗在 Go 生态没有成熟可替换库。
+`internal/upload/svg.go` 已在 2026-11（ADR-023）整文件删除：SVG 上传的扩展名/MIME/`<?xml` 开头/XML 结构化校验（禁 `script`、`foreignObject`、`on*` 事件、`javascript:` 等危险 URL、`DOCTYPE`/`ENTITY`）连同 `SaveSVG`/`SaveSVGHeader`/`SetIconsDir`/`IconsDir` 一起消失，`uploads/icons` 目录也不再由服务端创建。直接后果是同源服务用户上传 SVG 的存储型 XSS 面随功能一并消失：删除比 deny-list 清洗更彻底，而 SVG 清洗在 Go 生态没有成熟可替换库。
 
 静态服务的扩展名白名单仍保留 `.svg`，仅用于**存量**图标文件的兼容读取；服务端已无任何写入 SVG 的代码路径。一旦存量文件清理完毕，可考虑把 `.svg` 从白名单移除。
 
@@ -86,10 +86,10 @@ handler 把 `UploadError` 代码翻译为固定用户消息：超限返回 400 �
 
 `PUT /api/users/login-name`（protect，PasswordResetSpec 限流）允许已登录用户修改用户名（即 `accountId` 字段），请求体 `{newLoginName, currentPassword}`，流程顺序固定：
 
-1. **密码再认证**——中间件公开投影不含 password 哈希，服务重新带哈希加载后用 bcrypt 校验当前密码；
+1. **密码再认证**：中间件公开投影不含 password 哈希，服务重新带哈希加载后用 bcrypt 校验当前密码；
 2. 与当前名相同（含折叠比较）返回 400；
 3. **新名规则**（`ValidateLoginName`）：3–32 字符，正则 `^[A-Za-z_][A-Za-z0-9_-]{2,31}$`（首字符字母或下划线）；显式拒绝 `.`/`..`；内置黑名单子串匹配（admin/root/system/api 等，可与 `[security].username_blacklist` 词表合并）；保留名精确匹配（me/self/login/settings 等）；
-4. **占用检查**按折叠小写比较：`accountIdLower` 唯一索引 + `loginnamereservations` 保留期（保留期豁免自己——大小写微调不被自己的旧名挡住）；
+4. **占用检查**按折叠小写比较：`accountIdLower` 唯一索引 + `loginnamereservations` 保留期（保留期豁免自己，大小写微调不被自己的旧名挡住）；
 5. **改名冷却**：距上次改名不足 `[security].login_name_cooldown_days`（默认 7 天）时返回 400 与剩余天数（响应 `cooldownDays` 携带）；
 6. **落库为两步定点写**：先把旧名的折叠小写写入 `loginnamereservations`（`login_name_reserve_days` 默认 90 天，期间他人不可注册或改名占用；集合带 `loginName_1` 唯一索引与 `reservedUntil_1` TTL 索引），再 `UpdateLoginName` 更新 `accountId`/`accountIdLower`/`loginNameChangedAt`；成功后写 `LOGIN_NAME_CHANGED` 审计事件，响应 `{message, accountId, cooldownDays}`。
 
@@ -99,10 +99,10 @@ handler 把 `UploadError` 代码翻译为固定用户消息：超限返回 400 �
 
 ## RSS
 
-`GET /api/rss` 公开，返回通过字符串拼接（而非 XML 编码器）构建的 RSS 2.0 XML。订阅覆盖固定七天窗口，包含：
+`GET /api/rss` 公开，返回以字符串拼接方式构建的 RSS 2.0 XML。订阅覆盖固定七天窗口，包含：
 
 - 最近更新的剧集，标题带当前集数，链接到 `/episode/<id>`；
-- 最近发布的单集，标题中的集数称呼经 `episodeRefText` 解析——单集自定义 `episodeLabel` 非空时用它（如「1（上）」），否则回退「第N集」，链接方式相同。
+- 最近发布的单集，标题中的集数称呼经 `episodeRefText` 解析：单集自定义 `episodeLabel` 非空时用它（如「1（上）」），否则回退「第N集」，链接方式相同。
 
 站点名与描述来自站点内容，缺失时回退默认值。标题与描述会做 XML 转义。`GET /api/rss/api-usage` 仅超管可访问，返回 API 调用统计。
 
@@ -151,9 +151,9 @@ HTTP 请求体限制对 `/api/backup/import` 单独放宽到 50 MB，且只对 J
 
 ## 相关阅读
 
-- [错误信封与错误码契约](error-envelope.md)——`{message, error, ref, status}` 响应体、UPL 上传错误映射与 BDP 请求体错误码。
-- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)——请求体大小限制与静态路由位置。
-- [账号安全能力](../auth/account-security.md)——密码再认证与 2FA 策略。
-- [内容目录 API](content-catalog.md)——上传调用点。
-- [CMS 与站点内容 API](cms-and-site-content.md)——主题收敛为单壁纸槽、图标子域删除后的 API 形状。
-- [部署与运行时](../operations/deployment-and-runtime.md)——上传目录配置与启动时创建的目录。
+- [错误信封与错误码契约](error-envelope.md)：`{message, error, ref, status}` 响应体、UPL 上传错误映射与 BDP 请求体错误码。
+- [请求生命周期与中间件管线](../architecture/request-lifecycle.md)：请求体大小限制与静态路由位置。
+- [账号安全能力](../auth/account-security.md)：密码再认证与 2FA 策略。
+- [内容目录 API](content-catalog.md)：上传调用点。
+- [CMS 与站点内容 API](cms-and-site-content.md)：主题收敛为单壁纸槽、图标子域删除后的 API 形状。
+- [部署与运行时](../operations/deployment-and-runtime.md)：上传目录配置与启动时创建的目录。

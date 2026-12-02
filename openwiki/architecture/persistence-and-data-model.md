@@ -96,7 +96,7 @@ neo-server 通过官方 Go 驱动（`go.mongodb.org/mongo-driver` v1）访问 Mo
 - 敏感字段除 handler 侧 DTO 外还使用 `json:"-"`：`password`、`twoFactorSecret`、`twoFactorBackupCodes`、`loginAttempts` 与 `lockUntil`。
 - MongoDB 的 `__v` 版本键建模为 `VersionKey int`，标签为 `bson:"__v,omitempty"`，响应中常输出 `__v`。
 - 遗留默认值通过显式构造函数表达，例如七个邮件通知偏好默认 true、背景偏好默认空图片与 opacity 30/blur 0、个人壁纸归一化为 `[]` 而非 `null`。
-- `users.email` 是**可选字段**（ADR-020，`email_unique_sparse_v1` 迁移起）：`model.User.Email` 的 bson 标签带 `omitempty`——无邮箱用户（如外部登录发号路径）的文档**缺省该字段**，JSON 输出仍为 `""` 由前端按空值展示。**写入口径铁律：任何写路径不得写 `email:""`**——空串是"字段存在"，稀疏唯一索引仍对其计唯一性；有无邮箱以字段缺省为准，显式 `$set email` 的写入口只从 change-email 链路与 useradmin CLI 取已校验非空邮箱。
+- `users.email` 是**可选字段**（ADR-020，`email_unique_sparse_v1` 迁移起）：`model.User.Email` 的 bson 标签带 `omitempty`，无邮箱用户（如外部登录发号路径）的文档**缺省该字段**，JSON 输出仍为 `""` 由前端按空值展示。**写入口径铁律：任何写路径不得写 `email:""`**，空串是"字段存在"，稀疏唯一索引仍对其计唯一性；有无邮箱以字段缺省为准，显式 `$set email` 的写入口只从 change-email 链路与 useradmin CLI 取已校验非空邮箱。
 - `singleepisodes` 的 `episodeLabel` 是显示用集数序号（自由字符串）：存量文档缺省为空串，读取时由响应层经 `episodeRefText` 回退为「第N集」，因此该字段无需数据迁移。
 - 部分文档携带只读不写的遗留字段，例如 `themeId`、`themeApplyIcons`/`themeApplyWallpaper` 与 `themeIconsId`：读取时会迁移到单壁纸槽模型，`UpdateThemeSlots` 一次性 `$unset` 掉这四个字段（图标槽已随 ADR-023 删除，`themeIconsId` 残留被忽略）。
 
@@ -141,7 +141,7 @@ repository 使用共享的 10 秒 `contextTimeout`，每个操作创建子上下
 - `ratings`：唯一 `userId+episodeId`、`episodeId`；
 - `follows` 与 `favorites`：唯一 `userId+episodeId`；
 - `auditlogs`：`createdAt`、`adminId`、`userId`；
-- `authevents`：`userId+at`、`email+at`、`at` TTL（30 天）——认证诊断事件的保留期由 TTL 索引决定；
+- `authevents`：`userId+at`、`email+at`、`at` TTL（30 天），认证诊断事件的保留期由 TTL 索引决定；
 - `apiusages`：唯一 `endpoint+date`；
 - `sitecontents`：唯一 `key`；
 - `folders`：`userId+type`；`savedfolders`：`userId`；
@@ -158,26 +158,26 @@ repository 使用共享的 10 秒 `contextTimeout`，每个操作创建子上下
 
 `internal/migrate` 实现七项幂等、带标记的迁移，标记存储在 `settings` 集合（`Run(ctx, db, repos, keyHex)` 需要传入 `auth.FieldKey` 派生密钥，供第 7 项使用）：
 
-1. `accountId_migration_v1`——为缺失 `accountId` 的用户回填：把用户名中非单词字符替换为 `_`、转小写，冲突时追加 `_N`。
-2. `role_migration_v1`——把遗留 `adminAccess: true` 用户转为 `role: "admin"`，并移除所有用户的 `adminAccess` 字段。
-3. `creatorProfile_migration_v1`——删除旧 `adminId_1` 索引，把 `adminId` 重命名为 `creatorId`，并为缺少主页的 creator、admin、superadmin 用户创建初始主页。
-4. `uid_backfill_v1`——为缺 `uid` 的用户按 `createdAt` 升序派发连续 UID（已有 uid 的不动），结束后把 `counters.uid` 计数器推进到已发最大号，保证后续注册发号不冲突。
-5. `loginname_lower_backfill_v1`——为存量用户回填 `accountIdLower`（存储保留原样大小写）；仅当两个只差大小写的变体折叠后冲突时，按 `_id` 序给后出现的变体追加 `_N` 后缀改名。
-6. `email_unique_sparse_v1`——email 成为可选字段（ADR-020）：`users.email_1` 若存在且不带 sparse 则 drop（同名索引改选项必须先删，随后由 `indexes.Ensure` 以 unique+sparse 重建），并用 `$unset` 把存量 `email:""`/null 清成缺字段（`$in: ["", null]` 同时匹配缺字段文档，对其是 no-op）。幂等可重入：已 sparse 的索引不再 drop。drop→重建存在瞬时唯一性空窗，单实例启动期可接受。
+1. `accountId_migration_v1`：为缺失 `accountId` 的用户回填：把用户名中非单词字符替换为 `_`、转小写，冲突时追加 `_N`。
+2. `role_migration_v1`：把遗留 `adminAccess: true` 用户转为 `role: "admin"`，并移除所有用户的 `adminAccess` 字段。
+3. `creatorProfile_migration_v1`：删除旧 `adminId_1` 索引，把 `adminId` 重命名为 `creatorId`，并为缺少主页的 creator、admin、superadmin 用户创建初始主页。
+4. `uid_backfill_v1`：为缺 `uid` 的用户按 `createdAt` 升序派发连续 UID（已有 uid 的不动），结束后把 `counters.uid` 计数器推进到已发最大号，保证后续注册发号不冲突。
+5. `loginname_lower_backfill_v1`：为存量用户回填 `accountIdLower`（存储保留原样大小写）；仅当两个只差大小写的变体折叠后冲突时，按 `_id` 序给后出现的变体追加 `_N` 后缀改名。
+6. `email_unique_sparse_v1`：email 成为可选字段（ADR-020）：`users.email_1` 若存在且不带 sparse 则 drop（同名索引改选项必须先删，随后由 `indexes.Ensure` 以 unique+sparse 重建），并用 `$unset` 把存量 `email:""`/null 清成缺字段（`$in: ["", null]` 同时匹配缺字段文档，对其是 no-op）。幂等可重入：已 sparse 的索引不再 drop。drop→重建存在瞬时唯一性空窗，单实例启动期可接受。
 
-7. `fieldcrypto_gcm_v1`——把 `users.twoFactorSecret` 与 `users.twoFactorBackupCodes` 中的存量 `enc:`（AES-256-CBC）条目一次性重加密为 `enc2:`（AES-256-GCM，ADR-025）。`decryptLegacyCBC` 只存在于 migrate 包——迁移代码需要永久理解旧格式，运行时代码不需要。幂等可重入：`enc2:`/`bc:`/无前缀条目原样保留，崩溃后重跑只处理剩余 `enc:` 文档；解密失败（key 不符或密文损坏）返回错误，不静默跳过。
+7. `fieldcrypto_gcm_v1`：把 `users.twoFactorSecret` 与 `users.twoFactorBackupCodes` 中的存量 `enc:`（AES-256-CBC）条目一次性重加密为 `enc2:`（AES-256-GCM，ADR-025）。`decryptLegacyCBC` 只存在于 migrate 包：迁移代码需要永久理解旧格式，运行时代码不需要。幂等可重入：`enc2:`/`bc:`/无前缀条目原样保留，崩溃后重跑只处理剩余 `enc:` 文档；解密失败（key 不符或密文损坏）返回错误，不静默跳过。
 
-每个迁移先检查 `settings.GetFlag`，成功后写入 `{done: true}`。`migrate.Run` 在首个错误处停止。**注意**：ADR-025 把「`fieldcrypto_gcm_v1` 失败即中断启动」写作设计意图，但 `main` 对所有迁移错误统一 `[WARN]` 后继续启动——真实行为是服务照常起来，只是运行期 `DecryptField` 对 `enc:` 前缀 fail-closed（2FA 使用时报 500 `TFA0018`-`TFA0020`，备份码按未命中处理）。它在 `main` 中先于索引创建、先于开始监听执行——这个顺序对 `uid_backfill_v1` 是硬约束（uid 唯一稀疏索引在回填完成后才建立），对 `email_unique_sparse_v1` 同理（重建的稀疏索引在迁移后才建立）；失败只打印 `[WARN]` 并继续启动，因此遗留数据转换失败时需要人工处理后重启。
+每个迁移先检查 `settings.GetFlag`，成功后写入 `{done: true}`。`migrate.Run` 在首个错误处停止。**注意**：ADR-025 把「`fieldcrypto_gcm_v1` 失败即中断启动」写作设计意图，但 `main` 对所有迁移错误统一 `[WARN]` 后继续启动：真实行为是服务照常起来，只是运行期 `DecryptField` 对 `enc:` 前缀 fail-closed（2FA 使用时报 500 `TFA0018`-`TFA0020`，备份码按未命中处理）。它在 `main` 中先于索引创建、先于开始监听执行，这个顺序对 `uid_backfill_v1` 是硬约束（uid 唯一稀疏索引在回填完成后才建立），对 `email_unique_sparse_v1` 同理（重建的稀疏索引在迁移后才建立）；失败只打印 `[WARN]` 并继续启动，因此遗留数据转换失败时需要人工处理后重启。
 
 ## 运维影响
 
 - 索引创建与迁移在启动时自动执行，但失败只告警；首次部署或历史数据重复时应检查启动日志并人工修复后重启。
-- 模型描述的历史 TTL 与通知 TTL 依赖索引；索引创建失败时文档不会自动删除。`authevents` 的 30 天 TTL 同理——只增不改的认证事件靠该索引自动过期，无手动清理路径。
+- 模型描述的历史 TTL 与通知 TTL 依赖索引；索引创建失败时文档不会自动删除。`authevents` 的 30 天 TTL 同理：只增不改的认证事件靠该索引自动过期，无手动清理路径。
 - 回收站搬移与备份导入是仅有的多集合事务路径；大多数 repository 操作是单文档的，依靠唯一索引或原子 `findOneAndUpdate` 保证正确性。
 - 账号注销的级联清理由 `service.PurgeUserData` 统一实现，cron 与管理员删号共用；清理是 best-effort，单个集合失败不阻断其余。
 
 ## 相关阅读
 
-- [内容目录 API](../api/content-catalog.md)——剧集、系列与用户内容库文档的使用。
-- [架构总览](overview.md)——包边界与依赖注入。
-- [可观测性与后台任务](../operations/observability-and-background-jobs.md)——cron、迁移与索引接线状态。
+- [内容目录 API](../api/content-catalog.md)：剧集、系列与用户内容库文档的使用。
+- [架构总览](overview.md)：包边界与依赖注入。
+- [可观测性与后台任务](../operations/observability-and-background-jobs.md)：cron、迁移与索引接线状态。

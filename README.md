@@ -29,7 +29,7 @@
 
 **一句话**：[兽剧通](https://fdt.xiedada.net/) 是用来「追兽剧」的网站，这个仓库是它在服务器上运行的那半边程序（后端服务）。
 
-> 💡 **只是来看剧、追剧、评分的普通访客，不需要下载或安装任何东西** —— 直接打开网站就行，读「[普通用户请看这里](#普通用户请看这里)」就够，后面的内容都是给要自己搭建的人看的。
+> **只是来看剧、追剧、评分的普通访客，不需要下载或安装任何东西**：直接打开网站就行，读「[普通用户请看这里](#普通用户请看这里)」就够，后面的内容都是给要自己搭建的人看的。
 
 ---
 
@@ -39,7 +39,7 @@
 
 1. 浏览器打开 **<https://fdt.xiedada.net/>**（手机、电脑都可以）。
 2. 注册一个账号，就能浏览剧集、搜索、关注创作者、收藏和评分。
-3. 手机上可以点浏览器的「添加到主屏幕」，用起来和 App 差不多 —— **兽剧通没有单独的 App**，网站本身就是入口。
+3. 手机上可以点浏览器的「添加到主屏幕」，用起来和 App 差不多。**兽剧通没有单独的 App**，网站本身就是入口。
 
 不需要购买、不需要安装、也不需要懂任何技术。你在网站上看到的每一部剧、每一条收藏，背后都由本仓库这套程序提供。
 
@@ -65,7 +65,7 @@
 1. **准备**：一台服务器（Linux / Windows 均可）+ 一个 MongoDB（本机安装，或用 [MongoDB Atlas](https://www.mongodb.com/atlas) 免费版）。网页界面在[前端仓库](https://github.com/furry09shou/furry-drama-tracker-frontend)，本仓库只有后端。
 2. **下载**：到 [Releases](https://github.com/Furry-Drama-Tracker/backend/releases/latest) 取对应系统的单文件程序（Linux / macOS 记得先 `chmod +x`）。
 3. **配置**：复制 [`.env.example`](.env.example) 为 `.env`，至少填 `MONGO_URI` 和至少 32 位的随机 `JWT_SECRET`（`openssl rand -hex 32`；Windows 用 `[guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')`）。
-4. **启动**：运行程序，浏览器打开 <http://localhost:5000/api/health>，看到 `"status": "ok"` 就成功了。默认只监听 `127.0.0.1`，对外访问请用 Nginx / Caddy 反向代理并配 HTTPS。反代需**覆盖写入代理标头**（`CF-Connecting-IP` / `X-Real-IP` / `X-Forwarded-For`），否则客户端可伪造这些头绕过 IP 限流、伪造审计 IP——参考 [`deploy/nginx.conf.example`](deploy/nginx.conf.example)（经 CDN 回源的形态见该文件注释）。
+4. **启动**：运行程序，浏览器打开 <http://localhost:5000/api/health>，看到 `"status": "ok"` 就成功了。默认只监听 `127.0.0.1`，对外访问请用 Nginx / Caddy 反向代理并配 HTTPS。反代需**覆盖写入代理标头**（`CF-Connecting-IP` / `X-Real-IP` / `X-Forwarded-For`），否则客户端可伪造这些头绕过 IP 限流、伪造审计 IP，参考 [`deploy/nginx.conf.example`](deploy/nginx.conf.example)（经 CDN 回源的形态见该文件注释）。
 5. **建管理员**：`make seed`（或 `go run ./cmd/seed-admin`，需 Go；按报错填 `SUPERADMIN_*` 环境变量）。
 
 > 启动失败多半是 `JWT_SECRET` 太短或 MongoDB 没启动。完整步骤、systemd、备份与排错见 [docs/contributing.md](docs/contributing.md) 和 [`deploy/`](deploy/)。
@@ -88,7 +88,7 @@
 没有独立 App。网站支持「添加到主屏幕」（PWA），图标和体验接近 App，离线也能打开部分页面。
 
 **我不懂技术，能用这个吗？**
-能，而且你就是主要用户 —— 直接开网站用。本仓库只是网站的后台程序，你不需要碰它。
+能，而且你就是主要用户，直接开网站用。本仓库只是网站的后台程序，你不需要碰它。
 
 **网站和这个仓库是什么关系？**
 <https://fdt.xiedada.net/> 是运营方用这套程序搭起来的线上站。同一套程序可以部署到任意服务器，数据各自独立。

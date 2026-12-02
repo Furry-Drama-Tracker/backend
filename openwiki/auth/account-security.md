@@ -86,7 +86,7 @@ Altcha 的 proof-of-work 从「SHA-256 迭代 10000 次」换成了「Argon2id �
 5. 清除鉴权 cookie；
 6. 写入审计记录。
 
-`POST /api/auth/forgot-password` 校验 Altcha 后，无论账号是否存在都返回同一消息——“如果该邮箱已注册，重置链接已发送至邮箱”。存在账号时签发一小时有效的 `reset-password` 令牌并发送链接。
+`POST /api/auth/forgot-password` 校验 Altcha 后，无论账号是否存在都返回同一消息：“如果该邮箱已注册，重置链接已发送至邮箱”。存在账号时签发一小时有效的 `reset-password` 令牌并发送链接。
 
 `POST /api/auth/reset-password` 校验令牌 purpose，通过 `usedtokens` 集合拒绝已使用令牌，校验新密码，标记令牌已用，更新哈希，吊销全部会话并审计。过期、格式非法、purpose 错误与重复使用的令牌都返回 400，但消息不同。
 
@@ -96,7 +96,7 @@ Altcha 的 proof-of-work 从「SHA-256 迭代 10000 次」换成了「Argon2id �
 
 - **普通用户禁开**：`POST /2fa/enable` 与 `POST /2fa/verify-enable` 对 `role=user` 直接 403「普通用户不可开启两步验证」（`TFA0001`/`TFA0006`）；
 - **enable 需密码再认证（2026-11）**：2FA 注册是植入持久凭据（TOTP secret + 10 个备份码且响应明文下发），被窃会话若能植入自有第二因素，将获得跨密码轮换存续、所有者无法自助移除的持久凭据。因此 `/2fa/enable` 要求请求体携带 `currentPassword`，经 `reauthPassword`（复用 Passkey 注册/删除的 `PAS0016`/`PAS0017` 提示交互）校验后才继续；`/2fa/enable` 同时已补入 `TwoFactorSpec` 限流挂载（此前缺项导致该端点实际只剩全局 300/min 兜底）；
-- **管理员强制**：admin/superadmin 必须开启 2FA——登录/refresh/`/me` 响应携带 `force2FASetup` 标记，前端拦截强制设置流程；同时 `POST /2fa/disable` 对 admin/superadmin 返回 403「管理员账号强制开启两步验证，不可自行关闭」。管理员丢失验证器被锁在强制设置流程外时，只能用 `cmd/useradmin clear-2fa` 带外恢复（清 2FA + 吊销全部会话，重新走强制设置）；
+- **管理员强制**：admin/superadmin 必须开启 2FA，登录/refresh/`/me` 响应携带 `force2FASetup` 标记，前端拦截强制设置流程；同时 `POST /2fa/disable` 对 admin/superadmin 返回 403「管理员账号强制开启两步验证，不可自行关闭」。管理员丢失验证器被锁在强制设置流程外时，只能用 `cmd/useradmin clear-2fa` 带外恢复（清 2FA + 吊销全部会话，重新走强制设置）；
 - **降级联动**：后台 `UpdateRole` 把开启 2FA 的账号降级为 `user` 时自动关闭 2FA、吊销全部会话并写 `ROLE_DOWNGRADE_2FA_OFF` 审计（见管理与审核 API 页）。
 
 ## 双因素认证（TOTP / 备份码 / 邮箱 OTP）
@@ -128,7 +128,7 @@ Altcha 的 proof-of-work 从「SHA-256 迭代 10000 次」换成了「Argon2id �
 
 - 发送（`Send2FAEmailOTP`）校验 `2fa-challenge` 挑战令牌、2FA 已启用与邮箱已验证（`email` 为可选字段：无邮箱或未验证邮箱的账号返回 `DEV0015`，邮箱 OTP 对其不可用），然后向独立的 `EmailOTPCodes` store 写入六位码并发送邮件。该 store 与注册/登录验证码存储共享六位命名空间但独立实例，避免同码跨流程误消费；签发走 `code.Store.Mint`，保证不覆盖任何未过期条目（ADR-019）。**签发新码前先 `DeleteForUser` 作废同账号全部未过期旧码**（2026-11）：防止凭挑战令牌反复 Mint 造成同账号多码并存、把第二因素键空间从 900k 稀释成随请求数线性放大的命中概率。
 - 校验（`consumeEmailOTP`）一次性消费并限五次尝试；码属于别的账号时按校验失败处理，不消费、不留痕（防跨账号枚举）。
-- 失败名额在第二因素猜测前经 `TryIncLoginAttempts` 原子占用（未锁定且未达阈值才 `$inc`，本次占用达到阈值时同步上锁）：占不到名额（配额耗尽/已锁定）直接返回 423 `DEV0016`，不执行校验；校验失败仅返回 400 `DEV0017`——`rejectTwoFactor` 自 2026-11 ADR-022 起**不再递增计数**（重放同样计入已占名额）。配合 2026-11 的登录侧修复：密码已通过但停在 2FA 挑战阶段**不清零失败计数**（清零点移到完整认证成功之后），否则"正确密码 + OTP 猜测"交替请求会让锁定永不触发（CWE-307）；注意正确密码签发 2FA 挑战同样计入名额（「签发前不清零」契约的延伸）——反复只签发挑战不完成 2FA 会触发 30 分钟瞬态锁，正常单次登录的成功路径会清除该占用。
+- 失败名额在第二因素猜测前经 `TryIncLoginAttempts` 原子占用（未锁定且未达阈值才 `$inc`，本次占用达到阈值时同步上锁）：占不到名额（配额耗尽/已锁定）直接返回 423 `DEV0016`，不执行校验；校验失败仅返回 400 `DEV0017`，`rejectTwoFactor` 自 2026-11 ADR-022 起**不再递增计数**（重放同样计入已占名额）。配合 2026-11 的登录侧修复：密码已通过但停在 2FA 挑战阶段**不清零失败计数**（清零点移到完整认证成功之后），否则"正确密码 + OTP 猜测"交替请求会让锁定永不触发（CWE-307）；注意正确密码签发 2FA 挑战同样计入名额（「签发前不清零」契约的延伸），反复只签发挑战不完成 2FA 会触发 30 分钟瞬态锁，正常单次登录的成功路径会清除该占用。
 
 ### 2FA 无凭据恢复通道（ADR-019）
 
@@ -136,7 +136,7 @@ Altcha 的 proof-of-work 从「SHA-256 迭代 10000 次」换成了「Argon2id �
 
 ### 2FA 加固（ADR-014，响应字段不变）
 
-- **enable 不再降级**：旧实现不检查状态，对已启用账号调用 `/2fa/enable` 会把 `twoFactorEnabled` 写回 `false`——一个有效会话即可在无 TOTP 的情况下关闭 2FA，比要求验证码的 `/2fa/disable` 更弱。现在已启用时直接 400，重置必须先走 `/2fa/disable`。
+- **enable 不再降级**：旧实现不检查状态，对已启用账号调用 `/2fa/enable` 会把 `twoFactorEnabled` 写回 `false`，一个有效会话即可在无 TOTP 的情况下关闭 2FA，比要求验证码的 `/2fa/disable` 更弱。现在已启用时直接 400，重置必须先走 `/2fa/disable`。
 - **备份码单向哈希存储**：`auth.HashBackupCodes` 以 `bc:<sha256 hex>` 前缀存储（备份码是 64 位高熵随机值，快哈希即可；bcrypt 会让单次登录多出数秒）。旧数据（AES 密文 `enc2:` 或明文）在首次命中时由 `auth.ConsumeBackupCode` 整组就地升级为哈希格式，比对使用常量时间比较；解密失败（key 不符/密文损坏）按未命中处理，不抛错。
 - **TOTP 一次性消费**：`auth.VerifyTOTPStep` 返回命中的时间步（窗口顺序 `-1 → 0 → +1` 固定契约，未命中返回 -1），登录成功后 `users.twoFactorLastStep` 以原子条件更新标记该步；同一步重复提交按校验失败处理并记录 `twofa_replay` 事件（NIST SP 800-63B 一次性 OTP）。仅作用于 `/auth/login-2fa`，避免“开启 2FA 用的码不能立刻用于登录”的体验倒退。
 
@@ -155,20 +155,20 @@ Passkey 是用户系统重构新增的认证方式（`internal/service/passkey.g
 
 机制要点：
 
-- **WebID = UID**：WebAuthn user handle 是 `users.uid` 的大端 8 字节编码，绑定在用户侧而非凭据侧；`WebAuthnName` 使用 `accountId`。RP ID/名称/允许来源由 `config.Load` 兜底推导（见配置页），WebAuthn 引擎构造失败仅告警不致命——Passkey 路由回 503，其余认证方式不受影响。
+- **WebID = UID**：WebAuthn user handle 是 `users.uid` 的大端 8 字节编码，绑定在用户侧而非凭据侧；`WebAuthnName` 使用 `accountId`。RP ID/名称/允许来源由 `config.Load` 兜底推导（见配置页），WebAuthn 引擎构造失败仅告警不致命，Passkey 路由回 503，其余认证方式不受影响。
 - **仪式会话**是进程内 `ceremonyStore`，有效期 5 分钟（`PasskeyCeremonyTTL`），key 为随机 ceremony ID，取用即删（超期未完成的仪式作废）。与验证码存储一样是单实例状态，多实例部署需换共享存储。
 - **单因素登录**：Passkey 登录直接通过，即使账号开启 2FA 也不再挑战第二因素（抗钓鱼的硬件级因素视为足够）。通过后走共享门槛：注销宽限检查、邮箱未验证 → 发送验证码并返回 `NeedVerification`；随后签发会话（审计事件 `LOGIN_PASSKEY`）并对未识别设备发提醒邮件。
 - 仪式限流为 `PasskeySpec`（10 次/15 分钟，IP 键）。
 
 ## 加密字段
 
-敏感字段在应用层加密，而不是由 MongoDB 加密（`internal/auth/fieldcrypto.go`，ADR-024/025）：
+敏感字段由应用层加密（`internal/auth/fieldcrypto.go`，ADR-024/025）：
 
 - 算法：AES-256-GCM（AEAD，带认证标签），nonce 12 随机字节；
-- 密钥：`FieldKey` 固定为 `sha256(ENCRYPTION_KEY)`，缺省回退 `sha256(JWT_SECRET)`——二选一，绝不拼接；key 材料以 64 位 hex 传递（`auth.FieldKey` 也供启动迁移使用）；
+- 密钥：`FieldKey` 固定为 `sha256(ENCRYPTION_KEY)`，缺省回退 `sha256(JWT_SECRET)`，二选一，以其中之一为哈希输入；key 材料以 64 位 hex 传递（`auth.FieldKey` 也供启动迁移使用）；
 - 输出格式：`enc2:<nonce hex>:<密文 hex>`；
 - 空值与已带 `enc2:` 前缀的输入原样返回（幂等）；**无前缀输入按明文透传**（历史明文数据兜底）；
-- **fail-closed**：`EncryptField`/`DecryptField` 返回 `(string, error)`，任何失败都报错，绝不静默把明文写进库——旧版在 key/rand 错误路径上原样返回明文是 fail-open 设计缺陷；
+- **fail-closed**：`EncryptField`/`DecryptField` 返回 `(string, error)`，任何失败都报错，绝不静默把明文写进库；旧版在 key/rand 错误路径上原样返回明文是 fail-open 设计缺陷；
 - **`enc:`（AES-CBC）已不再支持**：解密遇该前缀直接返回错误，提示执行 `fieldcrypto_gcm_v1` 迁移。存量 CBC 密文由启动迁移一次性重加密（`decryptLegacyCBC` 只存在于 migrate 包），因此运行时不再保留 CBC 代码。
 
 加密字段只有 `users.twoFactorSecret` 与 `users.twoFactorBackupCodes`；站点内容里的邮件密码没有加密写入口（`fieldcrypto` 旧注释里对它的引用是历史遗留，已修正）。旧版 `EncryptArray`/`DecryptArray` 已删除，备份码逐条调用 `DecryptField`。
@@ -189,7 +189,7 @@ Passkey 是用户系统重构新增的认证方式（`internal/service/passkey.g
 
 登录用户（`POST /auth/resend-verification`）与带 Altcha 的邮箱方式（`POST /auth/resend-verification-by-email`）都可以重发。后者始终返回统一消息，避免泄露账号是否存在。SMTP 未配置时，登录用户重发路径返回“邮件服务未配置，请联系管理员”。
 
-限流注意：`/api/auth/verify-email` 的 `emailVerify` spec 挂载固定回退 IP key——该端点按 code 解析验证条目，请求体 email 与被保护资源无绑定，按 email 分桶会让爆破 spec 失效（详见[请求生命周期](../architecture/request-lifecycle.md)）。
+限流注意：`/api/auth/verify-email` 的 `emailVerify` spec 挂载固定回退 IP key。该端点按 code 解析验证条目，请求体 email 与被保护资源无绑定，按 email 分桶会让爆破 spec 失效（详见[请求生命周期](../architecture/request-lifecycle.md)）。
 
 ## 邮箱变更
 
@@ -209,7 +209,7 @@ Passkey 是用户系统重构新增的认证方式（`internal/service/passkey.g
 1. `POST /auth/request-deletion` 写入 `deletionRequestedAt` 并审计（需当前密码再认证）。第二次请求返回 400。
 2. 用户可以用 `POST /auth/cancel-deletion` 取消，或用 `GET /auth/deletion-status` 查看截止时间。
 
-两步都只**定点写** `deletionRequestedAt` 单字段（`UserRepo.SetDeletionRequestedAt`，`$set`/写 null），不再对中间件投影加载的 user 做整文档 Save——`publicProjection` 不含 `password/twoFactorSecret/twoFactorBackupCodes/loginAttempts/lockUntil`，整文档替换会把它们覆写成零值，一次“申请注销”就会静默销毁凭据（ADR-019）。写入失败如实返回 500（旧实现吞错返回 200 但未落库）。
+两步都只**定点写** `deletionRequestedAt` 单字段（`UserRepo.SetDeletionRequestedAt`，`$set`/写 null），不再对中间件投影加载的 user 做整文档 Save：`publicProjection` 不含 `password/twoFactorSecret/twoFactorBackupCodes/loginAttempts/lockUntil`，整文档替换会把它们覆写成零值，一次“申请注销”就会静默销毁凭据（ADR-019）。写入失败如实返回 500（旧实现吞错返回 200 但未落库）。
 
 宽限期为七天，有两条路径会真正删除：
 
@@ -239,9 +239,9 @@ Passkey 是用户系统重构新增的认证方式（`internal/service/passkey.g
 
 ## 相关阅读
 
-- [错误信封与错误码契约](../api/error-envelope.md)——本域错误码前缀（AUT/DEV/PAS/TFA/SES/USR 等）。
-- [配置与环境变量](../architecture/configuration.md)——加密与 Altcha 密钥来源、WebAuthn RP 推导。
-- [注册与登录流程](login-and-registration.md)——登录标识符、设备令牌与 2FA 分支。
-- [工具与上传 API](../api/utilities-and-uploads.md)——用户名改名完整流程。
-- [管理与审核 API](../api/administration-and-moderation.md)——降级自动关闭 2FA 与 useradmin CLI。
-- [邮件发送](../integrations/email-delivery.md)——验证与重置邮件模板。
+- [错误信封与错误码契约](../api/error-envelope.md)：本域错误码前缀（AUT/DEV/PAS/TFA/SES/USR 等）。
+- [配置与环境变量](../architecture/configuration.md)：加密与 Altcha 密钥来源、WebAuthn RP 推导。
+- [注册与登录流程](login-and-registration.md)：登录标识符、设备令牌与 2FA 分支。
+- [工具与上传 API](../api/utilities-and-uploads.md)：用户名改名完整流程。
+- [管理与审核 API](../api/administration-and-moderation.md)：降级自动关闭 2FA 与 useradmin CLI。
+- [邮件发送](../integrations/email-delivery.md)：验证与重置邮件模板。

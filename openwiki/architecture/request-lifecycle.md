@@ -68,7 +68,7 @@ gin.CustomRecovery（panic → JSON 500 SYS0500，替换纯文本 Recovery）
 
 ### 参考号（RequestRef）
 
-`middleware.RequestRef` 是全局链的第一环：用 `crypto/rand` 生成 0-999999999 的十进制参考号，写入 Gin 上下文（键 `errors.ContextRefID`）并设置 `X-Ref-ID` 响应头。errors 渲染器、`RequestLogger` 与 panic 恢复都读取同一参考号，因此响应头、响应体 `ref` 字段与日志行可以用同一个值关联（排障流程见[错误信封与错误码契约](../api/error-envelope.md)）。它必须保持最前——后续所有中间件与错误渲染都依赖它已写入。
+`middleware.RequestRef` 是全局链的第一环：用 `crypto/rand` 生成 0-999999999 的十进制参考号，写入 Gin 上下文（键 `errors.ContextRefID`）并设置 `X-Ref-ID` 响应头。errors 渲染器、`RequestLogger` 与 panic 恢复都读取同一参考号，因此响应头、响应体 `ref` 字段与日志行可以用同一个值关联（排障流程见[错误信封与错误码契约](../api/error-envelope.md)）。它必须保持最前：后续所有中间件与错误渲染都依赖它已写入。
 
 ### 客户端 IP 识别（引擎级装配）
 
@@ -87,7 +87,7 @@ panic 恢复用 `gin.CustomRecovery` 替换了 gin 默认的纯文本 500（后�
 
 ### CORS
 
-没有 `Origin` 头的请求直接放行且不设 CORS 头。允许列表中的源会得到 `Access-Control-Allow-Origin` 与凭据支持；预检（`OPTIONS` 加 `Access-Control-Request-Method`）以 204 短路并返回允许的方法与头。不在列表中的源返回 **403** `CORS policy denied`，而不是浏览器式静默失败。比较前会去掉尾部斜杠。
+没有 `Origin` 头的请求直接放行且不设 CORS 头。允许列表中的源会得到 `Access-Control-Allow-Origin` 与凭据支持；预检（`OPTIONS` 加 `Access-Control-Request-Method`）以 204 短路并返回允许的方法与头。不在列表中的源返回 **403** `CORS policy denied`。比较前会去掉尾部斜杠。
 
 ### 超时
 
@@ -150,14 +150,14 @@ panic 恢复用 `gin.CustomRecovery` 替换了 gin 默认的纯文本 500（后�
 
 两个后果容易被忽略：
 
-1. 每次 `RateLimit` 调用都会创建带独立内存计数的新限流器。但 `RegisterRoutes` 用 `spec.Name|window|max` 做键缓存限流器，因此同一 spec 的所有路由共享同一计数器与预算。例如 TwoFactorSpec 的 Mounts 清单为 6 条路由（`/auth/login-2fa`、`/2fa/enable`、`/2fa/verify-enable`、`/2fa/disable`、`/2fa/verify`、`/auth/2fa/email-otp/send`），它们共用同一个 5 次/15 分钟桶——`/2fa/enable` 于 2026-11 补入挂载清单：它是植入持久凭据（第二因素）的端点，此前缺项导致实际只剩全局 300/min 兜底；`/auth/refresh` 不在此列，它使用独立的 `RefreshSpec`（60 次/15 分钟）。Passkey 仪式有独立的 `PasskeySpec`（10 次/15 分钟，覆盖 `/passkeys/register/*` 与 `/auth/passkey/*`）。
+1. 每次 `RateLimit` 调用都会创建带独立内存计数的新限流器。但 `RegisterRoutes` 用 `spec.Name|window|max` 做键缓存限流器，因此同一 spec 的所有路由共享同一计数器与预算。例如 TwoFactorSpec 的 Mounts 清单为 6 条路由（`/auth/login-2fa`、`/2fa/enable`、`/2fa/verify-enable`、`/2fa/disable`、`/2fa/verify`、`/auth/2fa/email-otp/send`），它们共用同一个 5 次/15 分钟桶；`/2fa/enable` 于 2026-11 补入挂载清单：它是植入持久凭据（第二因素）的端点，此前缺项导致实际只剩全局 300/min 兜底；`/auth/refresh` 不在此列，它使用独立的 `RefreshSpec`（60 次/15 分钟）。Passkey 仪式有独立的 `PasskeySpec`（10 次/15 分钟，覆盖 `/passkeys/register/*` 与 `/auth/passkey/*`）。
 2. 动态路由如 `/episodes/:id/view` 无法用挂载匹配表达，因此其配置的限流器永远不会触发。
 
 限流器使用 `ulule/limiter` 与内存存储，因此计数是固定窗口且进程本地的。响应包含 draft-6 `RateLimit-*` 头，429 时包含 `Retry-After`。
 
-限流键在凭证/邮件类 spec 上绑定目标账号（ADR-019）：`auth`、`twoFactor`、`passwordReset`、`emailVerify` 四个 spec 在请求体带认证标识时改用 `spec:sha256(标识小写)` 计数（`keyDigest` 把攻击者可控的键分量压缩为定长摘要——语义不变，但内存 store 中计数条目的驻留体积不再随请求体长度线性增长，修复 CWE-770 无上限资源分配）。**键取自 `emailFromBody`：优先请求体 `identifier` 字段，回退 `email`**（2026-11 ADR-022 修复）——login / login-2fa 的实际认证标识是 `identifier`（email 仅旧客户端回退），若按 email 取键，攻击者用 identifier 认证的同时轮换随机 email，每个猜测请求各得一个新桶，`AuthSpec`/`TwoFactorSpec` 的 5 次/15min 即告失效（实测 900× 放大）；passwordReset / emailVerify 等无 identifier 的端点行为不变。来源 IP 可经伪造代理标头轮换（CWE-348），保留 IP 分量会让这些 spec 在 IP 轮换下退化为无限流；绑定标识后，对同一账号的猜测无论换多少来源 IP 都共享同一计数桶。请求体无标识的挂载（`reset-password`、`change-password`、`2fa/*` 等无邮箱体端点）回退到原 `spec:IP` 键，与旧行为一致。**`/api/auth/verify-email` 是固定例外**：该端点按 code 解析验证条目，请求体 `email` 只是与被保护资源无绑定的可选匹配谓词——按 email 取键会让每次换随机 email 的猜测各得一个新桶，5/h spec 对爆破完全失效，因此该挂载固定回退 IP key（需配合正确的 `trusted_proxies` 配置）。`requestEmailChange` 仍同时按来源 IP 与目标新邮箱小写值限流，避免用不同邮箱刷验证邮件。Passkey 仪式请求体不含 email，天然走 IP 键（仪式本身有 ceremony 会话一次性约束）。
+限流键在凭证/邮件类 spec 上绑定目标账号（ADR-019）：`auth`、`twoFactor`、`passwordReset`、`emailVerify` 四个 spec 在请求体带认证标识时改用 `spec:sha256(标识小写)` 计数（`keyDigest` 把攻击者可控的键分量压缩为定长摘要，语义不变，但内存 store 中计数条目的驻留体积不再随请求体长度线性增长，修复 CWE-770 无上限资源分配）。**键取自 `emailFromBody`：优先请求体 `identifier` 字段，回退 `email`**（2026-11 ADR-022 修复）。login / login-2fa 的实际认证标识是 `identifier`（email 仅旧客户端回退），若按 email 取键，攻击者用 identifier 认证的同时轮换随机 email，每个猜测请求各得一个新桶，`AuthSpec`/`TwoFactorSpec` 的 5 次/15min 即告失效（实测 900× 放大）；passwordReset / emailVerify 等无 identifier 的端点行为不变。来源 IP 可经伪造代理标头轮换（CWE-348），保留 IP 分量会让这些 spec 在 IP 轮换下退化为无限流；绑定标识后，对同一账号的猜测无论换多少来源 IP 都共享同一计数桶。请求体无标识的挂载（`reset-password`、`change-password`、`2fa/*` 等无邮箱体端点）回退到原 `spec:IP` 键，与旧行为一致。**`/api/auth/verify-email` 是固定例外**：该端点按 code 解析验证条目，请求体 `email` 只是与被保护资源无绑定的可选匹配谓词，按 email 取键会让每次换随机 email 的猜测各得一个新桶，5/h spec 对爆破完全失效，因此该挂载固定回退 IP key（需配合正确的 `trusted_proxies` 配置）。`requestEmailChange` 仍同时按来源 IP 与目标新邮箱小写值限流，避免用不同邮箱刷验证邮件。Passkey 仪式请求体不含 email，天然走 IP 键（仪式本身有 ceremony 会话一次性约束）。
 
-429 命中时，响应体走带码信封（`RLM0001`，message 为 spec 的固定文案），并设置 draft-6 `RateLimit-*` 头与 `Retry-After`。中间件还会通过 `RateLimitOpts.Log` 输出一条认证诊断事件：`event=ratelimited`，带限流器名（spec 名写入 reason）、路径、IP 与 retry_after 秒数——在此之前日志里只有一个 429 状态码，无法区分是登录、refresh 还是全局限流命中。
+429 命中时，响应体走带码信封（`RLM0001`，message 为 spec 的固定文案），并设置 draft-6 `RateLimit-*` 头与 `Retry-After`。中间件还会通过 `RateLimitOpts.Log` 输出一条认证诊断事件：`event=ratelimited`，带限流器名（spec 名写入 reason）、路径、IP 与 retry_after 秒数；在此之前日志里只有一个 429 状态码，无法区分是登录、refresh 还是全局限流命中。
 
 ## 单前缀路由
 
@@ -170,9 +170,9 @@ panic 恢复用 `gin.CustomRecovery` 替换了 gin 默认的纯文本 500（后�
 Altcha 不是中间件、也不是路由守卫，而是**注入到 handler 的函数字段**：`RegisterRoutes` 把 `svc.VerifyAltcha`（`service.AuthService` 的方法，内部含 `x-dev-token` 开发口令绕过）作为构造参数传给 `NewEpisodes`、`NewReports`、`NewFeedback`、`NewFriendLinks` 等容器，由各 handler 在业务校验序列的特定位置显式调用。因此：
 
 - 校验位置由每个 handler 自己决定，错误码也分域（`EPS0040`-`EPS0042`、`RPT0007`、`FBK0014`、`FLK…`），不像限流那样统一在组上；
-- 装配遗漏是**静默的但 fail-closed**——所有调用点都写成 `h.VerifyAltcha == nil || !h.VerifyAltcha(...)`，没注入就一律拒绝，不会裸奔；
+- 装配遗漏是**静默的但 fail-closed**：所有调用点都写成 `h.VerifyAltcha == nil || !h.VerifyAltcha(...)`，没注入就一律拒绝，不会裸奔；
 - 新增需要人机门槛的写路由时，必须同时改构造函数签名、`register_routes.go` 装配与 handler 内的调用点，不能只挂中间件。
-- **校验内部有一层按算法分派的 KDF**：`VerifyAltcha` 先把 payload 解包出 challenge，再按 `challenge.parameters.algorithm` 选 `Argon2id` 或 SHA 分支（`altchaDeriveKey`），未知算法落到 SHA 分支并由官方库以 "unsupported SHA algorithm" 失败——所以对 handler 而言只有「通过 / 不通过」两态，但排障时要意识到失败可能来自客户端与服务的 KDF 参数不一致，而不是 payload 伪造（细节见[外部服务](../integrations/external-services.md)）。
+- **校验内部有一层按算法分派的 KDF**：`VerifyAltcha` 先把 payload 解包出 challenge，再按 `challenge.parameters.algorithm` 选 `Argon2id` 或 SHA 分支（`altchaDeriveKey`），未知算法落到 SHA 分支并由官方库以 "unsupported SHA algorithm" 失败，所以对 handler 而言只有「通过 / 不通过」两态，但排障时要意识到失败可能来自客户端与服务的 KDF 参数不一致，而不是 payload 伪造（细节见[外部服务](../integrations/external-services.md)）。
 
 ## 静态上传
 
@@ -199,7 +199,7 @@ Altcha 不是中间件、也不是路由守卫，而是**注入到 handler 的�
 
 ## 相关阅读
 
-- [错误信封与错误码契约](../api/error-envelope.md)——4xx/5xx 响应体、错误码与参考号契约。
-- [架构总览](overview.md)——包边界。
-- [鉴权中间件与角色](../auth/middleware-and-authorization.md)——`Protect` 行为。
-- [会话与令牌生命周期](../auth/session-and-token-lifecycle.md)——cookie 与令牌语义。
+- [错误信封与错误码契约](../api/error-envelope.md)：4xx/5xx 响应体、错误码与参考号契约。
+- [架构总览](overview.md)：包边界。
+- [鉴权中间件与角色](../auth/middleware-and-authorization.md)：`Protect` 行为。
+- [会话与令牌生命周期](../auth/session-and-token-lifecycle.md)：cookie 与令牌语义。

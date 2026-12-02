@@ -77,7 +77,7 @@ go build ./...         # 编译检查
 
 1. **godoc 注释**：每个导出类型/函数写注释（审计/回归手搓要用）。已覆盖 275 个导出符号。
 2. **错误处理**：领域错误用 `errors.New(status, message)` / `errors.NewKey(status, message, key)`（key 是前端 i18n 键，不能随便改）；HTTP 层用 `AbortWithAppError`。
-3. **行为铁律**（`AGENTS.md`）：双 token、419 语义、refresh 重用、CSRF 三态、登录分支顺序、AES 兼容、限流挂载不对称——改之前先读，改之后跑 `go test ./...`。
+3. **行为铁律**（`AGENTS.md`）：双 token、419 语义、refresh 重用、CSRF 三态、登录分支顺序、AES 兼容、限流挂载不对称；改之前先读，改之后跑 `go test ./...`。
 4. **依赖方向**：只允许向下（middleware → handler → service → repository → model），禁止反向。
 5. **ID 查询**：用 `repository.ToObjectID`（hex → ObjectID），不要直接传字符串查 `_id`。
 6. **不引入新的"自造轮子"**：能用成熟库用库（见 decisions.md ADR-008）；自实现需在 decisions.md 记录理由。
@@ -88,7 +88,7 @@ go build ./...         # 编译检查
 |---|---|
 | 前端所有写操作 403 | CSRF：cookie `XSRF-TOKEN` 与 header `X-XSRF-TOKEN` 必须相等；检查 `/api/csrf-token` 是否被限流/失败 |
 | 登录后很快被登出 | access 过期（419）→ 前端自动 refresh；若 refresh 失败查会话吊销逻辑（重用检测）；确认 refresh token 带 jti |
-| refresh 返回 409 | 并发刷新宽限（2min 内旧 token 再用）——正常行为，非错误 |
+| refresh 返回 409 | 并发刷新宽限（2min 内旧 token 再用）：正常行为 |
 | 429 过早触发 | 限流窗口/计数；dev 环境设 `SKIP_RATE_LIMIT=1` 跳过 auth 限流 |
 | 邮箱验证码收不到 | 检查 SMTP 配置（ini [email] 或 env EMAIL_*）；目标邮箱限流 10 封/h；dev 用 `DEV_API_TOKEN` + `x-dev-token` 头绕过 |
 | 2FA 验证失败 | secret 是 base64（既有数据兼容），`internal/auth/totp.go` 内部转 base32 用 pquerna；确认 ENCRYPTION_KEY 或 JWT_SECRET 与存储时一致 |

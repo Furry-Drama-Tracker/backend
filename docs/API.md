@@ -118,7 +118,7 @@
 
 | 方法 | 路径 | 鉴权 | 请求要点 | 响应要点 |
 |---|---|---|---|---|
-| GET | `/series` | 公开 | page/limit（默认 50/页，钳 100——非共享默认 20） | 列表；剧集 ID 填充为列表投影（标题/封面/计数/状态/评分） |
+| GET | `/series` | 公开 | page/limit（默认 50/页，钳 100） | 列表；剧集 ID 填充为列表投影（标题/封面/计数/状态/评分） |
 | GET | `/series/:id` | 公开 | — | 详情投影额外含简介/分类/标签/观看量 |
 | POST | `/series` | creator+ | `{name,episodes[],description?}` | 200 |
 | PUT | `/series/:id` | creator+ | 同上 | 归属校验：创作者只能改自己创建的，他人 403 |
@@ -249,7 +249,7 @@
 |---|---|---|---|---|
 | GET | `/audit-logs` | 超管 | page/limit/action/admin/user（转义后不区分大小写正则过滤） | 响应键严格为 `logs/total/page/totalPages`（无 limit 键） |
 
-注意：审计只在登录会话签发成功与备份导入时写入，日常管理变更不产生条目——不是完整操作轨迹。
+注意：审计只在登录会话签发成功与备份导入时写入，日常管理变更不产生条目，审计轨迹只覆盖这两类事件。
 
 ## 举报 `/api/reports` 与反馈 `/api/feedback`
 
@@ -314,7 +314,7 @@ Stats 域带 `middleware.Cache`（TTL 5min、上限 200 条，按完整 URI 缓�
 | POST | `/notifications/push/subscribe` | `{subscription:{endpoint,keys:{p256dh,auth}}}` | 按 userId+endpoint upsert |
 | POST | `/notifications/push/unsubscribe` | `{endpoint}` | 幂等删除 |
 
-> Web Push 订阅是真实文档，但各域 `sendPushToUser` 均为空实现——**推送永远不会投递**，只有站内通知与邮件在生效。
+> Web Push 订阅是真实文档，但各域 `sendPushToUser` 均为空实现，**推送永远不会投递**，只有站内通知与邮件在生效。
 
 ## 公告 `/api/announcements`（超管 + 全路由 RequireEmailChanged）
 
@@ -393,7 +393,7 @@ Stats 域带 `middleware.Cache`（TTL 5min、上限 200 条，按完整 URI 缓�
 
 ## 动态流 `/api/activity`
 
-没有 `activity` 集合——动态是实时聚合。
+没有 `activity` 集合，动态是实时聚合。
 
 | 方法 | 路径 | 鉴权 | 请求要点 | 响应要点 |
 |---|---|---|---|---|

@@ -36,7 +36,7 @@ generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 
 # 管理与审核 API
 
-管理面分散在多个挂载路由组中，而不是集中在单一包内。它们都位于受限流的 `/api` 组下，并通过 `router.Mount` 以单前缀挂载；每个 handler 都是薄 HTTP 层，直接调用 repository 或委托 service。鉴权通过 `middleware.Auth.Protect(...)` 的角色列表表达，部分域再叠加内联角色校验。
+管理面分散在多个挂载路由组中。它们都位于受限流的 `/api` 组下，并通过 `router.Mount` 以单前缀挂载；每个 handler 都是薄 HTTP 层，直接调用 repository 或委托 service。鉴权通过 `middleware.Auth.Protect(...)` 的角色列表表达，部分域再叠加内联角色校验。
 
 错误响应已全部纳入统一错误信封（2026-11 契约）：4xx/5xx 响应体为 `{message, error, ref, status}`，`error` 是 `XXXYYYY` 错误码（grep 直达唯一调用点）。本域常用前缀：`ADM`（后台管理）、`REV`（审核）、`TRS`（回收站）、`RPT`（举报）、`AUD`（审计日志）、`CAT`/`BAN`（分类/轮播图）。多数 handler 的通用 500 走 `episodes.go` 里的共享 `serverError` 辅助函数，固定渲染 `EPS0037`（message `Server error`）。
 
@@ -56,7 +56,7 @@ generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 
 新增路由时有两个细节需要注意：
 
-- `adminOnlyReview` 是内联 handler 校验，不是 `Protect` 角色列表。非 `admin` / `superadmin` 的调用者会收到 403（错误码 `REV0001`），因此“创作者可进入的 `Protect` 列表 + 该内联校验”最终等价于“仅管理员可访问”。它是工厂函数 `adminOnlyReview(isDev bool) gin.HandlerFunc`，由 `Review.Register` / 回收站路由传入 `Config.IsDev` 后挂载——因为内联校验要自行渲染带码响应，需要知道开发模式开关。
+- `adminOnlyReview` 是内联 handler 校验，不是 `Protect` 角色列表。非 `admin` / `superadmin` 的调用者会收到 403（错误码 `REV0001`），因此“创作者可进入的 `Protect` 列表 + 该内联校验”最终等价于“仅管理员可访问”。它是工厂函数 `adminOnlyReview(isDev bool) gin.HandlerFunc`，由 `Review.Register` / 回收站路由传入 `Config.IsDev` 后挂载，因为内联校验要自行渲染带码响应，需要知道开发模式开关。
 - `RequireEmailChanged` 会拦截默认超管邮箱（`admin@furry09.com`）发出的非 GET 请求，直到邮箱被修改。它挂在 `/admin` 的变更类 `superadmin` 路由上，所以刚初始化的超管可以查看但不能修改。
 
 ## 后台管理
@@ -71,15 +71,15 @@ generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
 
 账号管理分为三类角色：
 
-- `RegisterAccount` 只接受 `admin` 和 `creator` 角色，使用共享密码强度规则，推导或校验唯一 `accountId`，将用户创建为邮箱已验证；创作者账号会尝试创建 `CreatorProfile`（失败静默），并发送“账号已创建”邮件。`UID` 由 `counters` 集合的原子 `FindOneAndUpdate({$inc})`（`NextUID`）发号（失败码 `ADM0085`）——修复了此前两个管理员并发建号可能拿到相同 UID 的问题；注册/登录名路径共用同一计数器。
+- `RegisterAccount` 只接受 `admin` 和 `creator` 角色，使用共享密码强度规则，推导或校验唯一 `accountId`，将用户创建为邮箱已验证；创作者账号会尝试创建 `CreatorProfile`（失败静默），并发送“账号已创建”邮件。`UID` 由 `counters` 集合的原子 `FindOneAndUpdate({$inc})`（`NextUID`）发号（失败码 `ADM0085`），修复了此前两个管理员并发建号可能拿到相同 UID 的问题；注册/登录名路径共用同一计数器。
 - `DeleteAccount` 拒绝删除自己、拒绝删除最后一个 `superadmin`，且只接受管理或创作者账号。删除委托 `service.PurgeUserData` 做 best-effort 级联清理（单个集合失败不阻断），比 `DeleteUser` 宽松。
 - `DeleteUser` 执行完整级联：追番、历史、通知、收藏、收藏夹、反馈、会话、推送订阅与举报（举报同时按遗留字段 `reporter` 与 `reporterId` 清理），删除该用户的评分，然后对每个受影响的剧集重算平均分与评分人数；随后继续清理收藏夹收藏项、主题与创作者主页。任一步失败即返回 500。
-- `UpdateRole` 接受 `user`、`creator`、`admin`、`superadmin`；拒绝修改自己、拒绝降级最后一个 `superadmin`，并在账号变为 `creator` 时创建 `CreatorProfile`。角色化 2FA 策略在此落地：把开启 2FA 的账号降级为 `user` 时，自动关闭其 2FA（旧凭据一并清除）、以 `RevokeAdmin` 原因吊销全部会话，并写入 `ROLE_DOWNGRADE_2FA_OFF` 审计记录——普通用户不允许持有 2FA，降级必须保持策略一致。
+- `UpdateRole` 接受 `user`、`creator`、`admin`、`superadmin`；拒绝修改自己、拒绝降级最后一个 `superadmin`，并在账号变为 `creator` 时创建 `CreatorProfile`。角色化 2FA 策略在此落地：把开启 2FA 的账号降级为 `user` 时，自动关闭其 2FA（旧凭据一并清除）、以 `RevokeAdmin` 原因吊销全部会话，并写入 `ROLE_DOWNGRADE_2FA_OFF` 审计记录：普通用户不允许持有 2FA，降级必须保持策略一致。
 - `ToggleAdminAccess` 在普通 `user` 与 `admin` 之间切换，但拒绝操作 `superadmin` 或 `creator` 账号。
 
 ### 带外维护 CLI：useradmin
 
-`cmd/useradmin` 是与 API 并行的维护通道，供能直接访问 MongoDB 的运维环境救砖（配置与 server 相同：`MONGO_URI`/`JWT_SECRET` 来自 env/`.env`/ini）。支持 `list`、`show <uid|accountId|email|_id>`、`set-role`、`reset-password`、`clear-2fa`、`unlock`、`rename`（`--force` 越过黑名单与冷却，不能越过占用检查）、`set-email`（`--verify` 直接标记已验证）、`verify-email`、`revoke-sessions`；破坏性命令需交互确认，`--yes` 跳过。与 API 的职责分工：管理员/超管的 2FA 被 API 层禁止自行关闭，丢失验证器被锁在强制设置流程外时只能用 `clear-2fa` 恢复——CLI 清除 2FA 凭据并吊销全部会话，账号下次登录重新走强制设置流程；后台 API 的 `UpdateRole` 则在降级时把目标账号的 2FA 一并清掉。
+`cmd/useradmin` 是与 API 并行的维护通道，供能直接访问 MongoDB 的运维环境救砖（配置与 server 相同：`MONGO_URI`/`JWT_SECRET` 来自 env/`.env`/ini）。支持 `list`、`show <uid|accountId|email|_id>`、`set-role`、`reset-password`、`clear-2fa`、`unlock`、`rename`（`--force` 越过黑名单与冷却，不能越过占用检查）、`set-email`（`--verify` 直接标记已验证）、`verify-email`、`revoke-sessions`；破坏性命令需交互确认，`--yes` 跳过。与 API 的职责分工：管理员/超管的 2FA 被 API 层禁止自行关闭，丢失验证器被锁在强制设置流程外时只能用 `clear-2fa` 恢复；CLI 清除 2FA 凭据并吊销全部会话，账号下次登录重新走强制设置流程；后台 API 的 `UpdateRole` 则在降级时把目标账号的 2FA 一并清掉。
 
 `PendingCounts` 汇总后台待办：待审核剧集、举报、反馈、友链和主题。
 
@@ -115,10 +115,10 @@ HTTP 层只暴露列表、版本日志、恢复与彻底删除，四者均为管
 任何登录用户都可以举报 `episode` 或 `creator`，请求体为 `targetType`/`targetId`/`reason`/`description`，并在 2026-11 起要求 `altcha` 载荷。创建路径的校验顺序本身就是契约（先廉价校验、再人机门槛、最后库查询）：
 
 1. 目标类型非 `episode`/`creator` → `RPT0001`；原因不在 `inappropriate`、`copyright`、`spam`、`misleading`、`other` 内 → `RPT0002`；描述超过 2000 个 UTF-16 码元 → `RPT0003`。
-2. **Altcha 人机校验**：`altcha` 载荷交给装配方注入的 `VerifyAltcha`（即 `service.AuthService.VerifyAltcha`）验证，失败或未注入（`nil`）时一律 400 `RPT0007`「验证码错误或已过期」——fail-closed，缺装配只会拒绝而不是放行。`x-dev-token` 与 `DEV_API_TOKEN` 匹配时由 `VerifyAltcha` 内部绕过（开发环境专用）。
-3. `targetId` 非法 hex 走固定契约：500 `Server error`（`EPS0037`），不是 400——Altcha 校验因此排在它之前，避免非法 id 探测绕过人机门槛。
+2. **Altcha 人机校验**：`altcha` 载荷交给装配方注入的 `VerifyAltcha`（即 `service.AuthService.VerifyAltcha`）验证，失败或未注入（`nil`）时一律 400 `RPT0007`「验证码错误或已过期」。该校验 fail-closed，校验器缺装配时同样拒绝请求。`x-dev-token` 与 `DEV_API_TOKEN` 匹配时由 `VerifyAltcha` 内部绕过（开发环境专用）。
+3. `targetId` 非法 hex 走固定契约：500 `Server error`（`EPS0037`），不是 400；Altcha 校验因此排在它之前，避免非法 id 探测绕过人机门槛。
 4. 同一举报者对同一目标的待处理举报重复 → 400 `Already reported`（`RPT0004`）。
-5. **同账号 24 小时内容判重**：key 为 `userID + reason + "\x00" + description` 的 SHA-256，窗口内重复返回 409 `RPT0008`「请勿重复提交相同的内容」。key 刻意**不含** `targetId`，因此「同一段文本刷不同目标」也会被拦（同目标重复已由第 4 步先拦），实现见 `contentDedup`：24 小时窗口、进程内 map、重启即清空、每 256 次判定清扫过期项——与 `email.TargetRate` 同属单实例部署模型。
+5. **同账号 24 小时内容判重**：key 为 `userID + reason + "\x00" + description` 的 SHA-256，窗口内重复返回 409 `RPT0008`「请勿重复提交相同的内容」。key 刻意**不含** `targetId`，因此「同一段文本刷不同目标」也会被拦（同目标重复已由第 4 步先拦），实现见 `contentDedup`：24 小时窗口、进程内 map、重启即清空、每 256 次判定清扫过期项，与 `email.TargetRate` 同属单实例部署模型。
 
 反馈提交（`POST /api/feedback`，见 [CMS 与站点内容 API](cms-and-site-content.md)）复用同一套防护与同一 `contentDedup` 类型：Altcha 失败 `FBK0014`（400），判重命中 `FBK0015`（409），key 为 `userID + sha256(content)`。
 
@@ -130,7 +130,7 @@ HTTP 层只暴露列表、版本日志、恢复与彻底删除，四者均为管
 
 - `overview` 接受 `7d`/`30d` 周期，聚合剧集、用户、追番、评分与举报计数，并返回高分、最多观看、最多追番榜单与活跃度趋势。
 - `realtime` 把最近五分钟活跃的会话计为在线用户，把本地午夜以来活跃的会话计为今日访问，并返回今日新增用户与新增剧集。
-- `episode-lifecycle` 根据剧集总观看量推导每周曲线，因此是近似值而非真实历史序列。
+- `episode-lifecycle` 根据剧集总观看量推导每周曲线，输出为近似值。
 - `calendar` 与 `recommendations/:episodeId` 公开；协同与个性化推荐需要登录。更新日历响应在 `episodeNumber` 之外还带 `episodeLabel`：单集自定义显示序号非空时用它，否则回退为「第N集」（经 `episodeRefText` 解析）。
 
 ## 分类与轮播图
@@ -156,9 +156,9 @@ HTTP 层只暴露列表、版本日志、恢复与彻底删除，四者均为管
 - 分页列出版本（`page` 默认 1，`limit` 默认 20，无上限钳制）；
 - 获取单个版本快照；
 - 对比两个版本，按固定 DTO 字段顺序遍历，客户端依赖该顺序；
-- 回滚到指定版本。回滚语义按角色分流（2026-11，CWE-863）：创作者发起的回滚从版本快照的 `$set` 中剥除 `reviewNote`/`reviewedBy`/`reviewedAt`/`pendingChanges`/`hasPendingChanges`/`pendingChangeSummary` 六个审核态字段，并强制 `reviewStatus=pending` 重新送审——快照逐字写入会把已被拒绝下架的剧集直接翻回 `approved`（推翻管理员处置并伪造审核归属），或把历史 `pendingChanges` 复活进审核队列；admin/superadmin 回滚保持原语义（管理员操作本身即审核决定）。
+- 回滚到指定版本。回滚语义按角色分流（2026-11，CWE-863）：创作者发起的回滚从版本快照的 `$set` 中剥除 `reviewNote`/`reviewedBy`/`reviewedAt`/`pendingChanges`/`hasPendingChanges`/`pendingChangeSummary` 六个审核态字段，并强制 `reviewStatus=pending` 重新送审；快照逐字写入会把已被拒绝下架的剧集直接翻回 `approved`（推翻管理员处置并伪造审核归属），或把历史 `pendingChanges` 复活进审核队列；admin/superadmin 回滚保持原语义（管理员操作本身即审核决定）。
 
-有一个固定怪癖：`limit` 为 0 时，列表响应的 `totalPages` 序列化为 `null` 而不是数字。
+有一个固定怪癖：`limit` 为 0 时，列表响应的 `totalPages` 序列化为 `null`。
 
 ## 审计日志
 
@@ -168,7 +168,7 @@ HTTP 层只暴露列表、版本日志、恢复与彻底删除，四者均为管
 
 ## 相关阅读
 
-- [错误信封与错误码契约](error-envelope.md)——`{message, error, ref, status}` 响应体与错误码注册表。
-- [内容目录 API](content-catalog.md)——被审核的剧集文档与共享 `serverError` 辅助函数。
-- [鉴权中间件与角色](../auth/middleware-and-authorization.md)——`Protect` 状态码与 `RequireEmailChanged`。
-- [邮件发送](../integrations/email-delivery.md)——审核与追番通知邮件。
+- [错误信封与错误码契约](error-envelope.md)：`{message, error, ref, status}` 响应体与错误码注册表。
+- [内容目录 API](content-catalog.md)：被审核的剧集文档与共享 `serverError` 辅助函数。
+- [鉴权中间件与角色](../auth/middleware-and-authorization.md)：`Protect` 状态码与 `RequireEmailChanged`。
+- [邮件发送](../integrations/email-delivery.md)：审核与追番通知邮件。
