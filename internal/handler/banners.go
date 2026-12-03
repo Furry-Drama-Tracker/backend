@@ -1,6 +1,9 @@
 package handler
 
 import (
+	"time"
+
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 
 	"github.com/gin-gonic/gin"
@@ -35,6 +38,8 @@ func NewBanners(repos *repository.Repos, cfg *config.Config, amw *middleware.Aut
 func (h *Banners) Register(g *gin.RouterGroup) {
 	adminOnly := []string{middleware.RoleAdmin, middleware.RoleSuperAdmin}
 	reqEmail := h.AuthMW.RequireEmailChanged()
+	g.GET("/welcome", h.Welcome)
+	g.PUT("/welcome", h.AuthMW.Protect(adminOnly...), reqEmail, h.SetWelcome)
 	g.GET("", h.List)
 	g.GET("/", h.List)
 	g.GET("/all", h.AuthMW.Protect(adminOnly...), h.ListAll)
@@ -250,4 +255,39 @@ func bannerJSON(b *model.Banner) gin.H {
 		"createdAt":  b.CreatedAt,
 		"__v":        b.VersionKey,
 	}
+}
+
+// Store the fixed welcome slot independently of sortable and deletable banners.
+const welcomeBannerKey = "welcome-banner"
+
+func (h *Banners) Welcome(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	item, err := h.Repos.SiteContents.FindByKey(c.Request.Context(), welcomeBannerKey)
+	if repository.IsNotFound(err) {
+		c.JSON(200, gin.H{"image": ""})
+		return
+	}
+	if err != nil {
+		serverError(c, err, h.Config.IsDev)
+		return
+	}
+	c.JSON(200, gin.H{"image": item.Content})
+}
+
+func (h *Banners) SetWelcome(c *gin.Context) {
+	var body struct {
+		Image *string `json:"image"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil || body.Image == nil || (*body.Image != "" && !isSafeAssetURL(*body.Image)) {
+		errors.AbortCoded(c, 400, "BAN0005", "欢迎图片地址必须为空、/uploads/ 路径或 HTTP(S) 地址", h.Config.IsDev)
+		return
+	}
+	item, err := h.Repos.SiteContents.SiteContentsFindOneAndUpdate(c.Request.Context(), welcomeBannerKey, bson.M{"$set": bson.M{
+		"content": *body.Image, "updatedAt": time.Now().UTC(),
+	}})
+	if err != nil {
+		serverError(c, err, h.Config.IsDev)
+		return
+	}
+	c.JSON(200, gin.H{"image": item.Content})
 }

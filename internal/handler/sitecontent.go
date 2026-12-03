@@ -261,6 +261,11 @@ func (h *SiteContents) emailConfigJSON() gin.H {
 // @Router /site-content/{key} [put]
 func (h *SiteContents) UpdateByKey(c *gin.Context) {
 	key := c.Param("key")
+	// The fixed banner has its own validated write endpoint.
+	if key == welcomeBannerKey {
+		c.AbortWithStatus(404)
+		return
+	}
 	if key == "email" {
 		errors.AbortCoded(c, 400, "SIT0008", "邮件服务配置已改为通过环境变量或配置文件设置，请勿在此修改", h.Config.IsDev)
 		return
@@ -325,6 +330,9 @@ func (h *SiteContents) List(c *gin.Context) {
 	}
 	out := make([]gin.H, 0, len(contents))
 	for i := range contents {
+		if contents[i].Key == welcomeBannerKey {
+			continue
+		}
 		out = append(out, siteContentJSON(&contents[i]))
 	}
 	c.JSON(200, out)
