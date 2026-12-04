@@ -1792,7 +1792,7 @@
       "status": 400,
       "message": "链接格式不合法，仅支持 http/https 协议",
       "file": "internal/handler/banners.go",
-      "line": 95
+      "line": 100
     },
     {
       "code": "BAN0002",
@@ -1800,7 +1800,7 @@
       "status": 400,
       "message": "链接格式不合法，仅支持 http/https 协议",
       "file": "internal/handler/banners.go",
-      "line": 144
+      "line": 149
     },
     {
       "code": "BAN0003",
@@ -1808,7 +1808,7 @@
       "status": 404,
       "message": "轮播图不存在",
       "file": "internal/handler/banners.go",
-      "line": 150
+      "line": 155
     },
     {
       "code": "BAN0004",
@@ -1816,7 +1816,15 @@
       "status": 404,
       "message": "轮播图不存在",
       "file": "internal/handler/banners.go",
-      "line": 209
+      "line": 214
+    },
+    {
+      "code": "BAN0005",
+      "kind": "AbortCoded",
+      "status": 400,
+      "message": "欢迎图片地址必须为空、/uploads/ 路径或 HTTP(S) 地址",
+      "file": "internal/handler/banners.go",
+      "line": 282
     },
     {
       "code": "BDP0001",
@@ -4625,7 +4633,7 @@
       "status": 400,
       "message": "邮件服务配置已改为通过环境变量或配置文件设置，请勿在此修改",
       "file": "internal/handler/sitecontent.go",
-      "line": 265
+      "line": 270
     },
     {
       "code": "SIT0009",
@@ -4633,7 +4641,7 @@
       "status": 400,
       "message": "该站点内容的 content 必须是合法 JSON",
       "file": "internal/handler/sitecontent.go",
-      "line": 276
+      "line": 281
     },
     {
       "code": "SIT0010",
@@ -4641,7 +4649,7 @@
       "status": 400,
       "message": "请填写完整的邮件服务配置和收件地址",
       "file": "internal/handler/sitecontent.go",
-      "line": 353
+      "line": 361
     },
     {
       "code": "SIT0011",
@@ -4649,7 +4657,7 @@
       "status": 400,
       "message": "邮件发送失败，请检查邮件服务配置",
       "file": "internal/handler/sitecontent.go",
-      "line": 362
+      "line": 370
     },
     {
       "code": "SIT0012",
@@ -4657,7 +4665,7 @@
       "status": 400,
       "message": "邮件发送失败，请检查邮件服务配置",
       "file": "internal/handler/sitecontent.go",
-      "line": 367
+      "line": 375
     },
     {
       "code": "STA0001",
