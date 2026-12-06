@@ -1996,6 +1996,10 @@ paths:
       - 剧集
     get:
       parameters:
+      - description: 传 1 返回私有单集审核状态，仅管理员和有编辑权限的创作者可见
+        in: query
+        name: manage
+        type: string
       - description: 剧集 ID
         in: path
         name: id
@@ -2057,7 +2061,7 @@ paths:
             additionalProperties: true
             type: object
         "403":
-          description: 无权限或单集播放链接需管理员审核设置
+          description: 无权限
           schema:
             $ref: '#/definitions/errors.ErrorBody'
       security:
@@ -2213,7 +2217,7 @@ paths:
             additionalProperties: true
             type: object
         "403":
-          description: 无权限或单集播放链接需管理员审核设置
+          description: 无权限
           schema:
             $ref: '#/definitions/errors.ErrorBody'
       security:
@@ -3776,6 +3780,48 @@ paths:
       security:
       - bearerAuth: []
       summary: 移除剧集编辑者
+      tags:
+      - 审核
+  /review/single-links:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - bearerAuth: []
+      summary: 单集链接待审列表
+      tags:
+      - 审核
+  /review/single-links/{id}:
+    put:
+      parameters:
+      - description: 单集 ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: revision、status（approved 或 rejected）、note（拒绝时必填）
+        in: body
+        name: body
+        required: true
+        schema:
+          type: object
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: 申请已变更或已处理
+          schema:
+            $ref: '#/definitions/errors.ErrorBody'
+      security:
+      - bearerAuth: []
+      summary: 审核指定版本的单集播放链接
       tags:
       - 审核
   /rss:

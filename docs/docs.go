@@ -3033,7 +3033,7 @@ const docTemplate = `{
                         }
                     },
                     "403": {
-                        "description": "无权限或单集播放链接需管理员审核设置",
+                        "description": "无权限",
                         "schema": {
                             "$ref": "#/definitions/errors.ErrorBody"
                         }
@@ -3146,6 +3146,12 @@ const docTemplate = `{
                 ],
                 "summary": "剧集详情",
                 "parameters": [
+                    {
+                        "type": "string",
+                        "description": "传 1 返回私有单集审核状态，仅管理员和有编辑权限的创作者可见",
+                        "name": "manage",
+                        "in": "query"
+                    },
                     {
                         "type": "string",
                         "description": "剧集 ID",
@@ -3272,7 +3278,7 @@ const docTemplate = `{
                         }
                     },
                     "403": {
-                        "description": "无权限或单集播放链接需管理员审核设置",
+                        "description": "无权限",
                         "schema": {
                             "$ref": "#/definitions/errors.ErrorBody"
                         }
@@ -5816,6 +5822,74 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Episode not found",
+                        "schema": {
+                            "$ref": "#/definitions/errors.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/review/single-links": {
+            "get": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "审核"
+                ],
+                "summary": "单集链接待审列表",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    }
+                }
+            }
+        },
+        "/review/single-links/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ],
+                "tags": [
+                    "审核"
+                ],
+                "summary": "审核指定版本的单集播放链接",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "单集 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "revision、status（approved 或 rejected）、note（拒绝时必填）",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "object",
+                            "additionalProperties": true
+                        }
+                    },
+                    "409": {
+                        "description": "申请已变更或已处理",
                         "schema": {
                             "$ref": "#/definitions/errors.ErrorBody"
                         }

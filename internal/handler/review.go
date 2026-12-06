@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -22,7 +23,7 @@ import (
 )
 
 // 本文件实现 /api/review 子域。
-// 6 个端点：GET /pending、GET /all、PUT /approve/:id、PUT /reject/:id、
+// 剧集审核端点：GET /pending、GET /all、PUT /approve/:id、PUT /reject/:id、
 // PUT /assign-editor/:episodeId、PUT /remove-editor/:episodeId。
 // 角色：adminProtect（creator/admin/superadmin）+ adminOnly 内联校验
 // （仅 admin/superadmin），故最终仅 admin/superadmin 可访问，creator 命中
@@ -51,6 +52,8 @@ func NewReview(repos *repository.Repos, cfg *config.Config, amw *middleware.Auth
 func (h *Review) Register(g *gin.RouterGroup) {
 	protect := h.AuthMW.Protect(middleware.RoleCreator, middleware.RoleAdmin, middleware.RoleSuperAdmin)
 	reqEmail := h.AuthMW.RequireEmailChanged()
+	g.GET("/single-links", protect, adminOnlyReview(h.Config.IsDev), h.PendingSingleLinks)
+	g.PUT("/single-links/:id", protect, adminOnlyReview(h.Config.IsDev), reqEmail, h.DecideSingleLinks)
 	g.GET("/pending", protect, adminOnlyReview(h.Config.IsDev), h.Pending)
 	g.GET("/all", protect, adminOnlyReview(h.Config.IsDev), h.All)
 	g.PUT("/approve/:id", protect, adminOnlyReview(h.Config.IsDev), reqEmail, h.Approve)
@@ -1047,4 +1050,97 @@ func siteURL(cfg *config.Config) string {
 		return cfg.Server.SiteURL
 	}
 	return "http://localhost:3000"
+}
+
+// @Summary 单集链接待审列表
+// @Tags 审核
+// @Security bearerAuth
+// @Success 200 {object} map[string]any
+// @Router /review/single-links [get]
+func (h *Review) PendingSingleLinks(c *gin.Context) {
+	c.Header("Cache-Control", "private, no-store")
+	page, limit := reviewPage(c)
+	limit = max(1, limit)
+	list, total, err := h.Repos.SingleEpisodes.PendingSingleLinks(c.Request.Context(), (min(max(page, 1), 1000000)-1)*limit, limit)
+	if err != nil {
+		serverError(c, err, h.Config.IsDev)
+		return
+	}
+	c.JSON(200, gin.H{"list": list, "total": total})
+}
+
+func staleLinkReview(c *gin.Context, isDev bool) {
+	errors.AbortCoded(c, 409, "REV0008", "链接申请已变更或已处理，请刷新后重试", isDev)
+}
+
+// @Summary 审核指定版本的单集播放链接
+// @Tags 审核
+// @Security bearerAuth
+// @Param id path string true "单集 ID"
+// @Param body body object true "revision、status（approved 或 rejected）、note（拒绝时必填）"
+// @Success 200 {object} map[string]any
+// @Failure 409 {object} errors.ErrorBody "申请已变更或已处理"
+// @Router /review/single-links/{id} [put]
+func (h *Review) DecideSingleLinks(c *gin.Context) {
+	var req struct {
+		Revision primitive.ObjectID `json:"revision"`
+		Status   string             `json:"status"`
+		Note     string             `json:"note"`
+	}
+	id, err := primitive.ObjectIDFromHex(c.Param("id"))
+	if err != nil || c.ShouldBindJSON(&req) != nil || req.Revision.IsZero() || (req.Status != "approved" && req.Status != "rejected") || (req.Status == "rejected" && strings.TrimSpace(req.Note) == "") {
+		errors.AbortCoded(c, 400, "REV0009", "请提供有效的审核版本、结果及拒绝理由", h.Config.IsDev)
+		return
+	}
+	ctx := c.Request.Context()
+	single, err := h.Repos.SingleEpisodes.FindByID(ctx, id)
+	if repository.IsNotFound(err) {
+		staleLinkReview(c, h.Config.IsDev)
+		return
+	}
+	if err != nil {
+		serverError(c, err, h.Config.IsDev)
+		return
+	}
+	draft := single.LinkReview
+	if draft == nil || draft.Revision != req.Revision || draft.Status != "pending" {
+		staleLinkReview(c, h.Config.IsDev)
+		return
+	}
+	parent, err := h.Repos.Episodes.FindByID(ctx, single.EpisodeID)
+	if repository.IsNotFound(err) {
+		staleLinkReview(c, h.Config.IsDev)
+		return
+	}
+	if err != nil {
+		serverError(c, err, h.Config.IsDev)
+		return
+	}
+
+	note := strings.TrimSpace(req.Note)
+	update := bson.M{"$set": bson.M{"linkReview.status": "rejected", "linkReview.note": note}}
+	result := "未通过审核：" + note
+	if req.Status == "approved" {
+		update = bson.M{"$set": bson.M{"platformLinks": draft.Links}, "$unset": bson.M{"linkReview": ""}}
+		result = "已通过审核"
+	}
+	_, err = h.Repos.SingleEpisodes.UpdateWithReviewCheck(ctx, single, update)
+	if repository.IsNotFound(err) {
+		staleLinkReview(c, h.Config.IsDev)
+		return
+	}
+	if err != nil {
+		serverError(c, err, h.Config.IsDev)
+		return
+	}
+	if req.Status == "approved" {
+		middleware.EpisodeCache.Delete("episode_" + single.EpisodeID.Hex())
+		middleware.EpisodeCache.DeleteByPrefix("episodes_")
+	}
+	_ = h.Repos.Notifications.Create(ctx, &model.Notification{
+		UserID: draft.SubmittedBy, EpisodeID: &parent.ID, EpisodeTitle: parent.Title, Type: "single_link_review",
+		Message: fmt.Sprintf("《%s》%s播放链接%s", parent.Title, episodeRefText(single.EpisodeNumber, single.EpisodeLabel), result),
+		Link:    "/admin/episodes", Metadata: primitive.M{"episodeId": parent.ID, "singleEpisodeId": id, "status": req.Status, "note": note}, CreatedAt: time.Now().UTC(),
+	})
+	c.JSON(200, gin.H{"status": req.Status})
 }

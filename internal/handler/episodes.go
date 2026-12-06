@@ -5,6 +5,7 @@ import (
 	"fmt"
 	stdhtml "html"
 	"math"
+	"reflect"
 	"regexp"
 	"sort"
 	"strconv"
@@ -528,6 +529,7 @@ func (h *Episodes) UserStatus(c *gin.Context) {
 
 // Detail GET /api/episodes/:id（optionalAuth）。
 // @Summary 剧集详情
+// @Param manage query string false "传 1 返回私有单集审核状态，仅管理员和有编辑权限的创作者可见"
 // @Tags 剧集
 // @Security bearerAuth
 // @Param id path string true "剧集 ID"
@@ -536,7 +538,10 @@ func (h *Episodes) UserStatus(c *gin.Context) {
 func (h *Episodes) Detail(c *gin.Context) {
 	idStr := c.Param("id")
 	cacheKey := "episode_" + idStr
-	if v, ok := middleware.EpisodeCache.Get(cacheKey); ok {
+	manage := c.Query("manage") == "1"
+	if manage {
+		c.Header("Cache-Control", "private, no-store")
+	} else if v, ok := middleware.EpisodeCache.Get(cacheKey); ok {
 		c.JSON(200, v)
 		return
 	}
@@ -559,9 +564,9 @@ func (h *Episodes) Detail(c *gin.Context) {
 	// 审核态可见性：仅"已通过"或"无审核态字段"对公众可见；待审核/未通过仅
 	// 创作者本人、被授权编辑、管理员可见（未授权按 404 处理，避免泄露）。
 	isApproved := episode.ReviewStatus == "" || episode.ReviewStatus == "approved"
-	if !isApproved {
+	if !isApproved || manage {
 		user, ok := middleware.GetUser(c)
-		if !ok || !canViewUnapproved(user, episode) {
+		if !ok || !canViewUnapproved(user, episode) || (manage && user.Role != "creator" && user.Role != "admin" && user.Role != "superadmin") {
 			apperrors.AbortCoded(c, 404, "EPS0008", "Episode not found", h.Config.IsDev)
 			return
 		}
@@ -582,10 +587,17 @@ func (h *Episodes) Detail(c *gin.Context) {
 	obj := stripEpisodeReviewFields(h.episodeJSON(episode, users))
 	singlesList := make([]gin.H, 0, len(singles))
 	for i := range singles {
-		singlesList = append(singlesList, singleEpisodeJSON(&singles[i]))
+		item := singleEpisodeJSON(&singles[i])
+		if manage && singles[i].LinkReview != nil {
+			item["linkReview"] = singles[i].LinkReview
+		}
+		singlesList = append(singlesList, item)
 	}
 	obj["episodes"] = singlesList
-	if isApproved {
+	if manage {
+		obj["singleLinkReviewEnabled"] = true
+	}
+	if isApproved && !manage {
 		middleware.EpisodeCache.Set(cacheKey, obj)
 	}
 	c.JSON(200, obj)
@@ -681,7 +693,7 @@ func (h *Episodes) SingleIncView(c *gin.Context) {
 // @Param id path string true "单集 ID"
 // @Param body body object true "单集可更新字段"
 // @Success 200 {object} map[string]any "单集对象"
-// @Failure 403 {object} errors.ErrorBody "无权限或单集播放链接需管理员审核设置"
+// @Failure 403 {object} errors.ErrorBody "无权限"
 // @Router /episodes/single/{id} [put]
 func (h *Episodes) UpdateSingle(c *gin.Context) {
 	idStr := c.Param("id")
@@ -757,18 +769,50 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 			apperrors.AbortCoded(c, 403, "EPS0015", "You do not have permission to edit this episode", h.Config.IsDev)
 			return
 		}
-		// 同 CreateSingle：单集播放链接绕过审核直接公开（CWE-863），创作者
-		// 不得直接改写既有单集的 platformLinks（含预告视频链接）。
-		if singleLinksSubmitted(body["platformLinks"]) {
-			abortSingleLinksGate(c, h.Config.IsDev)
-			return
+	}
+
+	update := bson.M{"$set": updateData}
+	if links, submitted := updateData["platformLinks"].(primitive.M); submitted {
+		same := reflect.DeepEqual(links, oldSingle.PlatformLinks) || (len(links) == 0 && len(oldSingle.PlatformLinks) == 0)
+		if user.Role == "creator" {
+			delete(updateData, "platformLinks")
+			draft := oldSingle.LinkReview
+			if expected, present := body["linkReviewRevision"]; present {
+				current := ""
+				if draft != nil {
+					current = draft.Revision.Hex()
+				}
+				if asString(expected) != current {
+					staleLinkReview(c, h.Config.IsDev)
+					return
+				}
+			}
+			if !same && (draft == nil || draft.Status != "pending" || !reflect.DeepEqual(draft.Links, links)) {
+				updateData["linkReview"] = pendingSingleLinks(links, user.ID)
+			} else if same && draft != nil && asString(body["linkReviewRevision"]) == draft.Revision.Hex() {
+				// 将草稿改回已公开链接即撤回，不能撤回他人刚提交的版本。
+				update["$unset"] = bson.M{"linkReview": ""}
+			}
+		} else if !same {
+			update["$unset"] = bson.M{"linkReview": ""}
+		} else {
+			delete(updateData, "platformLinks")
 		}
 	}
 	becameAvailable := oldSingle.IsUpcoming && (updateData["isUpcoming"] == false)
 
 	// 局部更新语义：更新文档按 $set 处理（非整体替换），
 	// 这里显式包裹 $set 保持同一语义（仅更新提供的字段）。
-	single, err := h.Repos.SingleEpisodes.FindOneAndUpdate(ctx, oid, bson.M{"$set": updateData})
+	var single *model.SingleEpisode
+	if _, submitted := body["platformLinks"]; submitted {
+		single, err = h.Repos.SingleEpisodes.UpdateWithReviewCheck(ctx, oldSingle, update)
+		if repository.IsNotFound(err) {
+			staleLinkReview(c, h.Config.IsDev)
+			return
+		}
+	} else {
+		single, err = h.Repos.SingleEpisodes.FindOneAndUpdate(ctx, oid, update)
+	}
 	if err != nil {
 		if repository.IsNotFound(err) {
 			apperrors.AbortCoded(c, 404, "EPS0016", "Single episode not found", h.Config.IsDev)
@@ -995,26 +1039,8 @@ func (h *Episodes) Create(c *gin.Context) {
 	c.JSON(201, h.episodeJSON(e, nil))
 }
 
-// abortSingleLinksGate 渲染创作者单集播放链接门禁的统一 403（EPS0039）：
-// CreateSingle / UpdateSingle 两处共用（码即注册表——每个码唯一调用点，
-// 故收敛到本助手），文案一致。
-func abortSingleLinksGate(c *gin.Context, isDev bool) {
-	apperrors.AbortCoded(c, 403, "EPS0039", "单集播放链接需管理员审核设置，请提交后联系管理员处理", isDev)
-}
-
-// singleLinksSubmitted 判断请求体是否携带非空的单集播放链接（map 形式的
-// platformLinks，值均为字符串；空对象/缺省视为未提交，不影响清空语义）。
-func singleLinksSubmitted(v any) bool {
-	m, ok := v.(map[string]any)
-	if !ok {
-		return false
-	}
-	for k, val := range m {
-		if s, ok := val.(string); ok && k != "" && s != "" {
-			return true
-		}
-	}
-	return false
+func pendingSingleLinks(links primitive.M, submitter primitive.ObjectID) *model.SingleLinkReview {
+	return &model.SingleLinkReview{Links: links, Revision: primitive.NewObjectID(), SubmittedBy: submitter, Status: "pending"}
 }
 
 // CreateSingle POST /api/episodes/:id/episodes（creatorProtect）。
@@ -1024,7 +1050,7 @@ func singleLinksSubmitted(v any) bool {
 // @Param id path string true "剧集 ID"
 // @Param body body object true "单集信息"
 // @Success 201 {object} map[string]any "单集对象"
-// @Failure 403 {object} errors.ErrorBody "无权限或单集播放链接需管理员审核设置"
+// @Failure 403 {object} errors.ErrorBody "无权限"
 // @Router /episodes/{id}/episodes [post]
 func (h *Episodes) CreateSingle(c *gin.Context) {
 	idStr := c.Param("id")
@@ -1064,21 +1090,17 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		apperrors.AbortCoded(c, 400, "EPS0038", strings.Join(msgs, ", "), h.Config.IsDev)
 		return
 	}
-	// 单集无审核字段（没有 pendingChanges 等价物），创作者写入的 platformLinks
-	// 会绕过审核闸门直接公开到已过审剧集的详情页，并随追更通知/邮件广播
-	// （CWE-863，任意外部 URL 发布面）。与剧集级 platformLinks 必须走审核的
-	// 信任决策对齐：创作者不得直接设置单集播放链接；编号/标题/排期等常规
-	// 字段不受影响，管理员设置不受限。
-	if user.Role == "creator" && singleLinksSubmitted(body["platformLinks"]) {
-		abortSingleLinksGate(c, h.Config.IsDev)
-		return
-	}
 	singleLinks, msg := sanitizePlatformLinks(body["platformLinks"])
 	if msg != "" {
 		apperrors.AbortCoded(c, 400, "EPS0026", msg, h.Config.IsDev)
 		return
 	}
 
+	var review *model.SingleLinkReview
+	if user.Role == "creator" && len(singleLinks) > 0 {
+		review = pendingSingleLinks(singleLinks, user.ID)
+		singleLinks = primitive.M{} // 详情和追更通知只使用已公开的链接。
+	}
 	isScheduled := truthy(body["isScheduled"])
 	single := &model.SingleEpisode{
 		EpisodeID:     oid,
@@ -1089,6 +1111,7 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		TitleJa:       orDefaultString(body["titleJa"], ""),
 		Duration:      orDefaultString(body["duration"], ""),
 		PlatformLinks: singleLinks,
+		LinkReview:    review,
 		ScheduledDate: toDate(body["scheduledDate"]),
 		IsScheduled:   isScheduled,
 		PremiereDate:  toDate(body["premiereDate"]),

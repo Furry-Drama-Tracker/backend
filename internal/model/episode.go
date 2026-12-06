@@ -117,8 +117,18 @@ func (e *Episode) ToVersionData() primitive.M {
 	return data
 }
 
+// SingleLinkReview 不参与公开单集序列化。每次送审生成新的版本号。
+type SingleLinkReview struct {
+	Revision    primitive.ObjectID `bson:"revision" json:"revision"`
+	SubmittedBy primitive.ObjectID `bson:"submittedBy" json:"submittedBy"`
+	Links       primitive.M        `bson:"links" json:"links"`
+	Status      string             `bson:"status" json:"status"`
+	Note        string             `bson:"note,omitempty" json:"note,omitempty"`
+}
+
 // SingleEpisode 单集文档（singleepisodes 集合）。
 type SingleEpisode struct {
+	LinkReview    *SingleLinkReview  `bson:"linkReview,omitempty" json:"-"`
 	ID            primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	EpisodeID     primitive.ObjectID `bson:"episodeId" json:"episodeId"`
 	EpisodeNumber int                `bson:"episodeNumber" json:"episodeNumber"`

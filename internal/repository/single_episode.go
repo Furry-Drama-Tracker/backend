@@ -62,10 +62,23 @@ func (r *SingleEpisodeRepo) Create(ctx context.Context, s *model.SingleEpisode) 
 
 // FindOneAndUpdate 按 ID 更新并返回更新后的文档。
 func (r *SingleEpisodeRepo) FindOneAndUpdate(ctx context.Context, id any, update bson.M) (*model.SingleEpisode, error) {
+	return r.updateMatching(ctx, bson.M{"_id": ToObjectID(id)}, update)
+}
+
+// UpdateWithReviewCheck prevents a concurrent decision or replacement from overwriting a newer draft.
+func (r *SingleEpisodeRepo) UpdateWithReviewCheck(ctx context.Context, old *model.SingleEpisode, update bson.M) (*model.SingleEpisode, error) {
+	filter := bson.M{"_id": old.ID, "linkReview": nil}
+	if old.LinkReview != nil {
+		filter = bson.M{"_id": old.ID, "linkReview.revision": old.LinkReview.Revision, "linkReview.status": old.LinkReview.Status}
+	}
+	return r.updateMatching(ctx, filter, update)
+}
+
+func (r *SingleEpisodeRepo) updateMatching(ctx context.Context, filter, update bson.M) (*model.SingleEpisode, error) {
 	ctx, cancel := context.WithTimeout(ctx, contextTimeout)
 	defer cancel()
 	s := &model.SingleEpisode{}
-	err := r.coll.FindOneAndUpdate(ctx, bson.M{"_id": ToObjectID(id)}, update,
+	err := r.coll.FindOneAndUpdate(ctx, filter, update,
 		options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(s)
 	if errors.Is(err, mongo.ErrNoDocuments) {
 		return nil, ErrNotFound
@@ -96,4 +109,33 @@ func (r *SingleEpisodeRepo) DeleteByEpisode(ctx context.Context, episodeID any) 
 	defer cancel()
 	_, err := r.coll.DeleteMany(ctx, bson.M{"episodeId": ToObjectID(episodeID)})
 	return err
+}
+
+// PendingSingleLinks excludes series in the trash and returns only review fields.
+func (r *SingleEpisodeRepo) PendingSingleLinks(ctx context.Context, skip, limit int) ([]bson.M, int, error) {
+	ctx, cancel := context.WithTimeout(ctx, contextTimeout)
+	defer cancel()
+	cur, err := r.coll.Aggregate(ctx, []bson.M{
+		{"$match": bson.M{"linkReview.status": "pending"}},
+		{"$sort": bson.M{"linkReview.revision": 1}},
+		{"$lookup": bson.M{"from": "episodes", "localField": "episodeId", "foreignField": "_id", "as": "series"}},
+		{"$unwind": "$series"},
+		{"$project": bson.M{"seriesTitle": "$series.title", "episodeNumber": 1, "episodeLabel": 1, "title": 1, "platformLinks": 1, "linkReview": 1}},
+		{"$facet": bson.M{"list": []bson.M{{"$skip": skip}, {"$limit": limit}}, "count": []bson.M{{"$count": "total"}}}},
+	})
+	if err != nil {
+		return nil, 0, err
+	}
+	defer cur.Close(ctx)
+	var results []struct {
+		List  []bson.M
+		Count []struct{ Total int }
+	}
+	if err = cur.All(ctx, &results); err != nil {
+		return nil, 0, err
+	}
+	if len(results) == 0 || len(results[0].Count) == 0 {
+		return []bson.M{}, 0, nil
+	}
+	return results[0].List, results[0].Count[0].Total, nil
 }
