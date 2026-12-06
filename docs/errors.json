@@ -2208,7 +2208,7 @@
       "status": 400,
       "message": "请选择要上传的图片",
       "file": "internal/handler/episodes.go",
-      "line": 107
+      "line": 108
     },
     {
       "code": "EPS0002",
@@ -2216,7 +2216,7 @@
       "status": 400,
       "message": "文件大小不能超过5MB",
       "file": "internal/handler/episodes.go",
-      "line": 113
+      "line": 114
     },
     {
       "code": "EPS0003",
@@ -2224,7 +2224,7 @@
       "status": 400,
       "message": "仅支持图片文件 (jpg, jpeg, png, gif, webp)",
       "file": "internal/handler/episodes.go",
-      "line": 115
+      "line": 116
     },
     {
       "code": "EPS0004",
@@ -2232,7 +2232,7 @@
       "status": 400,
       "message": "文件内容与类型不匹配，仅支持图片文件",
       "file": "internal/handler/episodes.go",
-      "line": 117
+      "line": 118
     },
     {
       "code": "EPS0005",
@@ -2240,7 +2240,7 @@
       "status": 400,
       "message": "文件上传错误",
       "file": "internal/handler/episodes.go",
-      "line": 119
+      "line": 120
     },
     {
       "code": "EPS0006",
@@ -2248,7 +2248,7 @@
       "status": 400,
       "message": "<dynamic>",
       "file": "internal/handler/episodes.go",
-      "line": 127
+      "line": 128
     },
     {
       "code": "EPS0007",
@@ -2256,7 +2256,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 552
+      "line": 557
     },
     {
       "code": "EPS0008",
@@ -2264,7 +2264,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 565
+      "line": 570
     },
     {
       "code": "EPS0009",
@@ -2272,7 +2272,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 613
+      "line": 625
     },
     {
       "code": "EPS0010",
@@ -2280,7 +2280,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 620
+      "line": 632
     },
     {
       "code": "EPS0011",
@@ -2288,7 +2288,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 642
+      "line": 654
     },
     {
       "code": "EPS0012",
@@ -2296,7 +2296,7 @@
       "status": 404,
       "message": "Single episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 668
+      "line": 680
     },
     {
       "code": "EPS0013",
@@ -2304,7 +2304,7 @@
       "status": 400,
       "message": "<dynamic>",
       "file": "internal/handler/episodes.go",
-      "line": 718
+      "line": 730
     },
     {
       "code": "EPS0014",
@@ -2312,7 +2312,7 @@
       "status": 404,
       "message": "Single episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 747
+      "line": 759
     },
     {
       "code": "EPS0015",
@@ -2320,7 +2320,7 @@
       "status": 403,
       "message": "You do not have permission to edit this episode",
       "file": "internal/handler/episodes.go",
-      "line": 757
+      "line": 769
     },
     {
       "code": "EPS0016",
@@ -2328,7 +2328,7 @@
       "status": 404,
       "message": "Single episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 774
+      "line": 818
     },
     {
       "code": "EPS0017",
@@ -2336,7 +2336,7 @@
       "status": 404,
       "message": "Single episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 877
+      "line": 921
     },
     {
       "code": "EPS0018",
@@ -2344,7 +2344,7 @@
       "status": 403,
       "message": "You do not have permission to delete this episode",
       "file": "internal/handler/episodes.go",
-      "line": 887
+      "line": 931
     },
     {
       "code": "EPS0019",
@@ -2352,7 +2352,7 @@
       "status": 404,
       "message": "Single episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 893
+      "line": 937
     },
     {
       "code": "EPS0020",
@@ -2360,7 +2360,7 @@
       "status": 400,
       "message": "<dynamic>",
       "file": "internal/handler/episodes.go",
-      "line": 943
+      "line": 987
     },
     {
       "code": "EPS0021",
@@ -2368,7 +2368,7 @@
       "status": 400,
       "message": "封面地址必须为 /uploads/ 或 http(s) 地址",
       "file": "internal/handler/episodes.go",
-      "line": 948
+      "line": 992
     },
     {
       "code": "EPS0022",
@@ -2376,7 +2376,7 @@
       "status": 400,
       "message": "<dynamic>",
       "file": "internal/handler/episodes.go",
-      "line": 953
+      "line": 997
     },
     {
       "code": "EPS0023",
@@ -2384,7 +2384,7 @@
       "status": 400,
       "message": "QQ群链接必须为 http/https 地址",
       "file": "internal/handler/episodes.go",
-      "line": 958
+      "line": 1002
     },
     {
       "code": "EPS0024",
@@ -2392,7 +2392,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 1040
+      "line": 1066
     },
     {
       "code": "EPS0025",
@@ -2400,7 +2400,7 @@
       "status": 403,
       "message": "No permission to add episodes",
       "file": "internal/handler/episodes.go",
-      "line": 1049
+      "line": 1075
     },
     {
       "code": "EPS0026",
@@ -2408,7 +2408,7 @@
       "status": 400,
       "message": "<dynamic>",
       "file": "internal/handler/episodes.go",
-      "line": 1078
+      "line": 1095
     },
     {
       "code": "EPS0027",
@@ -2416,7 +2416,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 1197
+      "line": 1220
     },
     {
       "code": "EPS0028",
@@ -2424,7 +2424,7 @@
       "status": 403,
       "message": "You do not have permission to edit this episode",
       "file": "internal/handler/episodes.go",
-      "line": 1207
+      "line": 1230
     },
     {
       "code": "EPS0029",
@@ -2432,7 +2432,7 @@
       "status": 400,
       "message": "<dynamic>",
       "file": "internal/handler/episodes.go",
-      "line": 1216
+      "line": 1239
     },
     {
       "code": "EPS0030",
@@ -2440,7 +2440,7 @@
       "status": 400,
       "message": "QQ群链接必须为 http/https 地址",
       "file": "internal/handler/episodes.go",
-      "line": 1224
+      "line": 1247
     },
     {
       "code": "EPS0031",
@@ -2448,7 +2448,7 @@
       "status": 400,
       "message": "封面地址必须为 /uploads/ 或 http(s) 地址",
       "file": "internal/handler/episodes.go",
-      "line": 1232
+      "line": 1255
     },
     {
       "code": "EPS0032",
@@ -2456,7 +2456,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 1360
+      "line": 1383
     },
     {
       "code": "EPS0033",
@@ -2464,7 +2464,7 @@
       "status": 400,
       "message": "只有被拒绝的剧集才能重新提交审核",
       "file": "internal/handler/episodes.go",
-      "line": 1368
+      "line": 1391
     },
     {
       "code": "EPS0034",
@@ -2472,7 +2472,7 @@
       "status": 403,
       "message": "You do not have permission to resubmit this episode",
       "file": "internal/handler/episodes.go",
-      "line": 1373
+      "line": 1396
     },
     {
       "code": "EPS0035",
@@ -2480,7 +2480,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/episodes.go",
-      "line": 1411
+      "line": 1434
     },
     {
       "code": "EPS0036",
@@ -2488,7 +2488,7 @@
       "status": 403,
       "message": "You do not have permission to delete this episode",
       "file": "internal/handler/episodes.go",
-      "line": 1420
+      "line": 1443
     },
     {
       "code": "EPS0037",
@@ -2496,7 +2496,7 @@
       "status": 500,
       "message": "Server error",
       "file": "internal/handler/episodes.go",
-      "line": 1836
+      "line": 1859
     },
     {
       "code": "EPS0038",
@@ -2504,15 +2504,7 @@
       "status": 400,
       "message": "<dynamic>",
       "file": "internal/handler/episodes.go",
-      "line": 1064
-    },
-    {
-      "code": "EPS0039",
-      "kind": "AbortCoded",
-      "status": 403,
-      "message": "单集播放链接需管理员审核设置，请提交后联系管理员处理",
-      "file": "internal/handler/episodes.go",
-      "line": 1002
+      "line": 1090
     },
     {
       "code": "ESA0001",
@@ -4089,7 +4081,7 @@
       "status": 403,
       "message": "需要管理员权限",
       "file": "internal/handler/review.go",
-      "line": 70
+      "line": 73
     },
     {
       "code": "REV0002",
@@ -4097,7 +4089,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/review.go",
-      "line": 184
+      "line": 187
     },
     {
       "code": "REV0003",
@@ -4105,7 +4097,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/review.go",
-      "line": 271
+      "line": 274
     },
     {
       "code": "REV0004",
@@ -4113,7 +4105,7 @@
       "status": 404,
       "message": "Editor not found",
       "file": "internal/handler/review.go",
-      "line": 345
+      "line": 348
     },
     {
       "code": "REV0005",
@@ -4121,7 +4113,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/review.go",
-      "line": 359
+      "line": 362
     },
     {
       "code": "REV0006",
@@ -4129,7 +4121,7 @@
       "status": 404,
       "message": "Episode not found",
       "file": "internal/handler/review.go",
-      "line": 415
+      "line": 418
     },
     {
       "code": "REV0007",
@@ -4137,7 +4129,23 @@
       "status": 409,
       "message": "内容在送审后已变更，请重新查看再审批",
       "file": "internal/handler/review.go",
-      "line": 199
+      "line": 202
+    },
+    {
+      "code": "REV0008",
+      "kind": "AbortCoded",
+      "status": 409,
+      "message": "链接申请已变更或已处理，请刷新后重试",
+      "file": "internal/handler/review.go",
+      "line": 1073
+    },
+    {
+      "code": "REV0009",
+      "kind": "AbortCoded",
+      "status": 400,
+      "message": "请提供有效的审核版本、结果及拒绝理由",
+      "file": "internal/handler/review.go",
+      "line": 1092
     },
     {
       "code": "RLM0001",

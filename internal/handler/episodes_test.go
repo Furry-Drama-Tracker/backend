@@ -68,6 +68,7 @@ func episodesTestApp(t *testing.T) (*repository.Repos, *auth.Signer, *httptest.S
 	r.Use(middleware.CSRF())
 	api := r.Group("/api")
 	ep.Register(api.Group("/episodes"))
+	handler.NewReview(repos, cfg, amw, nil, nil).Register(api.Group("/review"))
 
 	upload.SetDir(t.TempDir())
 	ts := httptest.NewServer(r)
@@ -768,11 +769,7 @@ func TestEpisodesCreateSingleRequiredFields(t *testing.T) {
 	}
 }
 
-// TestEpisodesCreatorSingleLinksGate 创作者单集播放链接门禁（EPS0039）：
-// 单集无审核字段，创作者写入的 platformLinks 会绕过审核直接公开到已过审
-// 剧集详情页并随追更通知广播（CWE-863），故携带非空 platformLinks 的创建/
-// 更新请求必须 403；常规字段与空对象清空语义不受影响；admin 不受限。
-func TestEpisodesCreatorSingleLinksGate(t *testing.T) {
+func TestEpisodesCreatorSingleLinksReview(t *testing.T) {
 	repos, signer, ts := episodesTestApp(t)
 	creatorID := primitive.NewObjectID().Hex()
 	insertUser(t, repos, creatorID, "creator")
@@ -789,49 +786,125 @@ func TestEpisodesCreatorSingleLinksGate(t *testing.T) {
 	}
 	episodeID := created["_id"].(string)
 
-	var out map[string]any
-	// 创作者携带非空 platformLinks → 403 EPS0039。
-	resp := creator.json("POST", "/api/episodes/"+episodeID+"/episodes", map[string]any{
-		"episodeNumber": 1, "title": "第一集",
-		"platformLinks": map[string]any{"watch": "https://attacker.example/phish"},
-	}, &out)
-	if resp.StatusCode != 403 || out["error"] != "EPS0039" {
-		t.Fatalf("creator links create should 403 EPS0039: %d %v", resp.StatusCode, out)
+	series := "/api/episodes/" + episodeID
+	queue := "/api/review/single-links"
+	type obj = map[string]any
+	if r := admin.json("PUT", "/api/review/approve/"+episodeID, obj{}, nil); r.StatusCode != 200 {
+		t.Fatal(r.StatusCode)
 	}
-
-	// 不带 platformLinks 的常规字段照常创建。
-	resp = creator.json("POST", "/api/episodes/"+episodeID+"/episodes", map[string]any{
-		"episodeNumber": 1, "title": "第一集",
-	}, &out)
-	if resp.StatusCode != 201 {
-		t.Fatalf("creator normal create: %d %v", resp.StatusCode, out)
+	var out obj
+	links := func(url string) obj {
+		if url == "" {
+			return obj{}
+		}
+		return obj{"watch": url}
 	}
-	singleID := out["_id"].(string)
-
-	// 空对象视为未提交链接（不影响请求通过）。
-	resp = creator.json("PUT", "/api/episodes/single/"+singleID, map[string]any{
-		"episodeLabel": "特别篇", "platformLinks": map[string]any{},
-	}, &out)
-	if resp.StatusCode != 200 {
-		t.Fatalf("creator empty-links update should pass: %d %v", resp.StatusCode, out)
+	const first = "https://example.org/first"
+	const second = "https://example.org/second"
+	r := creator.json("POST", series+"/episodes", obj{"episodeNumber": 1, "title": "第一集", "platformLinks": links(first)}, &out)
+	if r.StatusCode != 201 || len(out["platformLinks"].(obj)) != 0 {
+		t.Fatalf("%d %v", r.StatusCode, out)
 	}
-
-	// 创作者改写既有单集链接 → 403。
-	resp = creator.json("PUT", "/api/episodes/single/"+singleID, map[string]any{
-		"platformLinks": map[string]any{"watch": "https://attacker.example/swap"},
-	}, &out)
-	if resp.StatusCode != 403 || out["error"] != "EPS0039" {
-		t.Fatalf("creator links update should 403 EPS0039: %d %v", resp.StatusCode, out)
+	id := out["_id"].(string)
+	edit := "/api/episodes/single/" + id
+	decide := queue + "/" + id
+	anon := newEPClient(t, ts.URL, "")
+	public := func(want string) {
+		t.Helper()
+		var detail obj
+		if r := anon.json("GET", series, nil, &detail); r.StatusCode != 200 {
+			t.Fatal(r.StatusCode)
+		}
+		single := detail["episodes"].([]any)[0].(obj)
+		got, _ := single["platformLinks"].(obj)["watch"].(string)
+		if single["linkReview"] != nil || got != want {
+			t.Fatalf("public: %v", single)
+		}
 	}
-
-	// admin 不受限：可设置单集链接。
-	resp = admin.json("PUT", "/api/episodes/single/"+singleID, map[string]any{
-		"platformLinks": map[string]any{"watch": "https://official.example/watch"},
-	}, &out)
-	if resp.StatusCode != 200 {
-		t.Fatalf("admin links update should pass: %d %v", resp.StatusCode, out)
+	revision := func() string {
+		t.Helper()
+		var page obj
+		if r := admin.json("GET", queue, nil, &page); r.StatusCode != 200 || page["total"] != float64(1) {
+			t.Fatalf("%d %v", r.StatusCode, page)
+		}
+		return page["list"].([]any)[0].(obj)["linkReview"].(obj)["revision"].(string)
 	}
-	if links, _ := out["platformLinks"].(map[string]any); links["watch"] != "https://official.example/watch" {
-		t.Fatalf("admin links should persist: %v", out["platformLinks"])
+	review := func(rev, status string, code int) {
+		t.Helper()
+		if r := admin.json("PUT", decide, obj{"revision": rev, "status": status, "note": "请核对"}, nil); r.StatusCode != code {
+			t.Fatalf("review %s: %d", status, r.StatusCode)
+		}
 	}
+	submit := func(url string) {
+		t.Helper()
+		if r := creator.json("PUT", edit, obj{"platformLinks": links(url)}, nil); r.StatusCode != 200 {
+			t.Fatal(r.StatusCode)
+		}
+	}
+	public("")
+	if r := anon.json("GET", series+"?manage=1", nil, nil); r.StatusCode != 404 {
+		t.Fatal(r.StatusCode)
+	}
+	if r := creator.json("GET", queue, nil, nil); r.StatusCode != 403 {
+		t.Fatal(r.StatusCode)
+	}
+	if r := creator.json("PUT", decide, obj{}, nil); r.StatusCode != 403 {
+		t.Fatal(r.StatusCode)
+	}
+	outsiderID := primitive.NewObjectID().Hex()
+	insertUser(t, repos, outsiderID, "creator")
+	outsider := newEPClient(t, ts.URL, mustToken(t, signer, outsiderID))
+	if r := outsider.json("PUT", edit, obj{"platformLinks": links(second)}, nil); r.StatusCode != 403 {
+		t.Fatal(r.StatusCode)
+	}
+	if r := outsider.json("GET", series+"?manage=1", nil, nil); r.StatusCode != 404 {
+		t.Fatal(r.StatusCode)
+	}
+	if r := creator.json("PUT", edit, obj{"platformLinks": links("javascript:alert(1)")}, nil); r.StatusCode != 400 {
+		t.Fatal(r.StatusCode)
+	}
+	review(revision(), "approved", 200)
+	public(first)
+	submit(second)
+	stale := revision()
+	submit("")
+	review(stale, "approved", 409)
+	rev := revision()
+	if r := creator.json("PUT", edit, obj{"title": "新标题"}, nil); r.StatusCode != 200 || revision() != rev {
+		t.Fatal("metadata edit lost draft")
+	}
+	review(rev, "rejected", 200)
+	review(rev, "approved", 409)
+	var managed obj
+	creator.json("GET", series+"?manage=1", nil, &managed)
+	if managed["singleLinkReviewEnabled"] != true {
+		t.Fatal("missing review capability")
+	}
+	draft := managed["episodes"].([]any)[0].(obj)["linkReview"].(obj)
+	if draft["status"] != "rejected" || draft["note"] != "请核对" {
+		t.Fatal(draft)
+	}
+	public(first)
+	submit("")
+	review(revision(), "approved", 200)
+	public("")
+	submit(second)
+	stale = revision()
+	admin.json("PUT", edit, obj{"platformLinks": links(first)}, nil)
+	review(stale, "approved", 409)
+	public(first)
+	submit(second)
+	public(first)
+	review(revision(), "approved", 200)
+	public(second)
+	submit(first)
+	rev = revision()
+	if r := admin.json("PUT", decide, obj{"revision": rev, "status": "rejected"}, nil); r.StatusCode != 400 {
+		t.Fatal(r.StatusCode)
+	}
+	if r := creator.json("PUT", edit, obj{"platformLinks": links(second), "linkReviewRevision": rev}, nil); r.StatusCode != 200 {
+		t.Fatal(r.StatusCode)
+	}
+	review(rev, "approved", 409)
+	public(second)
 }
