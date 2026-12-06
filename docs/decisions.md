@@ -338,3 +338,15 @@
   - 过渡期旧版签发的 SHA-256 挑战仍可验证（TestAltchaLegacySHAChallengeStillVerified）；未知算法因挑战 HMAC 签名失效 fail-closed（TestAltchaUnknownAlgorithmRejected）；
   - 前端求解需 WASM 支持（Chrome 57+/Safari 11+/Firefox 52+，约 2017 起）；本次切换的目标正是绕开 SHA 路径的 crypto.subtle（HTTPS 限定）依赖，两语义不同、非替代关系；
   - `GET /auth/captcha` 响应 parameters 新增 memoryCost/parallelism 字段，API.md 已同步。
+
+## ADR-027 剧集写路由移除 Altcha 门禁（EPS0040-0042 下线）
+
+- **决策**：三条剧集写路由不再校验请求体 `altcha`，即 `PUT /episodes/:id`（Update）、`POST /episodes/:id/episodes`（CreateSingle）与 `PUT /episodes/single/:id`（UpdateSingle）。`handler.Episodes` 删除 `VerifyAltcha` 字段，`NewEpisodes` 去掉验证器注入参数；前端 `AdminEpisodes` 编辑页同步移除 `CaptchaWidget` 与 `adminEpisodes.captchaRequired`。认证域（登录/注册/找回密码/重发验证/改邮箱）、友链申请、反馈、举报的 Altcha 保持原样。
+- **背景**：门禁于 2026-11-22（5b139c4）作为「高广播面写入」防护补入，起因是这三条路由会触发追更通知与邮件广播。调用方位于登录、creator 角色保护与 CSRF 之后，PoW 的边际收益有限。门禁同时误伤了不带 payload 的合法调用方：单集拖拽排序保存（`persistSingleEpisodeOrder`，经 Refine `useCustomMutation` 只发 `episodeNumber`/`episodeLabel`）恒 400 `EPS0040`，排序无法落库。
+- **替代方案**：
+  - 保留门禁，只给排序保存补 payload：已知调用方可修，新增调用方仍会踩同一隐式契约，且每次成功提交后都要等新一轮 PoW 求解才能再次保存；
+  - 改挂 per-endpoint 限流替代 PoW：限流只约束频次，对已登录创作者而言信任模型与现状一致，防护收益有限。
+- **取舍 / 兼容性**：
+  - 向后兼容：旧客户端多带的 `altcha` 字段被忽略，带 payload 的请求照常成功；
+  - 追更邮件滥用面：已登录创作者可绕过 PoW 触发广播，仍受 `emailNotifyCooldown`（同剧集/集号/事件 1h 去重）与全局限流约束；
+  - EPS0040/0041/0042 随调用点删除成为空洞。它们是该前缀的最大序号，下一个新增 EPS 码按「最大序号 +1」会从 EPS0040 复用，需避开历史码时从 EPS0043 起取号；注册表 `docs/errors.json` 已重生成（748→745）。

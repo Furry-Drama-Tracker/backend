@@ -138,7 +138,7 @@ func RegisterRoutes(d Deps, api *gin.RouterGroup, opts middleware.RateLimitOpts,
 	})
 
 	// ---- 内容域（挂载前缀为固定路由表，勿改）----
-	ep := handler.NewEpisodes(d.Repos, d.Config, amw, rl, mail, svc.VerifyAltcha)
+	ep := handler.NewEpisodes(d.Repos, d.Config, amw, rl, mail)
 	router.Mount(api, "/episodes", ep.Register)
 
 	se := handler.NewSeries(d.Repos, d.Config, amw, rl)
