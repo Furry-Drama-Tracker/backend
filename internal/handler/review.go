@@ -167,7 +167,7 @@ func (h *Review) All(c *gin.Context) {
 // @Tags 审核
 // @Security bearerAuth
 // @Param id path string true "剧集 ID"
-// @Param body body object true "note 与 expectedUpdatedAt（管理员所查看内容的 updatedAt 毫秒时间戳，用于审批内容绑定校验）"
+// @Param body body object true "note 与 expectedUpdatedAt（管理员所查看内容的 updatedAt 毫秒时间戳，用于审批内容绑定校验），含附加视频时需传 mediaReview=true"
 // @Success 200 {object} map[string]any "剧集对象"
 // @Failure 404 {object} errors.ErrorBody "Episode not found"
 // @Failure 409 {object} errors.ErrorBody "内容在送审后已变更，请重新查看再审批"
@@ -190,7 +190,12 @@ func (h *Review) Approve(c *gin.Context) {
 		serverError(c, err, h.Config.IsDev)
 		return
 	}
-	note, expectedUpdatedAt := h.readReviewNote(c)
+	note, expectedUpdatedAt, mediaReview := h.readReviewNote(c)
+	_, changingExtras := episode.PendingChanges["extraVideos"]
+	if (changingExtras || len(episode.ExtraVideos) > 0) && !mediaReview {
+		requireMediaReview(c, h.Config.IsDev)
+		return
+	}
 
 	// 审批内容绑定（CWE-367）：approve 必须作用于管理员实际查看过的内容。
 	// expectedUpdatedAt 为管理员所见的 updatedAt 毫秒时间戳（由审核队列/
@@ -206,6 +211,13 @@ func (h *Review) Approve(c *gin.Context) {
 	// 已审核剧集的待审核修改：将 pendingChanges 应用到正式字段。
 	if episode.HasPendingChanges && episode.PendingChanges != nil {
 		oldCurrentEpisodes := episode.CurrentEpisodes
+		if raw, has := episode.PendingChanges["extraVideos"]; has {
+			extras, valid := readExtraVideos(c, raw, h.Config.IsDev)
+			if !valid {
+				return
+			}
+			episode.ExtraVideos = extras
+		}
 		applyPendingChanges(episode, episode.PendingChanges)
 		episode.PendingChanges = nil
 		episode.HasPendingChanges = false
@@ -277,7 +289,7 @@ func (h *Review) Reject(c *gin.Context) {
 		serverError(c, err, h.Config.IsDev)
 		return
 	}
-	note, _ := h.readReviewNote(c)
+	note, _, _ := h.readReviewNote(c)
 
 	// 已审核剧集的待审核修改被拒绝：清除 pendingChanges，原内容保持不变。
 	if episode.HasPendingChanges {
@@ -690,6 +702,7 @@ func (h *Review) reviewEpisodeJSON(e *model.Episode, refs map[string]repository.
 		"descriptionEn":        e.DescriptionEn,
 		"descriptionJa":        e.DescriptionJa,
 		"coverImage":           e.CoverImage,
+		"extraVideos":          e.ExtraVideos,
 		"totalEpisodes":        totalEpisodes,
 		"currentEpisodes":      e.CurrentEpisodes,
 		"status":               e.Status,
@@ -782,13 +795,14 @@ func episodeRefIDs(e *model.Episode) []primitive.ObjectID {
 // readReviewNote 读取请求体 note 与 expectedUpdatedAt（`note || ”` 宽松语义；
 // expectedUpdatedAt = 管理员所见内容的 updatedAt 毫秒时间戳，0 = 未提供，
 // 跳过绑定校验以保持向后兼容——前端接入后应必传）。
-func (h *Review) readReviewNote(c *gin.Context) (string, int64) {
+func (h *Review) readReviewNote(c *gin.Context) (string, int64, bool) {
 	var req struct {
 		Note              string `json:"note"`
 		ExpectedUpdatedAt int64  `json:"expectedUpdatedAt"`
+		MediaReview       bool   `json:"mediaReview"`
 	}
 	_ = c.ShouldBindJSON(&req)
-	return req.Note, req.ExpectedUpdatedAt
+	return req.Note, req.ExpectedUpdatedAt, req.MediaReview
 }
 
 // ---- pendingChanges 应用（按字段既有数据类型宽松转换）----
@@ -1052,7 +1066,7 @@ func siteURL(cfg *config.Config) string {
 	return "http://localhost:3000"
 }
 
-// @Summary 单集链接待审列表
+// @Summary 单集封面与链接待审列表
 // @Tags 审核
 // @Security bearerAuth
 // @Success 200 {object} map[string]any
@@ -1069,23 +1083,28 @@ func (h *Review) PendingSingleLinks(c *gin.Context) {
 	c.JSON(200, gin.H{"list": list, "total": total})
 }
 
+func requireMediaReview(c *gin.Context, isDev bool) {
+	errors.AbortCoded(c, 409, "REV0010", "请更新审核页面并检查封面或附加视频后再通过", isDev)
+}
+
 func staleLinkReview(c *gin.Context, isDev bool) {
 	errors.AbortCoded(c, 409, "REV0008", "链接申请已变更或已处理，请刷新后重试", isDev)
 }
 
-// @Summary 审核指定版本的单集播放链接
+// @Summary 审核指定版本的单集封面与播放链接
 // @Tags 审核
 // @Security bearerAuth
 // @Param id path string true "单集 ID"
-// @Param body body object true "revision、status（approved 或 rejected）、note（拒绝时必填）"
+// @Param body body object true "revision、status（approved 或 rejected）、note（拒绝时必填），通过封面申请时需传 mediaReview=true"
 // @Success 200 {object} map[string]any
 // @Failure 409 {object} errors.ErrorBody "申请已变更或已处理"
 // @Router /review/single-links/{id} [put]
 func (h *Review) DecideSingleLinks(c *gin.Context) {
 	var req struct {
-		Revision primitive.ObjectID `json:"revision"`
-		Status   string             `json:"status"`
-		Note     string             `json:"note"`
+		Revision    primitive.ObjectID `json:"revision"`
+		MediaReview bool               `json:"mediaReview"`
+		Status      string             `json:"status"`
+		Note        string             `json:"note"`
 	}
 	id, err := primitive.ObjectIDFromHex(c.Param("id"))
 	if err != nil || c.ShouldBindJSON(&req) != nil || req.Revision.IsZero() || (req.Status != "approved" && req.Status != "rejected") || (req.Status == "rejected" && strings.TrimSpace(req.Note) == "") {
@@ -1121,7 +1140,15 @@ func (h *Review) DecideSingleLinks(c *gin.Context) {
 	update := bson.M{"$set": bson.M{"linkReview.status": "rejected", "linkReview.note": note}}
 	result := "未通过审核：" + note
 	if req.Status == "approved" {
-		update = bson.M{"$set": bson.M{"platformLinks": draft.Links}, "$unset": bson.M{"linkReview": ""}}
+		fields := bson.M{"platformLinks": draft.Links}
+		if draft.CoverImage != nil {
+			if !req.MediaReview {
+				requireMediaReview(c, h.Config.IsDev)
+				return
+			}
+			fields["coverImage"] = *draft.CoverImage
+		}
+		update = bson.M{"$set": fields, "$unset": bson.M{"linkReview": ""}}
 		result = "已通过审核"
 	}
 	_, err = h.Repos.SingleEpisodes.UpdateWithReviewCheck(ctx, single, update)
@@ -1139,7 +1166,7 @@ func (h *Review) DecideSingleLinks(c *gin.Context) {
 	}
 	_ = h.Repos.Notifications.Create(ctx, &model.Notification{
 		UserID: draft.SubmittedBy, EpisodeID: &parent.ID, EpisodeTitle: parent.Title, Type: "single_link_review",
-		Message: fmt.Sprintf("《%s》%s播放链接%s", parent.Title, episodeRefText(single.EpisodeNumber, single.EpisodeLabel), result),
+		Message: fmt.Sprintf("《%s》%s单集修改%s", parent.Title, episodeRefText(single.EpisodeNumber, single.EpisodeLabel), result),
 		Link:    "/admin/episodes", Metadata: primitive.M{"episodeId": parent.ID, "singleEpisodeId": id, "status": req.Status, "note": note}, CreatedAt: time.Now().UTC(),
 	})
 	c.JSON(200, gin.H{"status": req.Status})

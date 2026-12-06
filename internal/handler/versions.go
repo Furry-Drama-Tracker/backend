@@ -49,7 +49,7 @@ func (h *Versions) Register(g *gin.RouterGroup) {
 // diff 端点按此顺序遍历字段，输出顺序是消费方依赖的固定契约。
 var versionDiffFieldOrder = []string{
 	"_id", "title", "titleEn", "titleJa", "description", "descriptionEn", "descriptionJa",
-	"coverImage", "totalEpisodes", "currentEpisodes", "status", "category", "tags",
+	"coverImage", "extraVideos", "totalEpisodes", "currentEpisodes", "status", "category", "tags",
 	"platformLinks", "views", "averageRating", "ratingCount", "updateDay", "premiereDate",
 	"createdBy", "hideCreator", "allowedEditors", "customAuthors", "qqGroupLink", "qqGroupNumber",
 	"reviewStatus", "reviewNote", "pendingChanges", "hasPendingChanges", "pendingChangeSummary",
@@ -517,6 +517,7 @@ func versionsEpisodeJSON(e *model.Episode) gin.H {
 		"descriptionEn":        e.DescriptionEn,
 		"descriptionJa":        e.DescriptionJa,
 		"coverImage":           e.CoverImage,
+		"extraVideos":          e.ExtraVideos,
 		"totalEpisodes":        totalEpisodes,
 		"currentEpisodes":      e.CurrentEpisodes,
 		"status":               e.Status,

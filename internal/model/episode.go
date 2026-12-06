@@ -9,6 +9,7 @@ import (
 // Episode 剧集文档（episodes 集合）。字段形态与既有集合数据一致（勿改 bson 标签）；
 // 内容域各路由共用本模型。
 type Episode struct {
+	ExtraVideos          []ExtraVideo         `bson:"extraVideos,omitempty" json:"extraVideos,omitempty"`
 	ID                   primitive.ObjectID   `bson:"_id,omitempty" json:"_id"`
 	Title                string               `bson:"title" json:"title"`
 	TitleEn              string               `bson:"titleEn" json:"titleEn"`
@@ -59,6 +60,7 @@ func (e *Episode) ToVersionData() primitive.M {
 		"descriptionEn":        e.DescriptionEn,
 		"descriptionJa":        e.DescriptionJa,
 		"coverImage":           e.CoverImage,
+		"extraVideos":          e.ExtraVideos,
 		"currentEpisodes":      e.CurrentEpisodes,
 		"status":               e.Status,
 		"category":             e.Category,
@@ -117,8 +119,18 @@ func (e *Episode) ToVersionData() primitive.M {
 	return data
 }
 
+// ExtraVideo 是独立于正片编号和进度的附加视频。
+type ExtraVideo struct {
+	Kind       string `bson:"kind" json:"kind"`
+	Title      string `bson:"title" json:"title"`
+	URL        string `bson:"url" json:"url"`
+	CoverImage string `bson:"coverImage" json:"coverImage"`
+}
+
 // SingleLinkReview 不参与公开单集序列化。每次送审生成新的版本号。
 type SingleLinkReview struct {
+	// nil 表示不修改封面（兼容旧链接申请），空字符串表示移除封面。
+	CoverImage  *string            `bson:"coverImage,omitempty" json:"coverImage,omitempty"`
 	Revision    primitive.ObjectID `bson:"revision" json:"revision"`
 	SubmittedBy primitive.ObjectID `bson:"submittedBy" json:"submittedBy"`
 	Links       primitive.M        `bson:"links" json:"links"`
@@ -128,6 +140,7 @@ type SingleLinkReview struct {
 
 // SingleEpisode 单集文档（singleepisodes 集合）。
 type SingleEpisode struct {
+	CoverImage    string             `bson:"coverImage,omitempty" json:"coverImage,omitempty"`
 	LinkReview    *SingleLinkReview  `bson:"linkReview,omitempty" json:"-"`
 	ID            primitive.ObjectID `bson:"_id,omitempty" json:"_id"`
 	EpisodeID     primitive.ObjectID `bson:"episodeId" json:"episodeId"`

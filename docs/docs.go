@@ -2894,7 +2894,7 @@ const docTemplate = `{
                 "summary": "创建剧集",
                 "parameters": [
                     {
-                        "description": "剧集信息",
+                        "description": "剧集信息，可选 extraVideos 数组，包含 kind（behind/trailer）、title、url 和可选 coverImage",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -3015,7 +3015,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "单集可更新字段",
+                        "description": "单集可更新字段，coverImage 空字符串移除封面，创作者修改封面和链接需审核",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -3260,7 +3260,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "单集信息",
+                        "description": "单集信息，可选 coverImage",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -5623,7 +5623,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "note 与 expectedUpdatedAt（管理员所查看内容的 updatedAt 毫秒时间戳，用于审批内容绑定校验）",
+                        "description": "note 与 expectedUpdatedAt（管理员所查看内容的 updatedAt 毫秒时间戳，用于审批内容绑定校验），含附加视频时需传 mediaReview=true",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -5839,7 +5839,7 @@ const docTemplate = `{
                 "tags": [
                     "审核"
                 ],
-                "summary": "单集链接待审列表",
+                "summary": "单集封面与链接待审列表",
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -5861,7 +5861,7 @@ const docTemplate = `{
                 "tags": [
                     "审核"
                 ],
-                "summary": "审核指定版本的单集播放链接",
+                "summary": "审核指定版本的单集封面与播放链接",
                 "parameters": [
                     {
                         "type": "string",
@@ -5871,7 +5871,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "revision、status（approved 或 rejected）、note（拒绝时必填）",
+                        "description": "revision、status（approved 或 rejected）、note（拒绝时必填），通过封面申请时需传 mediaReview=true",
                         "name": "body",
                         "in": "body",
                         "required": true,

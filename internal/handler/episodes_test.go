@@ -908,3 +908,101 @@ func TestEpisodesCreatorSingleLinksReview(t *testing.T) {
 	review(rev, "approved", 409)
 	public(second)
 }
+
+// Cover changes share the link revision; extras belong to the series and never add singles.
+func TestEpisodeMediaReview(t *testing.T) {
+	repos, signer, ts := episodesTestApp(t)
+	creatorID, adminID := primitive.NewObjectID().Hex(), primitive.NewObjectID().Hex()
+	insertUser(t, repos, creatorID, "creator")
+	insertUser(t, repos, adminID, "admin")
+	creator := newEPClient(t, ts.URL, mustToken(t, signer, creatorID))
+	admin := newEPClient(t, ts.URL, mustToken(t, signer, adminID))
+	anon := newEPClient(t, ts.URL, "")
+	type obj = map[string]any
+	var made, single obj
+	const cover = "/uploads/single.jpg"
+	const link = "https://example.org/trailer"
+	extras := []obj{{"kind": "trailer", "title": "预告", "url": link, "coverImage": cover}}
+	creator.json("POST", "/api/episodes", obj{"title": "剧集", "description": "d", "coverImage": "/uploads/poster.jpg", "extraVideos": extras}, &made)
+	id := made["_id"].(string)
+	series := "/api/episodes/" + id
+	approve := "/api/review/approve/" + id
+	if r := admin.json("PUT", approve, obj{}, nil); r.StatusCode != 409 {
+		t.Fatal("legacy client approved unseen media")
+	}
+	if r := admin.json("PUT", approve, obj{"mediaReview": true}, nil); r.StatusCode != 200 {
+		t.Fatal(r.StatusCode)
+	}
+	creator.json("POST", series+"/episodes", obj{"episodeNumber": 1, "title": "第一集", "coverImage": cover}, &single)
+	sid := single["_id"].(string)
+	edit := "/api/episodes/single/" + sid
+	review := "/api/review/single-links/" + sid
+	detail := func() obj {
+		t.Helper()
+		var result obj
+		if r := anon.json("GET", series, nil, &result); r.StatusCode != 200 {
+			t.Fatal(r.StatusCode)
+		}
+		if len(result["episodes"].([]any)) != 1 || result["currentEpisodes"] != float64(1) {
+			t.Fatal("extras affected episode count", result)
+		}
+		return result
+	}
+	public := func(want string) {
+		t.Helper()
+		episode := detail()["episodes"].([]any)[0].(obj)
+		if episode["coverImage"] != want || episode["linkReview"] != nil {
+			t.Fatal(episode)
+		}
+	}
+	revision := func() string {
+		var list obj
+		admin.json("GET", "/api/review/single-links", nil, &list)
+		return list["list"].([]any)[0].(obj)["linkReview"].(obj)["revision"].(string)
+	}
+	public("")
+	old := revision()
+	creator.json("PUT", edit, obj{"platformLinks": obj{"video": link}}, nil)
+	decide := func(rev, status string, understands bool, want int) {
+		t.Helper()
+		if r := admin.json("PUT", review, obj{"revision": rev, "mediaReview": understands, "status": status, "note": "审核"}, nil); r.StatusCode != want {
+			t.Fatal(r.StatusCode)
+		}
+	}
+	decide(old, "approved", true, 409)
+	decide(revision(), "approved", false, 409)
+	decide(revision(), "approved", true, 200)
+	public(cover)
+	creator.json("PUT", edit, obj{"coverImage": ""}, nil)
+	decide(revision(), "rejected", true, 200)
+	public(cover)
+	creator.json("PUT", edit, obj{"coverImage": ""}, nil)
+	decide(revision(), "approved", true, 200)
+	public("")
+	if detail()["episodes"].([]any)[0].(obj)["platformLinks"].(obj)["video"] != link {
+		t.Fatal("cover edit lost link")
+	}
+	if r := creator.json("PUT", edit, obj{"coverImage": "javascript:bad"}, nil); r.StatusCode != 400 {
+		t.Fatal(r.StatusCode)
+	}
+	extras[0]["kind"] = "behind"
+	creator.json("PUT", series, obj{"extraVideos": extras}, nil)
+	if detail()["extraVideos"].([]any)[0].(obj)["kind"] != "trailer" {
+		t.Fatal("leaked draft")
+	}
+	if r := admin.json("PUT", approve, obj{"mediaReview": true}, nil); r.StatusCode != 200 {
+		t.Fatal(r.StatusCode)
+	}
+	if detail()["extraVideos"].([]any)[0].(obj)["kind"] != "behind" {
+		t.Fatal("did not publish")
+	}
+	extras[0]["url"] = "javascript:bad"
+	if r := creator.json("PUT", series, obj{"extraVideos": extras}, nil); r.StatusCode != 400 {
+		t.Fatal(r.StatusCode)
+	}
+	creator.json("PUT", series, obj{"extraVideos": []obj{}}, nil)
+	admin.json("PUT", approve, obj{"mediaReview": true}, nil)
+	if videos, _ := detail()["extraVideos"].([]any); len(videos) > 0 {
+		t.Fatal("did not remove")
+	}
+}

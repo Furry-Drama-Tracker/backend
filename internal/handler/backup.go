@@ -33,7 +33,7 @@ var allowedBackupCollections = []string{
 // backupCollectionFields 导入时允许保留的字段白名单
 // （固定契约，勿增删）。
 var backupCollectionFields = map[string]map[string]bool{
-	"episodes":        backupStrSet("title", "titleEn", "titleJa", "description", "descriptionEn", "descriptionJa", "coverImage", "totalEpisodes", "currentEpisodes", "status", "category", "tags", "updateDay", "premiereDate", "platformLinks", "views", "averageRating", "ratingCount", "reviewStatus", "reviewNote", "createdBy", "allowedEditors", "createdAt", "updatedAt"),
+	"episodes":        backupStrSet("title", "titleEn", "titleJa", "description", "descriptionEn", "descriptionJa", "coverImage", "extraVideos", "totalEpisodes", "currentEpisodes", "status", "category", "tags", "updateDay", "premiereDate", "platformLinks", "views", "averageRating", "ratingCount", "reviewStatus", "reviewNote", "createdBy", "allowedEditors", "createdAt", "updatedAt"),
 	"users":           backupStrSet("accountId", "username", "email", "isEmailVerified", "role", "avatar", "deletionRequestedAt", "createdAt", "updatedAt"),
 	"categories":      backupStrSet("name", "nameEn", "nameJa", "description", "descriptionEn", "descriptionJa", "icon", "order", "createdAt"),
 	"banners":         backupStrSet("title", "titleEn", "titleJa", "subtitle", "subtitleEn", "subtitleJa", "image", "link", "order", "active", "createdAt"),
@@ -44,7 +44,7 @@ var backupCollectionFields = map[string]map[string]bool{
 	"notifications":   backupStrSet("userId", "episodeId", "episodeTitle", "episodeTitleEn", "type", "message", "isRead", "metadata", "createdAt"),
 	"reports":         backupStrSet("reporterId", "targetType", "targetId", "reason", "description", "status", "resolveNote", "resolvedBy", "createdAt", "updatedAt"),
 	"sitecontents":    backupStrSet("key", "title", "content", "createdAt", "updatedAt"),
-	"singleepisodes":  backupStrSet("episodeId", "episodeNumber", "title", "titleEn", "titleJa", "duration", "platformLinks", "views", "scheduledDate", "isScheduled", "releaseDate", "premiereDate", "isUpcoming", "createdAt", "updatedAt"),
+	"singleepisodes":  backupStrSet("episodeId", "episodeNumber", "title", "titleEn", "titleJa", "duration", "coverImage", "platformLinks", "views", "scheduledDate", "isScheduled", "releaseDate", "premiereDate", "isUpcoming", "createdAt", "updatedAt"),
 	"creatorprofiles": backupStrSet("creatorId", "displayName", "displayNameEn", "bio", "bioEn", "avatar", "socialLinks", "createdAt", "updatedAt"),
 	"announcements":   backupStrSet("title", "titleEn", "content", "contentEn", "type", "showPopup", "showBanner", "sendNotification", "sendEmail", "dismissible", "active", "pinned", "publishAt", "expireAt", "notificationSent", "emailSent", "emailSentAt", "emailSentCount", "link", "createdBy", "createdAt", "updatedAt"),
 }

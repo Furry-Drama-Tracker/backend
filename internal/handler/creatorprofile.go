@@ -311,6 +311,7 @@ func episodeDocJSON(e *model.Episode) gin.H {
 		"descriptionEn":        e.DescriptionEn,
 		"descriptionJa":        e.DescriptionJa,
 		"coverImage":           e.CoverImage,
+		"extraVideos":          e.ExtraVideos,
 		"totalEpisodes":        totalEpisodes,
 		"currentEpisodes":      e.CurrentEpisodes,
 		"status":               e.Status,
