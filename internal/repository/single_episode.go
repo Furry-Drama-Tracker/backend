@@ -120,7 +120,7 @@ func (r *SingleEpisodeRepo) PendingSingleLinks(ctx context.Context, skip, limit 
 		{"$sort": bson.M{"linkReview.revision": 1}},
 		{"$lookup": bson.M{"from": "episodes", "localField": "episodeId", "foreignField": "_id", "as": "series"}},
 		{"$unwind": "$series"},
-		{"$project": bson.M{"seriesTitle": "$series.title", "episodeNumber": 1, "episodeLabel": 1, "title": 1, "platformLinks": 1, "linkReview": 1}},
+		{"$project": bson.M{"seriesTitle": "$series.title", "episodeNumber": 1, "episodeLabel": 1, "title": 1, "platformLinks": 1, "coverImage": 1, "linkReview": 1}},
 		{"$facet": bson.M{"list": []bson.M{{"$skip": skip}, {"$limit": limit}}, "count": []bson.M{{"$count": "total"}}}},
 	})
 	if err != nil {

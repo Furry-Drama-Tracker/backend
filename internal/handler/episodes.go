@@ -2,9 +2,11 @@ package handler
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	stdhtml "html"
 	"math"
+	"net/url"
 	"reflect"
 	"regexp"
 	"sort"
@@ -596,6 +598,7 @@ func (h *Episodes) Detail(c *gin.Context) {
 	obj["episodes"] = singlesList
 	if manage {
 		obj["singleLinkReviewEnabled"] = true
+		obj["episodeMediaEnabled"] = true
 	}
 	if isApproved && !manage {
 		middleware.EpisodeCache.Set(cacheKey, obj)
@@ -691,7 +694,7 @@ func (h *Episodes) SingleIncView(c *gin.Context) {
 // @Tags 剧集
 // @Security bearerAuth
 // @Param id path string true "单集 ID"
-// @Param body body object true "单集可更新字段"
+// @Param body body object true "单集可更新字段，coverImage 空字符串移除封面，创作者修改封面和链接需审核"
 // @Success 200 {object} map[string]any "单集对象"
 // @Failure 403 {object} errors.ErrorBody "无权限"
 // @Router /episodes/single/{id} [put]
@@ -772,28 +775,55 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 	}
 
 	update := bson.M{"$set": updateData}
-	if links, submitted := updateData["platformLinks"].(primitive.M); submitted {
-		same := reflect.DeepEqual(links, oldSingle.PlatformLinks) || (len(links) == 0 && len(oldSingle.PlatformLinks) == 0)
+	links, hasLinks := updateData["platformLinks"].(primitive.M)
+	rawCover, hasCover := body["coverImage"]
+	if hasLinks || hasCover {
+		cover := oldSingle.CoverImage
+		if hasCover {
+			var valid bool
+			cover, valid = singleCover(c, rawCover, h.Config.IsDev)
+			if !valid {
+				return
+			}
+		}
+		draft := oldSingle.LinkReview
+		if !hasLinks {
+			links = oldSingle.PlatformLinks
+		}
 		if user.Role == "creator" {
 			delete(updateData, "platformLinks")
-			draft := oldSingle.LinkReview
-			if expected, present := body["linkReviewRevision"]; present {
-				current := ""
-				if draft != nil {
-					current = draft.Revision.Hex()
+			current := ""
+			if draft != nil {
+				current = draft.Revision.Hex()
+				if !hasLinks {
+					links = draft.Links
 				}
-				if asString(expected) != current {
-					staleLinkReview(c, h.Config.IsDev)
-					return
+				if !hasCover && draft.CoverImage != nil {
+					cover = *draft.CoverImage
 				}
 			}
-			if !same && (draft == nil || draft.Status != "pending" || !reflect.DeepEqual(draft.Links, links)) {
-				updateData["linkReview"] = pendingSingleLinks(links, user.ID)
-			} else if same && draft != nil && asString(body["linkReviewRevision"]) == draft.Revision.Hex() {
-				// 将草稿改回已公开链接即撤回，不能撤回他人刚提交的版本。
-				update["$unset"] = bson.M{"linkReview": ""}
+			expected, checked := body["linkReviewRevision"]
+			if checked && asString(expected) != current {
+				staleLinkReview(c, h.Config.IsDev)
+				return
 			}
-		} else if !same {
+			if cover == oldSingle.CoverImage && sameLinks(links, oldSingle.PlatformLinks) {
+				if checked && draft != nil {
+					update["$unset"] = bson.M{"linkReview": ""}
+				}
+			} else {
+				proposed := pendingSingleLinks(links, user.ID)
+				if cover != oldSingle.CoverImage {
+					proposed.CoverImage = &cover
+				}
+				if draft == nil || draft.Status != "pending" || !sameLinks(links, draft.Links) || !reflect.DeepEqual(draft.CoverImage, proposed.CoverImage) {
+					updateData["linkReview"] = proposed
+				}
+			}
+		} else if cover != oldSingle.CoverImage || !sameLinks(links, oldSingle.PlatformLinks) {
+			if hasCover {
+				updateData["coverImage"] = cover
+			}
 			update["$unset"] = bson.M{"linkReview": ""}
 		} else {
 			delete(updateData, "platformLinks")
@@ -804,7 +834,7 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 	// 局部更新语义：更新文档按 $set 处理（非整体替换），
 	// 这里显式包裹 $set 保持同一语义（仅更新提供的字段）。
 	var single *model.SingleEpisode
-	if _, submitted := body["platformLinks"]; submitted {
+	if hasLinks || hasCover {
 		single, err = h.Repos.SingleEpisodes.UpdateWithReviewCheck(ctx, oldSingle, update)
 		if repository.IsNotFound(err) {
 			staleLinkReview(c, h.Config.IsDev)
@@ -956,7 +986,7 @@ func (h *Episodes) DeleteSingle(c *gin.Context) {
 // @Tags 剧集
 // @Security bearerAuth
 // @Accept json
-// @Param body body object true "剧集信息"
+// @Param body body object true "剧集信息，可选 extraVideos 数组，包含 kind（behind/trailer）、title、url 和可选 coverImage"
 // @Success 201 {object} map[string]any "剧集对象"
 // @Router /episodes [post]
 func (h *Episodes) Create(c *gin.Context) {
@@ -1003,6 +1033,14 @@ func (h *Episodes) Create(c *gin.Context) {
 		return
 	}
 
+	var extras []model.ExtraVideo
+	if raw, has := body["extraVideos"]; has {
+		var valid bool
+		extras, valid = readExtraVideos(c, raw, h.Config.IsDev)
+		if !valid {
+			return
+		}
+	}
 	isCreator := user.Role == "creator"
 	reviewStatus := "approved"
 	if isCreator {
@@ -1016,6 +1054,7 @@ func (h *Episodes) Create(c *gin.Context) {
 		DescriptionEn:   orDefaultString(body["descriptionEn"], ""),
 		DescriptionJa:   orDefaultString(body["descriptionJa"], ""),
 		CoverImage:      cover,
+		ExtraVideos:     extras,
 		TotalEpisodes:   toTotalEpisodes(body["totalEpisodes"]),
 		CurrentEpisodes: toCurrentEpisodes(body["currentEpisodes"]),
 		Status:          status,
@@ -1039,6 +1078,51 @@ func (h *Episodes) Create(c *gin.Context) {
 	c.JSON(201, h.episodeJSON(e, nil))
 }
 
+func sameLinks(a, b primitive.M) bool {
+	return (len(a) == 0 && len(b) == 0) || reflect.DeepEqual(a, b)
+}
+
+func validMediaURL(raw string) bool {
+	u, err := url.Parse(raw)
+	return err == nil && (u.Scheme == "https" || u.Scheme == "http") && u.Hostname() != "" && u.User == nil
+}
+
+func validMediaCover(raw string) bool {
+	return raw == "" || strings.HasPrefix(raw, "/uploads/") || validMediaURL(raw)
+}
+
+func singleCover(c *gin.Context, v any, isDev bool) (string, bool) {
+	s, ok := v.(string)
+	s = strings.TrimSpace(s)
+	if !ok || !validMediaCover(s) {
+		apperrors.AbortCoded(c, 400, "EPS0043", "单集封面必须为 /uploads/ 或 http(s) 地址", isDev)
+		return "", false
+	}
+	return s, true
+}
+
+// Accept the same shape from the JSON request and from BSON pendingChanges.
+func readExtraVideos(c *gin.Context, v any, isDev bool) ([]model.ExtraVideo, bool) {
+	data, err := json.Marshal(v)
+	var videos []model.ExtraVideo
+	valid := err == nil && json.Unmarshal(data, &videos) == nil && videos != nil && len(videos) <= 50
+	for i := range videos {
+		video := &videos[i]
+		video.Title = strings.TrimSpace(video.Title)
+		video.URL = strings.TrimSpace(video.URL)
+		video.CoverImage = strings.TrimSpace(video.CoverImage)
+		if (video.Kind != "trailer" && video.Kind != "behind") || video.Title == "" || len([]rune(video.Title)) > 120 ||
+			!validMediaURL(video.URL) || !validMediaCover(video.CoverImage) {
+			valid = false
+			break
+		}
+	}
+	if !valid {
+		apperrors.AbortCoded(c, 400, "EPS0044", "花絮或预告最多 50 条，请检查类型、标题、视频网址及封面", isDev)
+	}
+	return videos, valid
+}
+
 func pendingSingleLinks(links primitive.M, submitter primitive.ObjectID) *model.SingleLinkReview {
 	return &model.SingleLinkReview{Links: links, Revision: primitive.NewObjectID(), SubmittedBy: submitter, Status: "pending"}
 }
@@ -1048,7 +1132,7 @@ func pendingSingleLinks(links primitive.M, submitter primitive.ObjectID) *model.
 // @Tags 剧集
 // @Security bearerAuth
 // @Param id path string true "剧集 ID"
-// @Param body body object true "单集信息"
+// @Param body body object true "单集信息，可选 coverImage"
 // @Success 201 {object} map[string]any "单集对象"
 // @Failure 403 {object} errors.ErrorBody "无权限"
 // @Router /episodes/{id}/episodes [post]
@@ -1096,9 +1180,22 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		return
 	}
 
+	cover := ""
+	if raw, has := body["coverImage"]; has {
+		var valid bool
+		cover, valid = singleCover(c, raw, h.Config.IsDev)
+		if !valid {
+			return
+		}
+	}
 	var review *model.SingleLinkReview
-	if user.Role == "creator" && len(singleLinks) > 0 {
+	if user.Role == "creator" && (len(singleLinks) > 0 || cover != "") {
 		review = pendingSingleLinks(singleLinks, user.ID)
+		if cover != "" {
+			proposed := cover
+			review.CoverImage = &proposed
+			cover = ""
+		}
 		singleLinks = primitive.M{} // 详情和追更通知只使用已公开的链接。
 	}
 	isScheduled := truthy(body["isScheduled"])
@@ -1112,6 +1209,7 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		Duration:      orDefaultString(body["duration"], ""),
 		PlatformLinks: singleLinks,
 		LinkReview:    review,
+		CoverImage:    cover,
 		ScheduledDate: toDate(body["scheduledDate"]),
 		IsScheduled:   isScheduled,
 		PremiereDate:  toDate(body["premiereDate"]),
@@ -1233,6 +1331,13 @@ func (h *Episodes) Update(c *gin.Context) {
 	}
 	oldCurrentEpisodes := episode.CurrentEpisodes
 	body := h.readJSONBody(c)
+	if raw, has := body["extraVideos"]; has {
+		extras, valid := readExtraVideos(c, raw, h.Config.IsDev)
+		if !valid {
+			return
+		}
+		body["extraVideos"] = extras
+	}
 	if v, ok := body["platformLinks"]; ok {
 		links, msg := sanitizePlatformLinks(v)
 		if msg != "" {
@@ -1301,14 +1406,18 @@ func (h *Episodes) Update(c *gin.Context) {
 	}
 
 	allowedFields := []string{"title", "titleEn", "titleJa", "description", "descriptionEn",
-		"descriptionJa", "coverImage", "totalEpisodes", "currentEpisodes", "status",
+		"descriptionJa", "coverImage", "extraVideos", "totalEpisodes", "currentEpisodes", "status",
 		"category", "tags", "updateDay", "premiereDate", "platformLinks", "hideCreator",
 		"customAuthors", "qqGroupLink", "qqGroupNumber"}
 	now := time.Now().UTC().Truncate(time.Millisecond)
 
 	// 创作者编辑已审核（approved）剧集：修改暂存到 pendingChanges，原内容继续公开展示。
-	if isCreatorRole && episode.ReviewStatus == "approved" {
+	if isCreatorRole && (episode.ReviewStatus == "approved" || episode.ReviewStatus == "") {
 		pendingChanges := primitive.M{}
+		// Older clients omit extraVideos. Keep the existing draft unless explicitly replaced.
+		if extras, ok := episode.PendingChanges["extraVideos"]; episode.HasPendingChanges && ok {
+			pendingChanges["extraVideos"] = extras
+		}
 		for _, field := range allowedFields {
 			if v, ok := body[field]; ok {
 				pendingChanges[field] = v
@@ -1698,6 +1807,7 @@ func (h *Episodes) episodeJSON(e *model.Episode, users map[string]repository.Epi
 		"descriptionEn":        e.DescriptionEn,
 		"descriptionJa":        e.DescriptionJa,
 		"coverImage":           e.CoverImage,
+		"extraVideos":          e.ExtraVideos,
 		"totalEpisodes":        totalEpisodes,
 		"currentEpisodes":      e.CurrentEpisodes,
 		"status":               e.Status,
@@ -1755,6 +1865,7 @@ func singleEpisodeJSON(s *model.SingleEpisode) gin.H {
 		"titleJa":            s.TitleJa,
 		"duration":           s.Duration,
 		"platformLinks":      orEmptyM(s.PlatformLinks),
+		"coverImage":         s.CoverImage,
 		"views":              s.Views,
 		"releaseDate":        s.ReleaseDate,
 		"scheduledDate":      s.ScheduledDate,
