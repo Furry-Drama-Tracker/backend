@@ -314,6 +314,14 @@ func (h *Review) Reject(c *gin.Context) {
 	// 新提交的 pending 剧集被拒绝：标记审核结果后整体移入回收站，
 	// 不再保留未通过的剧集页面（前台/个人列表即刻不可见）；
 	// 管理员可在后台回收站查看日志、恢复或彻底删除。
+	//
+	// 只有"从未通过审核"的剧集才走这条路径。已上线（approved）或已驳回
+	// （rejected）的剧集在没有 pendingChanges 时重复驳回，必须幂等拒绝——
+	// 否则第二次驳回会把已发布的整部剧下架送进回收站（审计 FDT-03）。
+	if episode.ReviewStatus != "pending" {
+		errors.AbortCoded(c, 409, "REV0011", "该剧集没有待审修改，无需驳回", h.Config.IsDev)
+		return
+	}
 	updated, err := h.Repos.Episodes.FindOneAndUpdate(ctx, oid, bson.M{"$set": bson.M{
 		"reviewStatus": "rejected",
 		"reviewNote":   note,

@@ -710,7 +710,13 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 
 	updateData := bson.M{}
 	if v, ok := body["episodeNumber"]; ok {
-		updateData["episodeNumber"] = toInt(v)
+		// 同 CreateSingle：集号必须是 >= 1 的整数（审计 FDT-07）。
+		n, okNum := parseEpisodeNumber(v)
+		if !okNum {
+			apperrors.AbortCoded(c, 400, "EPS0047", "集号必须是不小于 1 的整数", h.Config.IsDev)
+			return
+		}
+		updateData["episodeNumber"] = n
 	}
 	if v, ok := body["episodeLabel"]; ok {
 		updateData["episodeLabel"] = strings.TrimSpace(asString(v))
@@ -829,6 +835,11 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 			delete(updateData, "platformLinks")
 		}
 	}
+	// 更新路径不做唯一性校验：后台拖拽/上下移动排序会把全部集号按 1..N 重排
+	// 后分批并发 PUT（AdminEpisodes.persistSingleEpisodeOrder），交换相邻集号
+	// 的中途必然出现两条同号。在这里拦截会把排序整个打断（409）。
+	// 重复创建由 CreateSingle 的 ExistsNumber 拦住；排序键的最终一致性由
+	// 该重排流程自身保证。
 	becameAvailable := oldSingle.IsUpcoming && (updateData["isUpcoming"] == false)
 
 	// 局部更新语义：更新文档按 $set 处理（非整体替换），
@@ -1174,6 +1185,21 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		apperrors.AbortCoded(c, 400, "EPS0038", strings.Join(msgs, ", "), h.Config.IsDev)
 		return
 	}
+	// 集号严格校验 + 同号去重（审计 FDT-07 / FDT-06）。
+	num, okNum := parseEpisodeNumber(body["episodeNumber"])
+	if !okNum {
+		apperrors.AbortCoded(c, 400, "EPS0045", "集号必须是不小于 1 的整数", h.Config.IsDev)
+		return
+	}
+	label := strings.TrimSpace(asString(body["episodeLabel"]))
+	// 集号是详情页唯一的排序键，同号（哪怕标签不同）也会让顺序不确定，因此按号唯一。
+	if dup, derr := h.Repos.SingleEpisodes.ExistsNumber(ctx, oid, num, nil); derr != nil {
+		serverError(c, derr, h.Config.IsDev)
+		return
+	} else if dup {
+		apperrors.AbortCoded(c, 409, "EPS0046", "该集号已存在，请勿重复提交", h.Config.IsDev)
+		return
+	}
 	singleLinks, msg := sanitizePlatformLinks(body["platformLinks"])
 	if msg != "" {
 		apperrors.AbortCoded(c, 400, "EPS0026", msg, h.Config.IsDev)
@@ -1201,8 +1227,8 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 	isScheduled := truthy(body["isScheduled"])
 	single := &model.SingleEpisode{
 		EpisodeID:     oid,
-		EpisodeNumber: toInt(body["episodeNumber"]),
-		EpisodeLabel:  strings.TrimSpace(asString(body["episodeLabel"])),
+		EpisodeNumber: num,
+		EpisodeLabel:  label,
 		Title:         asString(body["title"]),
 		TitleEn:       orDefaultString(body["titleEn"], ""),
 		TitleJa:       orDefaultString(body["titleJa"], ""),
@@ -2089,6 +2115,36 @@ func truthy(v any) bool {
 	default:
 		return true
 	}
+}
+
+// parseEpisodeNumber 严格解析集号：只接受整数（或纯数字字符串），且 1 ≤ n ≤ 100000。
+// 历史实现走 toInt 的宽松转换，1.9 被截成 1、"" 和 "abc" 都变成 0 并静默入库，
+// 详情页因此出现"第 0 集"和意外重复的第 1 集（审计 FDT-07）。
+func parseEpisodeNumber(v any) (int, bool) {
+	var n int
+	switch t := v.(type) {
+	case float64:
+		if t != math.Trunc(t) {
+			return 0, false
+		}
+		n = int(t)
+	case int:
+		n = t
+	case int64:
+		n = int(t)
+	case string:
+		parsed, err := strconv.Atoi(strings.TrimSpace(t))
+		if err != nil {
+			return 0, false
+		}
+		n = parsed
+	default:
+		return 0, false
+	}
+	if n < 1 || n > 100000 {
+		return 0, false
+	}
+	return n, true
 }
 
 // toInt 提取整数（float64/json.Number/string → int）。

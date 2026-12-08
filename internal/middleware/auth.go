@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -157,12 +158,33 @@ func requiresTwoFactor(u *model.User) bool {
 	return u.Role == RoleAdmin || u.Role == RoleSuperAdmin
 }
 
+// twoFactorSetupAllowlist 是"尚未完成 2FA 设置"的会话唯一放行的路径（精确匹配）。
+// 这类会话被锁在设置流程里：除自证身份、退出、开 2FA 所需的最小集合，其余
+// 读写一律拒绝。历史上按 HTTP 方法放行 GET，导致未开 2FA 的超管仍能读取
+// 用户列表、导出全库备份（审计 FDT-02）。
+var twoFactorSetupAllowlist = []string{
+	"/api/auth/me",
+	"/api/auth/logout",
+	"/api/auth/verify-email",
+	"/api/auth/resend-verification",
+	"/api/csrf-token",
+	"/api/health",
+	"/api/ping",
+}
+
 // blockedBy2FASetup 判断请求是否应被 force2FASetup 门禁拦截：
-// 放行 GET、/api/2fa/*（开启流程）、logout 与含 "verify" 的路径；
-// 其余非 GET 写操作全部拦截（与 RequireEmailChanged 的白名单模式一致）。
+// 只放行 twoFactorSetupAllowlist 与 /api/2fa/*（开启流程），其余全部拦截
+// （读写一视同仁——敏感读取与写入同等危险）。
 func (a *Auth) blockedBy2FASetup(method, path string) bool {
-	if method == "GET" || containsFold(path, "2fa") || containsFold(path, "logout") || containsFold(path, "verify") {
+	_ = method // 门禁不再按方法区分；保留参数以兼容调用点。
+	p := strings.TrimRight(path, "/")
+	if p == "/api/2fa" || strings.HasPrefix(p, "/api/2fa/") {
 		return false
+	}
+	for _, allow := range twoFactorSetupAllowlist {
+		if p == allow {
+			return false
+		}
 	}
 	return true
 }
