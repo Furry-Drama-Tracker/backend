@@ -709,8 +709,16 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	updateData := bson.M{}
+	newNumber, numberProvided := 0, false
 	if v, ok := body["episodeNumber"]; ok {
-		updateData["episodeNumber"] = toInt(v)
+		// 同 CreateSingle：集号必须是 >= 1 的整数（审计 FDT-07）。
+		n, okNum := parseEpisodeNumber(v)
+		if !okNum {
+			apperrors.AbortCoded(c, 400, "EPS0045", "集号必须是不小于 1 的整数", h.Config.IsDev)
+			return
+		}
+		updateData["episodeNumber"] = n
+		newNumber, numberProvided = n, true
 	}
 	if v, ok := body["episodeLabel"]; ok {
 		updateData["episodeLabel"] = strings.TrimSpace(asString(v))
@@ -827,6 +835,20 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 			update["$unset"] = bson.M{"linkReview": ""}
 		} else {
 			delete(updateData, "platformLinks")
+		}
+	}
+	// 改集号时检查同剧集下是否已有同号同标签的单集（审计 FDT-06）。
+	if numberProvided {
+		label := oldSingle.EpisodeLabel
+		if v, ok := updateData["episodeLabel"]; ok {
+			label, _ = v.(string)
+		}
+		if dup, derr := h.Repos.SingleEpisodes.ExistsNumber(ctx, oldSingle.EpisodeID, newNumber, label, oid); derr != nil {
+			serverError(c, derr, h.Config.IsDev)
+			return
+		} else if dup {
+			apperrors.AbortCoded(c, 409, "EPS0046", "该集号已存在，请勿重复提交", h.Config.IsDev)
+			return
 		}
 	}
 	becameAvailable := oldSingle.IsUpcoming && (updateData["isUpcoming"] == false)
@@ -1174,6 +1196,21 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		apperrors.AbortCoded(c, 400, "EPS0038", strings.Join(msgs, ", "), h.Config.IsDev)
 		return
 	}
+	// 集号严格校验 + 同号去重（审计 FDT-07 / FDT-06）。
+	num, okNum := parseEpisodeNumber(body["episodeNumber"])
+	if !okNum {
+		apperrors.AbortCoded(c, 400, "EPS0043", "集号必须是不小于 1 的整数", h.Config.IsDev)
+		return
+	}
+	label := strings.TrimSpace(asString(body["episodeLabel"]))
+	// 上下篇/特别篇用 episodeLabel 区分，因此同号不同标签仍然允许。
+	if dup, derr := h.Repos.SingleEpisodes.ExistsNumber(ctx, oid, num, label, nil); derr != nil {
+		serverError(c, derr, h.Config.IsDev)
+		return
+	} else if dup {
+		apperrors.AbortCoded(c, 409, "EPS0044", "该集号已存在，请勿重复提交", h.Config.IsDev)
+		return
+	}
 	singleLinks, msg := sanitizePlatformLinks(body["platformLinks"])
 	if msg != "" {
 		apperrors.AbortCoded(c, 400, "EPS0026", msg, h.Config.IsDev)
@@ -1201,8 +1238,8 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 	isScheduled := truthy(body["isScheduled"])
 	single := &model.SingleEpisode{
 		EpisodeID:     oid,
-		EpisodeNumber: toInt(body["episodeNumber"]),
-		EpisodeLabel:  strings.TrimSpace(asString(body["episodeLabel"])),
+		EpisodeNumber: num,
+		EpisodeLabel:  label,
 		Title:         asString(body["title"]),
 		TitleEn:       orDefaultString(body["titleEn"], ""),
 		TitleJa:       orDefaultString(body["titleJa"], ""),
@@ -2089,6 +2126,36 @@ func truthy(v any) bool {
 	default:
 		return true
 	}
+}
+
+// parseEpisodeNumber 严格解析集号：只接受整数（或纯数字字符串），且 1 ≤ n ≤ 100000。
+// 历史实现走 toInt 的宽松转换，1.9 被截成 1、"" 和 "abc" 都变成 0 并静默入库，
+// 详情页因此出现"第 0 集"和意外重复的第 1 集（审计 FDT-07）。
+func parseEpisodeNumber(v any) (int, bool) {
+	var n int
+	switch t := v.(type) {
+	case float64:
+		if t != math.Trunc(t) {
+			return 0, false
+		}
+		n = int(t)
+	case int:
+		n = t
+	case int64:
+		n = int(t)
+	case string:
+		parsed, err := strconv.Atoi(strings.TrimSpace(t))
+		if err != nil {
+			return 0, false
+		}
+		n = parsed
+	default:
+		return 0, false
+	}
+	if n < 1 || n > 100000 {
+		return 0, false
+	}
+	return n, true
 }
 
 // toInt 提取整数（float64/json.Number/string → int）。

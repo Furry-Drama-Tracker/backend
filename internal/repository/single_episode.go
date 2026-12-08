@@ -49,6 +49,26 @@ func (r *SingleEpisodeRepo) FindByID(ctx context.Context, id any) (*model.Single
 	return s, err
 }
 
+// ExistsNumber 判断同一剧集下是否已存在相同集号（且相同标签）的单集。
+// excludeID 非空时用于更新场景排除自身。审计 FDT-06：重复提交会写入两条同号集。
+func (r *SingleEpisodeRepo) ExistsNumber(ctx context.Context, episodeID any, number int, label string, excludeID any) (bool, error) {
+	ctx, cancel := context.WithTimeout(ctx, contextTimeout)
+	defer cancel()
+	filter := bson.M{
+		"episodeId":     ToObjectID(episodeID),
+		"episodeNumber": number,
+		"episodeLabel":  label,
+	}
+	if excludeID != nil {
+		filter["_id"] = bson.M{"$ne": ToObjectID(excludeID)}
+	}
+	n, err := r.coll.CountDocuments(ctx, filter, options.Count().SetLimit(1))
+	if err != nil {
+		return false, err
+	}
+	return n > 0, nil
+}
+
 // Create 插入单集；补 _id/__v 默认值（与既有集合文档的默认值形态一致）。
 func (r *SingleEpisodeRepo) Create(ctx context.Context, s *model.SingleEpisode) error {
 	ctx, cancel := context.WithTimeout(ctx, contextTimeout)
