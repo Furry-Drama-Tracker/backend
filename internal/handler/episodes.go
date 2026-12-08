@@ -709,7 +709,6 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 	ctx := c.Request.Context()
 
 	updateData := bson.M{}
-	newNumber, numberProvided := 0, false
 	if v, ok := body["episodeNumber"]; ok {
 		// 同 CreateSingle：集号必须是 >= 1 的整数（审计 FDT-07）。
 		n, okNum := parseEpisodeNumber(v)
@@ -718,7 +717,6 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 			return
 		}
 		updateData["episodeNumber"] = n
-		newNumber, numberProvided = n, true
 	}
 	if v, ok := body["episodeLabel"]; ok {
 		updateData["episodeLabel"] = strings.TrimSpace(asString(v))
@@ -837,20 +835,11 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 			delete(updateData, "platformLinks")
 		}
 	}
-	// 改集号时检查同剧集下是否已有同号同标签的单集（审计 FDT-06）。
-	if numberProvided {
-		label := oldSingle.EpisodeLabel
-		if v, ok := updateData["episodeLabel"]; ok {
-			label, _ = v.(string)
-		}
-		if dup, derr := h.Repos.SingleEpisodes.ExistsNumber(ctx, oldSingle.EpisodeID, newNumber, label, oid); derr != nil {
-			serverError(c, derr, h.Config.IsDev)
-			return
-		} else if dup {
-			apperrors.AbortCoded(c, 409, "EPS0046", "该集号已存在，请勿重复提交", h.Config.IsDev)
-			return
-		}
-	}
+	// 更新路径不做唯一性校验：后台拖拽/上下移动排序会把全部集号按 1..N 重排
+	// 后分批并发 PUT（AdminEpisodes.persistSingleEpisodeOrder），交换相邻集号
+	// 的中途必然出现两条同号。在这里拦截会把排序整个打断（409）。
+	// 重复创建由 CreateSingle 的 ExistsNumber 拦住；排序键的最终一致性由
+	// 该重排流程自身保证。
 	becameAvailable := oldSingle.IsUpcoming && (updateData["isUpcoming"] == false)
 
 	// 局部更新语义：更新文档按 $set 处理（非整体替换），
@@ -1203,8 +1192,8 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		return
 	}
 	label := strings.TrimSpace(asString(body["episodeLabel"]))
-	// 上下篇/特别篇用 episodeLabel 区分，因此同号不同标签仍然允许。
-	if dup, derr := h.Repos.SingleEpisodes.ExistsNumber(ctx, oid, num, label, nil); derr != nil {
+	// 集号是详情页唯一的排序键，同号（哪怕标签不同）也会让顺序不确定，因此按号唯一。
+	if dup, derr := h.Repos.SingleEpisodes.ExistsNumber(ctx, oid, num, nil); derr != nil {
 		serverError(c, derr, h.Config.IsDev)
 		return
 	} else if dup {
