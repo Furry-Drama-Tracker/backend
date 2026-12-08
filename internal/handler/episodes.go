@@ -713,7 +713,7 @@ func (h *Episodes) UpdateSingle(c *gin.Context) {
 		// 同 CreateSingle：集号必须是 >= 1 的整数（审计 FDT-07）。
 		n, okNum := parseEpisodeNumber(v)
 		if !okNum {
-			apperrors.AbortCoded(c, 400, "EPS0045", "集号必须是不小于 1 的整数", h.Config.IsDev)
+			apperrors.AbortCoded(c, 400, "EPS0047", "集号必须是不小于 1 的整数", h.Config.IsDev)
 			return
 		}
 		updateData["episodeNumber"] = n
@@ -1188,7 +1188,7 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 	// 集号严格校验 + 同号去重（审计 FDT-07 / FDT-06）。
 	num, okNum := parseEpisodeNumber(body["episodeNumber"])
 	if !okNum {
-		apperrors.AbortCoded(c, 400, "EPS0043", "集号必须是不小于 1 的整数", h.Config.IsDev)
+		apperrors.AbortCoded(c, 400, "EPS0045", "集号必须是不小于 1 的整数", h.Config.IsDev)
 		return
 	}
 	label := strings.TrimSpace(asString(body["episodeLabel"]))
@@ -1197,7 +1197,7 @@ func (h *Episodes) CreateSingle(c *gin.Context) {
 		serverError(c, derr, h.Config.IsDev)
 		return
 	} else if dup {
-		apperrors.AbortCoded(c, 409, "EPS0044", "该集号已存在，请勿重复提交", h.Config.IsDev)
+		apperrors.AbortCoded(c, 409, "EPS0046", "该集号已存在，请勿重复提交", h.Config.IsDev)
 		return
 	}
 	singleLinks, msg := sanitizePlatformLinks(body["platformLinks"])

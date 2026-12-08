@@ -319,7 +319,7 @@ func (h *Review) Reject(c *gin.Context) {
 	// （rejected）的剧集在没有 pendingChanges 时重复驳回，必须幂等拒绝——
 	// 否则第二次驳回会把已发布的整部剧下架送进回收站（审计 FDT-03）。
 	if episode.ReviewStatus != "pending" {
-		errors.AbortCoded(c, 409, "REV0008", "该剧集没有待审修改，无需驳回", h.Config.IsDev)
+		errors.AbortCoded(c, 409, "REV0011", "该剧集没有待审修改，无需驳回", h.Config.IsDev)
 		return
 	}
 	updated, err := h.Repos.Episodes.FindOneAndUpdate(ctx, oid, bson.M{"$set": bson.M{
