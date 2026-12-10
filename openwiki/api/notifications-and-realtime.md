@@ -20,10 +20,10 @@ sources:
     resource: repo://internal/repository/push_subscription.go
   - id: openwiki-source-f7acf9d278285ec2e6b81113
     resource: repo://internal/service/auth_service.go
-generated: { by: "zcode", at: "2026-11-16T17:33:30.305Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 通知与实时推送
@@ -40,13 +40,14 @@ verified:
 |---|---|
 | `new_episode` | 剧集创建、集数增加、审核通过 |
 | `review_result` | 剧集审核决定 |
+| `single_link_review` | 单集播放链接/封面审核决定（`PUT /review/single-links/:id` 发给草稿提交者） |
 | `report_result` | 举报处理 |
 | `profile_review` | 创作者主页审核 |
 | `friend_link_apply` | 友链申请（发给超管） |
 | `feedback_reply` | 管理员反馈回复 |
 | `announcement` | 公告广播 |
 
-追番更新类通知（`new_episode`）的站内文案与 Push 正文按 `episodeRefText` 解析集数称呼：单集自定义 `episodeLabel` 非空时用它，否则回退「第N集」；label 非空时 metadata 还会携带 `episodeLabel`。
+追番更新类通知（`new_episode`）的站内文案与 Push 正文按 `episodeRefText` 解析集数称呼：单集自定义 `episodeLabel` 非空时用它，否则回退「第N集」；label 非空时 metadata 还会携带 `episodeLabel`。`single_link_review` 通知的 metadata 携带 `episodeId`、`singleEpisodeId`、`status`（approved/rejected）与 `note`，文案包含剧集名与集数称呼，链接指向 `/admin/episodes`。
 
 ## 端点
 

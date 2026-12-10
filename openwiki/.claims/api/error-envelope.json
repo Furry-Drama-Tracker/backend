@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:73b1a9b2fa0db169de589549f98f630891eab32d913e5b7e6a9c9a47025a3f76",
+  "pageVersion": "sha256:7d0b1c20b3f2de11fa83212fdde0880376bf3241a923cbc164cd588b44273f52",
   "claims": [
     {
       "id": "claim_a2655c2278574cc7b9689b7d01c1b000",
@@ -155,28 +155,32 @@
           "version": "repo-lines-v1:sha256:8c33cd17866228da77612a4703a7fabdade3410a12d4a1c1cc2e65671524efce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMzVlZmJkYTA0NWUxMTk0MjE2MTkxMjk5MDE0NWFjYWJjNjUxYWFkN2VkNjFmMzUxMGQwZTA4ODE1YTRmOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlYjcyMjZkZTU0MGNlYTEwZTkzZjNjYjdmN2E2NzA1OGYxYWYzMmY0ODkxNTNlM2QyNzUxYTcwNTMwOWRmYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyZDFjN2JkYTU2M2QxMTgxMjc4YjdjNTM3Yjg5OGI5NGI5ZmUwOGE3MWUzMTg5ZjgxZjFkMjNlMDZhYTE5OTkifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes.go#L1853-L1860",
+          "resource": "repo://internal/handler/episodes.go#L1990-L1997",
           "version": "repo-lines-v1:sha256:6ffc0c468841fbc8dae28260ee22be1ce5828577fc66f0b65af6a910d2fc20b7:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzViMWRhOGZhYTYzNzdhNTE0YmZiZDU4YjA2YWQzY2U5MWNhNWQwNzM3MTFlNjhmNzQzYzJkMTg5NzdiOGI2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc0ZDRmZTc5MjAwMWExYWU1NzQ1MTJiMTQ1MTcxMTIwMzIyNDI3ZTczOTM3NzI4ZjZiYzE0MzFiYzRmYjM3YSJ9"
         }
       ]
     },
     {
       "id": "claim_c17ec309669f4d71bc76d122d1d642d2",
-      "statement": "错误码注册表在 ADR-023 删除图标子域后由 756 条/41 个前缀变为 747 条/40 个前缀，ICN 全段与 THM0015/0025/0076/0077 成为永久空洞，因为取号规则仍是当前最大序号加一。",
+      "statement": "错误码注册表在 ADR-023 删除图标子域后由 756 条/41 前缀变为 747 条/40 前缀（ICN 全段与 THM0015/0025/0076/0077 成永久空洞）；ADR-027 删除剧集 Altcha 后 EPS0039-EPS0042 也成空洞，同时新增 BAN0005、EPS0043-EPS0047、REV0008-REV0011，当前为 753 条/40 前缀，取号仍按当前最大序号加一（下一 EPS 码为 EPS0048）。",
       "evidence": [
         {
           "resource": "repo://docs/decisions.md#L277-L293",
           "version": "repo-lines-v1:sha256:99b7e6d4bd0a46dba1ce711fc6674e5f370057ae9e21aba9909c7caea3b424b5:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJjYmFiOTMxM2ZhYTZhMWFkYjUzZDNmZTU4YjFkMTkzYWI3Y2RhNTExMTNkZmE2ZDM3Yjc4YmJkNDc2NjRkYTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjdlYjcwMjU3NTkzZGEwNmY2ODJhM2RkZGE1NGE5ZDI2MGQ0ZmM1MTRmNjQ1MjM3ZjVjYTc0YjA4ZjhkYTYxYTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkyMGU1YzhiYTI3YjA4NTk0YmQ2ZDlhMDhhMjZmNGE3MDVjNTQzYmE2NjY3ZTQ0MjUzNGY2NTM2MmUzZmQxZGEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMxMmRjZWVmZTNmNjE2YmM2NTljMWYwYWViNTkzYTU1ZGI2ZTgyNzdlN2NlMmYwY2IwM2U2MzRlNWJjZTUzMmYifQ"
         },
         {
+          "resource": "repo://docs/decisions.md#L342-L356",
+          "version": "repo-lines-v1:sha256:1add87f07b504f71f02218d249b36aeaa82bd91e8611bda7b77f30156d71eb25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMDg0OGFkODIyODEwNmZhNGM0MDMxMWQ0NzE3YzQ5ZjhhNDZkNTA5NDZmZWUzMzlhMmIzNDhjYTIzZGFlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYTZlOTFhNjgxNDU1N2QzMGZjNmRlNjg0MjE2ZjdlOThmMGNmMGVjYmZlMTljZmU2YjY2YzRmMzBiNTAzYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNDA2YWU2ODU2ODgyMmQ1NDY3MTNiZTJlMTEwMmY4MzY1YTU1NzFhYjcyYzRhYTc5MmRhNzg0ZDBiZDc0OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
           "resource": "repo://docs/errors.json",
-          "version": "repo-file-v1:sha256:ffb69f2e4a3e3a56e6e5bd51ccee85867ca4a977c637f46e80ae035df15e9d53"
+          "version": "repo-file-v1:sha256:9cfac260acfb201f99bc7b5be99cea5abbc27e29b8dbc63ec09c986f4e4c10ea"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

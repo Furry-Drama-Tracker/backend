@@ -1,7 +1,7 @@
 ---
 type: api-domain
 title: 内容目录 API
-description: 剧集与系列目录、审核门控的写入路径（含创作者写路由的 Altcha 门禁）、观看计数与缓存，以及用户追番、收藏、收藏夹、历史与评分域的行为。
+description: 剧集与系列目录、审核门控的写入路径（含集号严格校验、单集链接/封面按 revision 审核与花絮/预告视频）、manage=1 私有详情、观看计数与缓存，以及用户追番、收藏、收藏夹、历史与评分域的行为。
 tags: [api, episodes, series, follows, favorites, folders, histories, ratings]
 sources:
   - id: openwiki-source-f89e324c07065d291ea97e16
@@ -20,10 +20,12 @@ sources:
     resource: repo://internal/model/episode.go
   - id: openwiki-source-7dbb03889219204710573384
     resource: repo://internal/model/misc.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+  - id: openwiki-source-ebbcecfb3e8c07ba5e940ccd
+    resource: repo://internal/server/register_routes.go
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 内容目录 API
@@ -32,12 +34,12 @@ verified:
 
 ## 剧集目录与单集
 
-剧集文档包含多语言标题与简介、封面、集数计数、状态（`ongoing`、`completed`、`upcoming`）、分类与标签、平台链接、首播日期、审核字段（`reviewStatus`、`reviewNote`、`reviewedBy`、`reviewedAt`）、待审核改动字段，以及创作者/编辑者引用。剧集引用的单集存放在独立的 `singleepisodes` 集合中，并在详情响应里内嵌。单集除整数 `episodeNumber`（排序与计数依据）外，还有自由字符串 `episodeLabel`（如 `1（上）`、`1（番外）`）：它仅用于展示。响应中的 `episodeLabel` 已由后端解析：未填写（含旧数据）时回退为 `第N集`；`episodeLabelCustom` 保留原始自定义值（空串表示未填写），供编辑表单回填，避免把回退文案写回数据库。通知、邮件、RSS 与更新日历同样按此回退。
+剧集文档包含多语言标题与简介、封面、可选的 `extraVideos` 数组（花絮/预告，元素为 `kind`/`title`/`url`/可选 `coverImage`）、集数计数、状态（`ongoing`、`completed`、`upcoming`）、分类与标签、平台链接、首播日期、审核字段（`reviewStatus`、`reviewNote`、`reviewedBy`、`reviewedAt`）、待审核改动字段，以及创作者/编辑者引用。剧集引用的单集存放在独立的 `singleepisodes` 集合中，并在详情响应里内嵌。单集除整数 `episodeNumber`（排序与计数依据）外，还有自由字符串 `episodeLabel`（如 `1（上）`、`1（番外）`）：它仅用于展示；单集自身也有独立 `coverImage`，并可携带待审的 `linkReview` 草稿。响应中的 `episodeLabel` 已由后端解析：未填写（含旧数据）时回退为 `第N集`；`episodeLabelCustom` 保留原始自定义值（空串表示未填写），供编辑表单回填，避免把回退文案写回数据库。通知、邮件、RSS 与更新日历同样按此回退。
 
 可见性受审核门控：
 
 - 公开列表与搜索只包含 `reviewStatus` 为 `approved` 或缺失（遗留文档早于该字段）的文档。
-- `GET /episodes/:id` 使用 `OptionalAuth`。未审核剧集返回 404，除非调用者是创作者、授权编辑、自定义作者或管理员；有权查看者还会收到 `X-Robots-Tag: noindex, nofollow`。
+- `GET /episodes/:id` 使用 `OptionalAuth`。未审核剧集返回 404，除非调用者是创作者、授权编辑、自定义作者或管理员；有权查看者还会收到 `X-Robots-Tag: noindex, nofollow`。附加 `?manage=1` 时只管理员和有权编辑者可进入，绕过公共 `EpisodeCache`、设置 `Cache-Control: private, no-store`，并在内嵌单集上额外输出 `linkReview` 草稿及顶层 `singleLinkReviewEnabled`/`episodeMediaEnabled` 标志（公开详情不暴露这些字段）。
 - 匿名可达的公开端点（列表、详情、观看计数、创作者公开主页）会对输出 DTO 调用 `stripEpisodeReviewFields`，删除 `reviewNote`、`pendingChanges`、`hasPendingChanges`、`pendingChangeSummary`、`reviewedBy`、`reviewedAt` 六个审核内部字段（CWE-200 信息泄露修复，2026-11）。追番/收藏列表展开剧集用的 `repository.FollowsEpisodeDoc` 同步把同组字段改为 `json:"-"`（`reviewStatus` 保留），创作中心与审核等私有视图不受影响。
 - 追番、收藏与评分写入会以 403 拒绝未审核剧集，用户无法与未发布内容交互。
 
@@ -61,15 +63,17 @@ verified:
 
 - `POST /episodes` 需要 creator、admin 或 superadmin。创作者提交会创建为 `reviewStatus=pending`；管理员与超管提交立即通过。
 - `PUT /episodes/:id` 会先把编辑前文档快照写入 `episodeversions`。版本历史上限 50 条，超出时丢弃最旧记录。
-- 创作者编辑已通过剧集时，改动存入 `pendingChanges`，线上文档继续提供旧内容，直到管理员批准。创作者编辑待审核或已拒绝剧集时，字段直接写入且状态回到 `pending`。管理员绕过待审核机制。
+- 创作者编辑已通过剧集（含遗留的无审核态字段，即 `reviewStatus == ""`）时，改动存入 `pendingChanges`，线上文档继续提供旧内容，直到管理员批准；已有的 `extraVideos` 草稿会在客户端未显式替换时保留。创作者编辑待审核或已拒绝剧集时，字段直接写入且状态回到 `pending`。管理员绕过待审核机制。
 - `POST /episodes/:id/resubmit` 只对已拒绝剧集有效，会把审核字段重置为 pending。
 - `DELETE /episodes/:id` 不做物理删除，而是以原因 `deleted` 把文档移入剧集回收站；只有回收站彻底删除才会清理关联数据。创作者只能删除自己创建或被授权管理的剧集，管理角色不受此限。
 - 单集更新与删除同样校验归属：创作者只能操作其有权编辑的父剧集下的单集，越权返回 403。
 - `POST /episodes/:id/episodes`（创建单集）对必填字段做前置校验：`title` 为空（或非字符串）或 `episodeNumber` 字段缺失时，聚合为 400 `EPS0038`（mongoose 风格消息 ``Path `title` is required., …``；2026-11 之前该路径走 500 catch-all，ADR-021 修正）。
-- **创作者单集播放链接门禁**（2026-11，CWE-863）：单集集合没有审核字段（无 `pendingChanges` 等价物），创作者写入的 `platformLinks` 会绕过审核直接公开到已过审剧集的详情页并随追更通知/邮件广播。因此 `CreateSingle` 与 `UpdateSingle` 对 `role=creator` 且请求体携带非空 `platformLinks`（map 中任一非空字符串值）返回 403 `EPS0039`；空对象/缺省视为未提交，不影响清空语义；编号/标题/排期等常规字段与管理员操作不受限。
-- **创作者写路由的 Altcha 门禁**（2026-11）：三个会触发追更广播的创作者写路径都要求请求体携带 `altcha`：`PUT /episodes/:id`（失败 400 `EPS0042`）、`POST /episodes/:id/episodes`（`EPS0041`）、`PUT /episodes/:id/episodes/:episodeId`（`EPS0040`），消息统一为「验证码错误或已过期」，`x-dev-token` 匹配时绕过；校验器未注入（`nil`）时一律拒绝。门禁位置不同因而错误码优先级不同：`Update` 在确认剧集、记下 `oldCurrentEpisodes` 之后、字段清洗之前校验；`CreateSingle` 在归属校验之后、必填字段聚合（`EPS0038`）之前；`UpdateSingle` 读 body 后立刻校验，早于 `platformLinks` 清洗（`EPS0013`）与链接门禁（`EPS0039`），即缺验证码时 400 会先于这些域内错误出现。
-- 创建与更新单集都接受 `episodeLabel` 并去除首尾空白后持久化，作为显示用序号；`episodeNumber` 仍是排序、`currentEpisodes` 计数与已看/新更新判断依据。
-- 创建与更新会校验资源地址：`coverImage` 必须是 `/uploads/` 或 `http(s)`，`platformLinks` 经过清洗，`qqGroupLink` 必须是 `http(s)`。
+- **剧集写路由不再要求 Altcha**（ADR-027）：`PUT /episodes/:id`、`POST /episodes/:id/episodes` 与 `PUT /episodes/single/:id` 不再读取请求体 `altcha`，`handler.Episodes` 的 `VerifyAltcha` 字段与 `NewEpisodes` 的验证器参数已删除。旧的 `EPS0040`-`EPS0042`（统一消息「验证码错误或已过期」）随调用点删除成为永久空洞；旧客户端多带的 `altcha` 字段被忽略，请求照常成功。认证域、友链、反馈与举报的 Altcha 校验不受影响。追更邮件滥用面仍由 `emailNotifyCooldown`（同剧集/集号/事件 1 小时去重）与全局限流约束。
+- **单集集号严格校验与按号唯一**（审计 FDT-06/07）：`CreateSingle` 与 `UpdateSingle` 都通过 `parseEpisodeNumber` 只接受整数或纯数字字符串，且 `1 ≤ n ≤ 100000`；`1.9`、空串、`abc`、0 及负数一律返回 400（`CreateSingle` 为 `EPS0045`、`UpdateSingle` 为 `EPS0047`，消息「集号必须是不小于 1 的整数」）。创建时还按 `episodeId + episodeNumber` 查重（不区分标签），重复返回 409 `EPS0046`「该集号已存在，请勿重复提交」；更新路径**不做**唯一性校验，因为后台拖拽排序会把全部集号按 `1..N` 重排后并发 PUT，交换相邻集号的中途必然出现两条同号，拦截会打断排序。
+- **创作者单集链接/封面改按 revision 审核**（ADR-028，取代已删除的 `EPS0039` 硬门禁）：创作者在 `CreateSingle`/`UpdateSingle` 提交非空 `platformLinks` 或 `coverImage` 时，改动暂存到单集 `linkReview` 草稿（新 ObjectID `revision`、`submittedBy`、`status=pending`、可选 `coverImage`），线上 `platformLinks`/`coverImage` 与追更通知、邮件不使用草稿内容；管理员直接编辑仍即时生效并清除草稿。创作者若带上 `linkReviewRevision`，须与当前草稿版本号一致，否则 409 `REV0008`。审核端的决策与并发保护见[管理与审核 API](administration-and-moderation.md)。
+- 创建与更新单集都接受 `episodeLabel` 并去除首尾空白后持久化，作为显示用序号；`episodeNumber` 仍是排序、`currentEpisodes` 计数与已看/新更新判断依据。封面向导 `singleCover` 允许空串（移除）、`/uploads/` 路径或 `http(s)` URL，否则 400 `EPS0043`。
+- 剧集 `Create`/`Update` 与 `CreateSingle`/`UpdateSingle` 都可携带 `extraVideos`：`readExtraVideos` 限制最多 50 条，每条 `kind` 只能是 `trailer` 或 `behind`、`title` 1–120 字符、`url` 必须是带主机且无用户信息的 `http(s)` URL、`coverImage` 可空或为图片地址；不合规返回 400 `EPS0044`。`Update` 把它加入允许字段并写入版本快照；`episodeJSON`、`singleEpisodeJSON`、备份白名单与版本 diff 字段顺序都已纳入该字段。
+- 创建与更新会校验资源地址：`coverImage` 必须是 `/uploads/` 或 `http(s)`，`platformLinks` 经过清洗（`EPS0013`），`qqGroupLink` 必须是 `http(s)`。
 
 集数计数驱动通知：创建带 `available`、`preview`、`preview_video` 或 `preview_info` 事件的单集时，会为每个追番用户写入一条 `new_episode` 通知；直接编辑导致 `currentEpisodes` 增加时，会为每个新增集数通知追番用户。推送发送是空实现；邮件只发给邮箱已验证且保留 `episodeUpdate` 偏好的用户，并按剧集、集数、事件去重一小时。
 

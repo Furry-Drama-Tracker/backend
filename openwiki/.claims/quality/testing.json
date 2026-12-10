@@ -1,18 +1,22 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e4bf80670d2dd1a1958ebadcbcff99bb462a299e58ef1c3c23f562efff626bc0",
+  "pageVersion": "sha256:c61b368c668fe3b96d1ce71393cfe3c775446d1e104aa49ea6accc533433c35c",
   "claims": [
     {
       "id": "claim_56a4f99a099548d1b930f956550caa7e",
-      "statement": "Makefile 暴露 test/vet/build（另有 run/seed/fmt/docs/diag）目标，套件以 go test ./... 运行并作为行为回归闸门；CI（release.yml）只构建不跑测试，本地 go test 仍是唯一回归闸门。",
+      "statement": "Makefile 暴露 test/vet/build（另有 run/seed/fmt/docs/diag）目标，go test ./... 是行为回归闸门；CI 的 release.yml 在每次推送先跑 test job（go vet ./... 与 go test -count=1 ./...，mongod 由 mongo:8 service 提供），build 通过 needs: test 依赖它，二进制只从通过测试的代码产生。",
       "evidence": [
+        {
+          "resource": "repo://.github/workflows/release.yml#L24-L49",
+          "version": "repo-lines-v1:sha256:b88a4d8dfe2dbae5e9cf0ee72cfff10654d080c3236048a0d0b0d042db69b3c7:eyJzZWxlY3RlZExpbmVDb3VudCI6MjYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIyMDA1Nzc3NzZjNjY4YjcwMWQ3MTY1YTk3MmNiYWJiNmVkZWQxMjhiYjg1ZmE3MGMzMjYwYjU4ZTBlOWIwNDQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZjZmZkZTFjNjgwOTVjM2JhN2EyNzc3ZTA0MDg5NjU2NDVjYmU0MjU2NWI2OTBmZGJlMTFhYjk5OTJmNDU0MWMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQ5YzFiNDdlNTc0MmE4Y2MwNjEwZmVlY2JlZjkwYzFmNjBiN2YzYmM4NzQ4YWZiMzNkNjI0ODlkNDEzYzI4ZWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQxYzE1M2FjZjU5M2U2MDBmM2E5MmI5YWQwZDA5ZTA5MTIxMjhkNzk1ZTYxYTAwODVlYzBlNmJkMmZjNjdiMGIifQ"
+        },
         {
           "resource": "repo://Makefile#L30-L61",
           "version": "repo-lines-v1:sha256:e50634c7fe54e5c3c3d6665e3dea8eeb9b0e202cbe1873aae6892274f38156c3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY5OWVhM2YyMTExMWM2YzQ5ZjY1NDNhZjE5ODYwMmQ5YmI2NzU0NmYwZTUxMTA5NTdjNmRhZDAxMjY1YThiMzAiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImMzZGViOTUxNmQ4M2E1ZTQzODJlYzZhMjc3ZDg4MjU3YWQ4MjgzNWFkN2FmMjJmODg3NGQ1NDc4MzkzZGQ4NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
           "resource": "repo://docs/contributing.md",
-          "version": "repo-file-v1:sha256:004a53a6029b909ac41e4fba8c340e76d57f4e17cefa7237dbad63f3696513cd"
+          "version": "repo-file-v1:sha256:e8fb3ea1d99514c654c013fc108c77e92b456e242b46dd74a45418bda9173b52"
         }
       ]
     },
@@ -31,8 +35,8 @@
       "statement": "Some domain tests assemble a reduced Gin app with only the domain routes plus recovery, body parsing, sanitization, CSRF, and a temporary upload directory.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes_test.go#L30-L84",
-          "version": "repo-lines-v1:sha256:2c1b1ae7ea2074a3199d0032f2a8e45d46734a8574457085bd24b71950140ed5:eyJzZWxlY3RlZExpbmVDb3VudCI6NTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNTRkYzJlY2E2ZWI0M2VmZGE4MjFmMGNjNGZjNGIwMmJlNmRiMTc5NzQ2M2YxZTc3NTBhYjNjODZhMmU5MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNTAzNmU5YzAxZmEwYWEzYjM0YTE5MTc2OTQ5NjhjNTkxY2U4MTFmYWIzZTdkZDY5ZTlhYzBmMTU2YjgzODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlODA0MzJhZDM0MjU4MTZjOWQ4NDNhMGU0YzA3NGM2MDU1YjE3N2FmYWE3NDU1MGUyNTNlNWMwYjQ1Zjk2OTIifQ"
+          "resource": "repo://internal/handler/episodes_test.go#L30-L85",
+          "version": "repo-lines-v1:sha256:30d3b5d78c08137d3aa8392c2cefc7a2dae101228c3b16ff738d01e28feb206d:eyJzZWxlY3RlZExpbmVDb3VudCI6NTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjYwNTRkYzJlY2E2ZWI0M2VmZGE4MjFmMGNjNGZjNGIwMmJlNmRiMTc5NzQ2M2YxZTc3NTBhYjNjODZhMmU5MTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzNTAzNmU5YzAxZmEwYWEzYjM0YTE5MTc2OTQ5NjhjNTkxY2U4MTFmYWIzZTdkZDY5ZTlhYzBmMTU2YjgzODQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjdlODA0MzJhZDM0MjU4MTZjOWQ4NDNhMGU0YzA3NGM2MDU1YjE3N2FmYWE3NDU1MGUyNTNlNWMwYjQ1Zjk2OTIifQ"
         }
       ]
     },
@@ -93,8 +97,8 @@
       "statement": "episodes_test.go 的 TestEpisodesSingleEpisodeLabel 覆盖 episodeLabel 的写入（trim 空白）、episodeLabelCustom 回填原始值、更新与清空后回退「第N集」。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes_test.go#L428-L506",
-          "version": "repo-lines-v1:sha256:c53bb71e07bb487d899368508e651a340c9fa25337424bbd3c592c9f556e97f0:eyJzZWxlY3RlZExpbmVDb3VudCI6NzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMzEzZDE1MmNhM2JmZDhmZGNjYjc3NmIwY2MwNTJmZWNhM2VjOTM4Y2VkZGEwYjg1ZTcwM2FhMWMxYjZiY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA0OTFhODBiY2Q2NjM1YTZhODZiMjg4NDFiNTQ1ZWRiMDg4MGEwMjIzZTQ1MTMzYjdkOTc1ZDY0NTU0ODM5NzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNDRhMTAwODAwMzQ3NGM5NDg1MTEzMDEwNzA2OTVhOTVjMDlmYjQxZTRkZjQ4YmY5MzhkMDg5YWM4ODVjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjQ3ODU5NDk2YzMxNjQ1MGUwYWRhNjk2Zjg5YWQ5ODA3NzgwZTViODkyN2M1YzMyZjE2YWRhNGEzMmUyYjIifQ"
+          "resource": "repo://internal/handler/episodes_test.go#L429-L506",
+          "version": "repo-lines-v1:sha256:af42c0c4cef7b91b883f93247d3d8fc5e349020de8ecfd1423e691f976ab2154:eyJzZWxlY3RlZExpbmVDb3VudCI6NzgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJkMzEzZDE1MmNhM2JmZDhmZGNjYjc3NmIwY2MwNTJmZWNhM2VjOTM4Y2VkZGEwYjg1ZTcwM2FhMWMxYjZiY2UiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjdiNDRhMTAwODAwMzQ3NGM5NDg1MTEzMDEwNzA2OTVhOTVjMDlmYjQxZTRkZjQ4YmY5MzhkMDg5YWM4ODVjZmMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVhOTk0MzAxOWJiOGIzZTg5MWJmMGIyYjUzNDQwZmE0NGMyZTcxMGMwMmI3YzQ5NDVhYzJlNGVlNTFjZTFiYzkifQ"
         }
       ]
     },
@@ -132,15 +136,19 @@
     },
     {
       "id": "claim_272df5dbc48e406eb879f4752ff428ae",
-      "statement": "ADR-021/022 安全修复新增回归测试：TestEpisodesCreateSingleRequiredFields（必填缺失 → 400 EPS0038，现需先携带 altcha）、TestEpisodesCreatorSingleLinksGate（platformLinks → 403 EPS0039）、TestRateLimitIdentifierKeyPreferredOverEmail、TestTryIncLoginAttemptsQuotaAndTOCTOU，以及 apperror_test 的 site 抓取与 5xx 日志用例。",
+      "statement": "ADR-021/022 及后续安全修复新增回归测试：TestEpisodesCreateSingleRequiredFields（必填缺失 → 400 EPS0038）、TestEpisodesCreatorSingleLinksReview（取代旧 EPS0039 门禁用例）、TestRateLimitIdentifierKeyPreferredOverEmail、TestTryIncLoginAttemptsQuotaAndTOCTOU，以及 apperror_test 的 site 抓取与 5xx 日志用例；创作者写请求不再需要 altcha 载荷。",
       "evidence": [
         {
           "resource": "repo://internal/errors/apperror_test.go#L215-L258",
           "version": "repo-lines-v1:sha256:969b1fad885addb1c6bc55f9ab374224e5a86a812f0c6b0c79a7e4a147663382:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxMzczZmQ2OTAxY2EzMWIyZmI0OGUxMGViYWFiMDM2MzM0ZDJiNzgzMDdiNTg1Y2Q4N2VmNDRmNWMxMTRmNjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImM1YTlhYjFiZWIzNzcxOTBlYzdiNDZmMzRhODgwN2RjYTc4YTFmZjNkMzc0OTI5YTYyMTRiODhiZGMzOGNjMzciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes_test.go#L727-L837",
-          "version": "repo-lines-v1:sha256:94fe3d6f6a606da6296824cea6159f9e7de5588cc4c6428c9314ac3bcc0d883f:eyJzZWxlY3RlZExpbmVDb3VudCI6MTExLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI5NWM3ZWZkYjg2OTBiYzI2OWE0ODVhMjcxNjBlZTJjNzZjMDgyMjZmOGZjYjA0MjVjMTYxZjE2ZDU5ZmQxOGZiIiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiI0MTJjYTM0NWNjZjc1YmY5YzA4MDZiY2U2OTViZThkZTgwOGI3OTk4NDI1MWE3YTU0ZDIwMmNmNjEwMWRkNDUxIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiMzI4YThjNjU4NTQzMTFmYTg4MjhmMmIxMGExNjE0N2NhM2M4MmEwZWU3YmQ5ZDkxNWQxMDg2MzAzYWY3ZjEzIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MCwiZm9sbG93aW5nQ29udGV4dEhhc2giOiJlM2IwYzQ0Mjk4ZmMxYzE0OWFmYmY0Yzg5OTZmYjkyNDI3YWU0MWU0NjQ5YjkzNGNhNDk1OTkxYjc4NTJiODU1In0"
+          "resource": "repo://internal/handler/episodes_test.go#L728-L790",
+          "version": "repo-lines-v1:sha256:fbcf67e44c58aee96d90e0e13d9031b66c8cbefa4e68ebcc74fc7c237729581a:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk1YzdlZmRiODY5MGJjMjY5YTQ4NWEyNzE2MGVlMmM3NmMwODIyNmY4ZmNiMDQyNWMxNjFmMTZkNTlmZDE4ZmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwN2RkNjdlMTY2MDA3YTFjYTM2ZjY0MDQ2NjZiODEzN2EwNDAzZjU4MmNhNjhiYTE1YTQ3MWUzZGQzNWM3ZWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIzMjhhOGM2NTg1NDMxMWZhODgyOGYyYjEwYTE2MTQ3Y2EzYzgyYTBlZTdiZDlkOTE1ZDEwODYzMDNhZjdmMTMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImY5MjQ1NjM4ZDRlYWVjMjFiOGE5M2QzOGFiNWQwOTNiMGQ1MDQ5NGJjMjU4NzFiNTI3ZGExMzE1NjU0OTM4MTYifQ"
+        },
+        {
+          "resource": "repo://internal/handler/episodes_test.go#L772-L830",
+          "version": "repo-lines-v1:sha256:bfc886b77f6770bafccd4e1d32f91e2211a8ea688c0b0a882875b64f4d4d2421:eyJzZWxlY3RlZExpbmVDb3VudCI6NTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0OGEwNGFhNjQxYjAwOTk4ZmE0ZTk0ZTAxZTJkNmNiZjM4Y2IxNWM1ZGRiNTczOTY5NTVmNTY5MDRhNTNiYWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhjZDdiNTE5MTNjM2YzZTY2ZDA4OGI5ZTgwODY2MmJiNTNkM2M1NWEyNDI5NjBhYmFhOTk1MGE5ZDNhY2Y4ZjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOTY0MDc5YzNjNWM4MTUyMGVmMzNhMmI5ZDJlMTVhMWI4NGQ3MjgwZGI4NTkwZGNkNjU3NDdlM2UwMTJhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijc4YTgzM2E3YWM4MTdhOGZiZTg3MGVjOWY5MGQ0ZmYxMDU3YzY4MDAwYWMxODEwOTNmNDUyY2YwNWRhNDFjZTQifQ"
         },
         {
           "resource": "repo://internal/middleware/ratelimit_test.go#L304-L339",
@@ -177,16 +185,6 @@
       ]
     },
     {
-      "id": "claim_a610350eb2ba46d1a0e74ab46cb1cea4",
-      "statement": "handler 集成夹具为 VerifyAltcha 注入桩函数（payload 非空即通过），因此测试里的创作者写请求必须携带 altcha 字段，否则会先拿到 400 EPS0040-EPS0042。",
-      "evidence": [
-        {
-          "resource": "repo://internal/handler/episodes_test.go#L50-L60",
-          "version": "repo-lines-v1:sha256:85bc70bc1c5bd68425cc88a2ee1084cda44f7542431d98bcd383853e9280e95e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI2ZjQ3MTIxNGVhZmQxMzUyN2UyMGI5MzJiZDQ4OGQ0MDM0NDc4Y2YxZGVlZGMyZDE3OGNiM2RmNDE1MWNiZTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5ZDM5YzM3OTQ0MTg1NzYwYWFjNjE5MTZmMzA0YzE3MzdmNDZkOGJiMTY0ZTk0NWNhZDRhMDRhYWMzYTBiNGYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjA3YWE3MGQ1NDcxNzhjYjlhMzkyZmU2YTY2ZDUxYTFhMDU1NThiOTUxNDdkNjI2NDVhMTQ0ZWU2OWVhMjE4NTciLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjIyZTkyN2U2ZDJjMDkyNjk5YmFkMTlkODAzNWI4ZTg2NDZhOTg4YmJkYWE3NjdjOTJkZDI0NGY0MDhhZTI5NzIifQ"
-        }
-      ]
-    },
-    {
       "id": "claim_ccfde5a650024d6f9878703acdcd225d",
       "statement": "ADR-026 的测试面：altcha_compat_test 锁定挑战 JSON 含 memoryCost 16384 与 parallelism 1，并覆盖过渡期旧 SHA-256 挑战仍可验证（TestAltchaLegacySHAChallengeStillVerified）与篡改 algorithm 的未知算法 fail-closed（TestAltchaUnknownAlgorithmRejected）；服务端集成测试的 solveCaptcha 改为按 ch.Parameters.Algorithm 分派 KDF（Argon2id 用 DeriveKeyArgon2id，否则 SHA），与 service.VerifyAltcha 同规则，否则它自身求解 Argon2id 挑战会失败。",
       "evidence": [
@@ -207,6 +205,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:06:18.096Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

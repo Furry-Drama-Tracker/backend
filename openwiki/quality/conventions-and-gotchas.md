@@ -46,15 +46,15 @@ sources:
     resource: repo://internal/service/auth_service.go
   - id: openwiki-source-3f2309f0c3b4e4f8068472e9
     resource: repo://internal/service/register.go
-generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:06:18.096Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 约定与有意保留的怪癖
 
-本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼：站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。ADR-023（移除 SVG 图标包与 `/api/icons` 子域，主题收敛为单壁纸槽，前端图标改用 Font Awesome）、ADR-024（三处轮子换现成件：fieldcrypto AES-256-GCM fail-closed、UA 解析、调度换 `robfig/cron/v3`）、ADR-025（UA 解析改用 mileusna，新增 `fieldcrypto_gcm_v1` 启动迁移把存量 `enc:` CBC 重加密为 `enc2:` GCM，运行时不再支持 CBC）、ADR-026（Altcha PoW 从 SHA-256 切 Argon2id：cost 1 / memoryCost 16384 / parallelism 1 / counter=0 确定性派生，验证按 `algorithm` 分派 KDF 并保留 SHA 兼容过渡期在途挑战，部署顺序先前端后后端）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
+本项目刻意保留旧实现的行为。若干看起来像缺陷的地方其实是兼容契约。经验法则是：任何会改变 HTTP 响应、状态码、message key、限流 key 或存储格式的改动都是行为变更，需要明确决策。固定文案同样属于契约；最近新增的例子是集数称呼：站内通知、Push、邮件、RSS 与更新日历统一经 `episodeRefText`（`internal/handler/episodes.go`）输出，避免各处各自拼「第N集」。近期决策见 `docs/decisions.md`：ADR-013（客户端 IP 统一走 gin `c.ClientIP()`，代理标头信任策略可配置）、ADR-014（2FA 加固：enable 不降级 / 备份码哈希 / TOTP 一次性消费）、ADR-015（refresh 独立限流 + 并发宽限放宽到 2 分钟）、ADR-016（认证排障：会话墓碑 + authevents + cmd/diag）、ADR-017（IP 地域解析默认禁用）、ADR-018（IP 地域数据源切换纯真：云市场 API + czdb 离线库可切换/兜底）、ADR-019（认证链路安全加固：注销定点写 / 设备令牌 / 原子限流键 / 码位防覆盖 / 2FA 无凭据恢复）、ADR-020（`users.email` 成为可选字段，email_1 稀疏唯一迁移，任何写路径不得写 `email:""`）、ADR-021（CreateSingle 必填缺失 500→400 `EPS0038`；errors 包导出 `CallerSite`/新增 `Abort500SiteC` 并修正 skip 自指，5xx 日志 site 指向真实调用点）、ADR-022（OpenVuln 审计七项修复：登录/2FA 锁定预算前置占用 `TryIncLoginAttempts`、限流键绑定 `identifier`、创作者版本回滚强制回 pending、approve `expectedUpdatedAt` 内容绑定 409 `REV0007`、创作者单集 `platformLinks` 门禁 403 `EPS0039`、生产 trust-all 代理标头启动告警与 `deploy/nginx.conf.example` 部署加固）。ADR-023（移除 SVG 图标包与 `/api/icons` 子域，主题收敛为单壁纸槽，前端图标改用 Font Awesome）、ADR-024（三处轮子换现成件：fieldcrypto AES-256-GCM fail-closed、UA 解析、调度换 `robfig/cron/v3`）、ADR-025（UA 解析改用 mileusna，新增 `fieldcrypto_gcm_v1` 启动迁移把存量 `enc:` CBC 重加密为 `enc2:` GCM，运行时不再支持 CBC）、ADR-026（Altcha PoW 从 SHA-256 切 Argon2id：cost 1 / memoryCost 16384 / parallelism 1 / counter=0 确定性派生，验证按 `algorithm` 分派 KDF 并保留 SHA 兼容过渡期在途挑战，部署顺序先前端后后端）、ADR-027（剧集写路由移除 Altcha 门禁，EPS0040-0042 下线；旧客户端多带的 `altcha` 被忽略，追更滥用面由邮件去重与全局限流约束）、ADR-028（创作者单集播放链接与封面改按 revision 审核，取代 ADR-022 的 `EPS0039` 硬门禁；公开详情/追更只用已公开链接，管理详情用 `manage=1`，管理员按 revision 决策、过期 409 `REV0008`）。用户系统重构（UID + 用户名折叠登录、角色化 2FA、Passkey、useradmin CLI）落地在 b8fc8b0。模块路径已迁移至 `github.com/Furry-Drama-Tracker/backend`，全部导入路径与文档同步更新。
 
 ## 编码规则
 
@@ -123,14 +123,18 @@ verified:
 | 登录/2FA 失败配额前置占用（TryIncLoginAttempts），正确密码签发 2FA 挑战也计入名额 | 并发下「读快照→校验→事后计数」使猜测预算随并发数膨胀（TOCTOU）；「签发前不清零」契约延伸 | 连续 5 次只签发挑战不完成 2FA 触发 30 分钟瞬态锁；正常单次登录的成功路径经 `ResetLoginAttempts` 清除；2FA 失败响应由「第 5 次起 423」变为「名额占满时 423」，对外错误码 DEV0016/DEV0017 未变（ADR-022） |
 | 创作者版本回滚强制回 pending（剥审核态字段） | 快照逐字 `$set` 会把已拒绝下架的剧集翻回 approved 或复活 pendingChanges（CWE-863） | creator 回滚剥除 reviewNote/reviewedBy/reviewedAt/pendingChanges/hasPendingChanges/pendingChangeSummary 并置 `reviewStatus=pending`；admin/superadmin 回滚保持原语义（ADR-022） |
 | `PUT /review/approve/:id` 支持 `expectedUpdatedAt` 内容绑定（可选，缺省跳过） | 管理员查看后、审批前创作者改写正式字段或整体替换 pendingChanges 的 TOCTOU（CWE-367） | 提供且与当前 `updatedAt` 毫秒值不符 → 409 `REV0007` 强制重新查看；0/缺省向后兼容，前端接入后应必传（ADR-022） |
-| 创作者单集 `platformLinks` 门禁（403 `EPS0039`） | 单集集合无审核字段，创作者写入的链接会绕过审核直接公开并随追更通知/邮件广播（CWE-863） | `CreateSingle`/`UpdateSingle` 对 creator 且携带非空 platformLinks 拒绝；空对象/缺省不影响清空语义；编号/标题/排期与管理员操作不受限（ADR-022） |
+| 创作者单集链接/封面按 revision 审核（取代 `EPS0039` 硬门禁） | 单集集合没有 `pendingChanges` 等价物，但硬拒绝会让创作者无法提交任何链接；改为草稿化既保留审核闸门又不阻断编辑（ADR-028） | 创作者提交非空 `platformLinks`/`coverImage` 时存入 `linkReview` 草稿，公开详情与追更只用已公开值；管理员按 `revision` 决策，版本过期 409 `REV0008`；`EPS0039` 已删除 |
+| 集号严格校验且创建时按号唯一 | 历史 `toInt` 把 `1.9`/空串/`abc` 变成 1 或 0 静默入库，出现「第 0 集」和重复第 1 集（审计 FDT-06/07）；集号是详情页唯一排序键，同号（哪怕标签不同）顺序不确定 | `parseEpisodeNumber` 只接受整数或纯数字字符串且 1..100000，创建非法 400 `EPS0045`、更新非法 400 `EPS0047`、创建重复 409 `EPS0046`；**更新路径故意不查重**，因为后台拖拽排序会并发重排全部集号，中途必然出现同号 |
+| 审核含附加视频时需 `mediaReview: true` | 花絮/预告是独立于正片编号的媒体面，管理员必须在更新过的审核页确认（审计配套） | `pendingChanges` 含 `extraVideos` 或线上已有非空 `extraVideos` 而未带该标志时，approve 返回 409 `REV0010`；单集封面审核同样要求该标志 |
+| 剧集写路由不再要求 Altcha（ADR-027） | 三条路由位于登录、creator 保护与 CSRF 之后，PoW 边际收益有限；且门禁误伤只发 `episodeNumber`/`episodeLabel` 的拖拽排序保存，恒 400 `EPS0040` | `EPS0040`-`EPS0042` 成为永久空洞；旧客户端多带的 `altcha` 被忽略；追更广播仍受 1 小时邮件去重与全局限流约束 |
+| 未开 2FA 的管理员会话按精确路径白名单放行 | 旧实现放行 GET 与含 `2fa`/`logout`/`verify` 的路径，未开 2FA 的超管仍能读取用户列表、导出全库备份（审计 FDT-02） | `twoFactorSetupAllowlist` 精确匹配 7 条路径 + `/api/2fa/*`，读写一视同仁地拦截，403 `AUT0109` |
 | `CreateSingle` 必填缺失返回 400 `EPS0038` | 与同文件 `Create`（EPS0020）契约对齐；历史为 500 catch-all（ADR-021） | `title` 为空或 `episodeNumber` 字段缺失时聚合 mongoose 风格消息；`episodeNumber` 仍只校验字段存在性 |
 | 非对象 JSON 请求体（数组/标量）→ 400 SYS0002 | 旧行为静默丢弃、handler 读零值后表现为误导性业务错误 | API 请求体必须是 JSON 对象；JSON 语法错误仍是 `BDP0003`（encoding/json 原文） |
 | 任何写路径不得写 `users.email:""` | email 是可选字段（ADR-020）：空串是"字段存在"，稀疏唯一索引 email_1 仍对其计唯一性 | 无邮箱 = 文档缺省该字段；存量空串/null 由 `email_unique_sparse_v1` 迁移清理；API 输出缺省为 `""` 由前端按空值展示 |
 | `enc:`（AES-CBC）前缀不再可解密，遇之报错 | ADR-025：存量由 `fieldcrypto_gcm_v1` 一次性重加密为 `enc2:`，运行时保留 CBC 双前缀分派的长期成本大于迁移成本 | 迁移遗漏或失败即 fail-closed 暴露（2FA 相关返回 500 `TFA0018`-`TFA0020`/`DEV0018`），不会被静默当成空 secret；`decryptLegacyCBC` 只存在于 migrate 包 |
 | Altcha 挑战的 `cost`/`memoryCost`/`parallelism` 是前后端共享的固定契约 | ADR-026：Argon2id 的 KDF 参数必须两端一致才能验签；Go 库缺省 64 MiB、widget 缺省 16 MiB，不显式下发就错位 | 挑战 JSON 必须含 `"memoryCost":16384` 与 `"parallelism":1`（测试已锁定）；改任何一项都会让所有带校验位的表单验证恒失败，而错误只是「验证码错误或已过期」，看不出根因 |
 | 字段加密对无前缀输入按明文透传 | 历史明文数据兜底，避免上线即读不出 | 无前缀既是「未加密」也是「解密结果」，因此不能靠前缀判断数据是否加密过 |
-| 删除代码会留下永久的错误码空洞 | 注册表按 HEAD 扫描，取号规则是「当前最大序号 + 1」，号码不回收 | `ICN0001`-`ICN0016` 与 `THM0015`/`THM0025`/`THM0076`/`THM0077` 已不存在但不会被复用；无法从号码推断功能是否还在 |
+| 删除代码会留下永久的错误码空洞 | 注册表按 HEAD 扫描，取号规则是「当前最大序号 + 1」，号码不回收 | `ICN0001`-`ICN0016`、`THM0015`/`THM0025`/`THM0076`/`THM0077` 与 `EPS0039`-`EPS0042` 已不存在但不会被复用；当前注册表 753 条/40 前缀，下一个 EPS 码是 `EPS0048`；无法从号码推断功能是否还在 |
 | otpauth secret 展示格式是 RFC 4648 Base32，内部存储保持标准 base64 | otpauth:// 规范要求 Base32（无填充大写），既有密文是 base64 | `/2fa/enable` 同时返回 `secret`（base64，既有字段）与 `secretBase32`（工具识别用）；两格式勿混改 |
 | 验证码签发走 `Mint`/`SetFresh`，不覆盖未过期同码条目 | 六位码是全用户共享命名空间，静默覆盖会把攻击者已知的 code 解析到别的账号（ADR-019） | 原地写回（尝试计数）仍走 `Set`；Mint 连续 100 次冲突回退 `Set` 保可用性 |
 | 已知设备判定只比对 fdt-device cookie ↔ 会话 deviceTokenHash | User-Agent 客户端完全可控、可枚举重放（CWE-290，ADR-019） | 旧会话无 deviceTokenHash 时不匹配（fail-closed），下次登录多收一封新设备提醒邮件，属一次性预期摩擦 |

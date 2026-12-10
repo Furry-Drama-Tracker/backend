@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d19491e1c2ff967ddf27fd70b02e2d39249b1da561e57a5ce36614552e601dbe",
+  "pageVersion": "sha256:b91b87f9cf5654e900a6a73b7ee654f0587ac31ead401c7034f1c05b99dc4431",
   "claims": [
     {
       "id": "claim_c845bf9476c04bc59d141d6f5c00fd02",
@@ -31,11 +31,11 @@
       "statement": "The service layer is auth-specific: content, CMS, and admin handlers access repositories directly, and the auth middleware also queries repositories without an intervening service.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L154-L334",
+          "resource": "repo://internal/handler/episodes.go#L151-L331",
           "version": "repo-lines-v1:sha256:301507520e5cd5a744453c0360a6ff7eddbe3a47299eb7243d457f6aebbe77e8:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgxLCJmaXJzdFNlbGVjdGVkTGluZUhhc2giOiI3ZWJkY2VlMjA4MWZlMDBmMTMxMTYxZDdjYmJlYWYyNTUxNmJlNWY2MjA3NzIwNjAxYTAyYmZjNzBjMGMwNGU0IiwibGFzdFNlbGVjdGVkTGluZUhhc2giOiIwOWZhNTlhMGE5NjE0NjY2ZGVhYWNkMjY0OGM1ZWU1MjUwNDY1NjJhN2JjYjBlZTljNWJjZjRjZGE0YjIzNTkyIiwicHJlY2VkaW5nQ29udGV4dExpbmVDb3VudCI6MywicHJlY2VkaW5nQ29udGV4dEhhc2giOiJiYWYyZjAwNGIyMmU0ZDZmOTZkZjhkNzNkODAxZDVhZjAxNjlkOTNmNzk4MTFiNzQ0ZTdlZTliNDE1ZGQ1NTNjIiwiZm9sbG93aW5nQ29udGV4dExpbmVDb3VudCI6MywiZm9sbG93aW5nQ29udGV4dEhhc2giOiI2NmNkMDM4NmE0MTJhYThmOTU4MjhkZTBmYzY5MTgwOGNkMTg5ODIzMTdhOWViNTY2YTM5OGQ2OGQ1ZTg1OGI3In0"
         },
         {
-          "resource": "repo://internal/middleware/auth.go#L45-L134",
+          "resource": "repo://internal/middleware/auth.go#L46-L135",
           "version": "repo-lines-v1:sha256:4fbde0511870e3b28f9f828d3d6b36c55fdf3ed3efb021a7ac79bb5dbf83e0ec:eyJzZWxlY3RlZExpbmVDb3VudCI6OTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlMjVkMTdmYTFmMTE4YmM3NGEzNGNkZjdhMzA3YzVhMTcyYjMyZDM5MjMxZGY0NDYyNGRkNzA2N2YyOTkzMDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImNhZWEyMTgzYTk2OGJjZjgyY2NkY2YxOGRkYWZjYWNjYWIwZjM1OTY3NmUyOWVjOTY5ZGIxYmU5MDE5N2ZhMmYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMzJkZDdiNDQ4OWU5MzBhNTVjNmUwNGIyZjBkMzgyMDE2ZDgxMDA3MzU2YmM4OTE0NzY3MDYwMzJlOWMyMGQifQ"
         },
         {
@@ -113,6 +113,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

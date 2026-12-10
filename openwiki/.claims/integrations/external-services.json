@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7ee9dc51659e9dc7fe7dfae1efea7aa9c874b83234d05810e9eee6dba154f54e",
+  "pageVersion": "sha256:bfc23d1a57ec2269f9d8a15bfcccb885aac21ef5be19d15a56ead8ccc0c8e7e0",
   "claims": [
     {
       "id": "claim_9d5c0f9d432440f1b13cc0b99d629064",
@@ -152,12 +152,8 @@
     },
     {
       "id": "claim_edd31de3e6d246b089b99ce86ed60f26",
-      "statement": "2026-11 起 Altcha 除了认证域与友链申请，还覆盖反馈（FBK0014）、举报（RPT0007）与三条触发追更广播的创作者剧集写路由（EPS0040/0041/0042），均由注入的 VerifyAltcha 在 handler 内校验，消息统一为「验证码错误或已过期」。",
+      "statement": "Altcha 覆盖认证域、友链申请、反馈（FBK0014）与举报（RPT0007），由 register_routes 注入的 VerifyAltcha 在 handler 内校验；三条创作者剧集写路由的门禁已随 ADR-027 移除，EPS0040-EPS0042 成为空洞，追更滥用面改由 emailNotifyCooldown 与全局限流约束。",
       "evidence": [
-        {
-          "resource": "repo://internal/handler/episodes.go#L699-L706",
-          "version": "repo-lines-v1:sha256:a19978e53c069aae22c8fe4ad62d1b6fe584ff2cd1b5878abfdc7a9131a23753:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMzJhZWJlOTc2ZWQ2YTU5ODQ0OGViYTAwNDY3ZTViY2FlMWE0ZGJlZjExNWU4ZTIwYzZmMTI0NDU3M2Y3MGQyYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzJhMWM4NWE0YzVkNmQ1ZDM0MTUyYjk1ZjJjZmI3MzY2MmFlN2MzM2VmNThjNmEzMmUxY2YxYTg3M2FjMDk4ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMzc5NmU5YzRiYmM3ZjNmYmI2OWMxYjdlMjMxZGUyZDRkMmJmYjk0ODU5YjU5OGUzNTI0ODdkZDA5Y2ZlNmU5MyJ9"
-        },
         {
           "resource": "repo://internal/handler/feedback.go#L100-L110",
           "version": "repo-lines-v1:sha256:e2174865c6e5a68f5657f619eceeb42efa00b48522d8d7749337a2325793ccac:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZlZjBhYjAyODFjODA2ODIyY2E5NWZhZjJlNzJkNDNiYzFiMjdmOTYzNTY4YWZlYTgyZjkwNDQ4ZTY4M2I2NmMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3NDg1ZmU3ZjRiNWY0ZmQ3YzE0Njk3YjA0MjFiMmUyOGQzMGU2NmM1MDdjNmQxNzI2OGM4YTJkYjU0ZmFjNTMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhmOTU5ZmY2YzJlZTdlM2EwNGEyOWZhNDg2YmU5ZjlkMjUwYzEyODdhN2U1Mzc5YTdhNGIyYTNjYTE0NjljYTEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImVjMWZiMmI1Njc1ZmMwY2IwNDk3MzQzYjdkZjViMWMxYTczZWVhOTZjMWFhYzZlMDJmNzBiZTJmMzY3ZjQzNGYifQ"
@@ -169,12 +165,16 @@
         {
           "resource": "repo://internal/handler/reports.go#L86-L91",
           "version": "repo-lines-v1:sha256:06647ec3ecee9f983e8699ae43dcf6cd530258307b2524b77715b7f28ea5b55e:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDkyZGNhMzJmYjJiNThlM2IxZDgzYmZjYjhkNGU3NzQzMzFkNmNmZDdkZDBlMTEwOTYyNGIyNzY1OWQzODY0MCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTU0MTg3MjFmOTdmM2Y3MjBlYzVhNWQ2OTAxY2Y5NzYzZDI3NmNjNmZkNGRkOTAzMGQ0OWIxNDliYTM3YzJjOSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTZhZGNmNzkwNzQwMTI0M2M5NGM3NTI3MmNkYzlkODBjOTMwNmM2M2M5MjNkNjA4ZTFiNDExZTUyN2JkYmJiYiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWVmYjkzMWUwZmQzOTU3OGQ1MzljNGM1MWM1NGZjNDJjOGVhZWEwOTRjYzBhOWFlY2JmN2Y1MzZmNmFjZmFhYyJ9"
+        },
+        {
+          "resource": "repo://internal/server/register_routes.go#L138-L140",
+          "version": "repo-lines-v1:sha256:e61838b0688c69a16f575a192cbee30762d43f4ed4cda2271a6a5ba28350347d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhOWI1ZTkwMTljOGRiODc4M2VjOWMzZmViYjBhMmM5ODYyZjYxYTA1YzMwOGZlODk1ZTRhOWJlZDAzZWRiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5YzBhOTk4NDFiOTViNWU4ODM3YTE2OWY2MDY1MDcxODYyZWYzM2ZiMzlhZWJkMTJiMDQxMGMxMTc0MGQ2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA4Y2UzNGQwZDlhNWZlYmYzOGZkN2YxNzJhOTQ2NjcxYjZlMGZlZjJmOTJmYTVjODgzY2QwZTEzZTNmYTQ2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDYzYzE2NzJlNDViODhmMDc0MjY0ZjJhNDNkMzY1MjA2YTk2NmJiNDBmZDc5YmQ2MDQ0ZTZjNDdkYjBlODA0YSJ9"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:06:18.096Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

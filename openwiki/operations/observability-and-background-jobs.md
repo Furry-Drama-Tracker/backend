@@ -40,10 +40,10 @@ sources:
     resource: repo://internal/service/password.go
   - id: openwiki-source-27784338c57fd749bd43470e
     resource: repo://internal/service/refresh.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 可观测性与后台任务
@@ -109,7 +109,7 @@ Gin 在开发环境使用 debug 模式，生产环境使用 release 模式。因
 - 邮箱变更与账号注销申请/取消；
 - 用户名改名（`LOGIN_NAME_CHANGED`）；
 - 角色降级自动关闭 2FA（`ROLE_DOWNGRADE_2FA_OFF`，仅当目标账号开启了 2FA）；
-- 备份导入（`数据恢复`）。
+- 备份导入（`数据恢复`，由 `logImportAudit` 写审计，失败静默）。导入按 handler 与 repository 两份同步的固定字段白名单清洗，2026-12 起 `episodes` 白名单含 `extraVideos`、`singleepisodes` 含 `coverImage`；白名单变化不改变审计条目本身。
 
 审计写入是尽力而为的，部分路径异步。其余日常管理变更（创建或删除账号、普通角色变更、创作者主页通过、公告、审核决定）仍**不会**写审计条目。因此审计日志是认证与数据导入轨迹，不是完整的管理轨迹。
 

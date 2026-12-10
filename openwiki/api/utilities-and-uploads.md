@@ -20,6 +20,8 @@ sources:
     resource: repo://internal/middleware/bodyparse.go
   - id: openwiki-source-4b411986ff37b5fb340aff2a
     resource: repo://internal/pagination/paginate.go
+  - id: openwiki-source-173a70940596e74d32066fb7
+    resource: repo://internal/repository/backup.go
   - id: openwiki-source-41a2783aa92ed53b4752ea41
     resource: repo://internal/repository/loginname_reservation.go
   - id: openwiki-source-7106c8455bb73d12832c8523
@@ -28,10 +30,10 @@ sources:
     resource: repo://internal/service/loginname.go
   - id: openwiki-source-62a9837f2b45c92ae81ca775
     resource: repo://internal/upload/upload.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 上传、RSS、翻译、备份与分页
@@ -130,7 +132,7 @@ handler 把 `UploadError` 代码翻译为固定用户消息：超限返回 400 �
 
 - 序列化数据最多 50 MB，按 UTF-16 码元计算，匹配旧实现的 JavaScript 字符串长度。
 - 只处理白名单集合，其他集合报告为 `skipped: not allowed`。
-- 每个集合在插入前按固定字段白名单清洗，白名单之外的字段会被丢弃。
+- 每个集合在插入前按固定字段白名单清洗，白名单之外的字段会被丢弃。`episodes` 的白名单含 `extraVideos`，`singleepisodes` 的白名单含 `coverImage`（2026-12 随单集封面与附加视频功能补入）；handler 与 repository 各维护一份相同的白名单，新增字段须两处同步。
 - 每个集合最多 10000 个文档，超出会被跳过并提示。
 - `overwrite` 为真时，每个集合在事务内整体替换（先删全部再无序插入）；否则追加。
 - 结果按集合报告插入数或错误/跳过字符串，并写入一条 `数据恢复` 审计记录。

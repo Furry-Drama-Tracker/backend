@@ -22,10 +22,10 @@ sources:
     resource: repo://internal/middleware/optional_auth.go
   - id: openwiki-source-7106c8455bb73d12832c8523
     resource: repo://internal/server/app.go
-generated: { by: "zcode", at: "2026-11-16T17:33:30.305Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 鉴权中间件与角色
@@ -63,7 +63,7 @@ verified:
 
 会话检查失败时，`Protect` 还会通过 `Rec` 记录一条 `session_revoked` 认证诊断事件：`reason` 取会话文档的 `revokeReason`（记录它为何被吊销），`detail` 区分"session lookup failed"（查询失败）与"session user mismatch"（会话不属于该用户），并带 IP、UA 与路径，是"用户莫名掉登录"排障的核心证据。响应本身不变，仍是 401 `auth.invalidToken`。
 
-角色检查之后还有一道 **force2FASetup 策略门禁**：admin/superadmin 角色且未开启 2FA 时，非 GET 写操作被拦截（放行 GET、含 `2fa`/`logout`/`verify` 的路径），返回 403 与 `{"force2FASetup": true}`（错误码 `AUT0109`，message「管理员账号必须开启两步验证后才能继续操作」），把账号锁定在 2FA 设置流程中。这是服务端对「管理员强制 2FA」的执行点（前端仅呈现阻断页），白名单模式与 `RequireEmailChanged` 一致。
+角色检查之后还有一道 **force2FASetup 策略门禁**：admin/superadmin 角色且未开启 2FA 时，只放行精确路径白名单 `twoFactorSetupAllowlist`（`/api/auth/me`、`/api/auth/logout`、`/api/auth/verify-email`、`/api/auth/resend-verification`、`/api/csrf-token`、`/api/health`、`/api/ping`，去尾部斜杠后精确匹配）与 `/api/2fa` 及其子路径，其余请求一律拦截（读写一视同仁），返回 403 与 `{"force2FASetup": true}`（错误码 `AUT0109`，message「管理员账号必须开启两步验证后才能继续操作」），把账号锁定在 2FA 设置流程中。这是服务端对「管理员强制 2FA」的执行点（前端仅呈现阻断页），白名单模式与 `RequireEmailChanged` 一致。此前按 HTTP 方法放行 GET、并模糊匹配含 `2fa`/`logout`/`verify` 的路径，导致未开 2FA 的超管仍能读取用户列表、导出全库备份（审计 FDT-02）；现在 GET 不再天然放行，敏感读取与写入同等危险。
 
 419 不是标准 HTTP 状态，但它是前端调用 `/api/auth/refresh` 的信号。
 

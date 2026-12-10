@@ -4,6 +4,8 @@ title: 测试策略
 description: Go 单元与集成测试套件、MongoDB 依赖、两种应用夹具模式、带 CSRF 与 cookie 的 HTTP 辅助工具、认证与加密/调度/判重链路的覆盖变化，以及仍存在的缺口。
 tags: [testing, go-test, integration, mongodb, regression]
 sources:
+  - id: openwiki-source-4d1d392666be6dfdd7a91a2e
+    resource: repo://.github/workflows/release.yml
   - id: openwiki-source-193053215eb2d471ac4f675e
     resource: repo://docs/contributing.md
   - id: openwiki-source-3a913f0617ce5050cec34673
@@ -44,15 +46,15 @@ sources:
     resource: repo://internal/service/altcha_compat_test.go
   - id: openwiki-source-012f2c78e3b1446dfc35803f
     resource: repo://Makefile
-generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:06:18.096Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 测试策略
 
-仓库没有专门测试运行器或框架，只使用标准 `go test`。47 个 `_test.go` 文件中共有 271 个测试函数。大多数行为要么通过小型 Gin 路由的聚焦单元测试验证，要么通过基于真实 MongoDB 装配真实应用的 HTTP 集成测试验证。
+仓库没有专门测试运行器或框架，只使用标准 `go test`。47 个 `_test.go` 文件中共有 275 个测试函数。大多数行为要么通过小型 Gin 路由的聚焦单元测试验证，要么通过基于真实 MongoDB 装配真实应用的 HTTP 集成测试验证。
 
 ## 前置条件与命令
 
@@ -64,7 +66,7 @@ go vet ./...
 go build ./...
 ```
 
-CI 只构建不测试：`.github/workflows/release.yml` 在每次推送时做 8 目标交叉构建并滚动发布（见部署页面），不运行测试套件。因此 `go test ./...` 仍是记录在案的本地行为回归闸门，贡献指南要求在影响 HTTP 行为的改动后运行它，外加 `go vet` 与构建。
+CI 在每次推送时先跑 `test` 门禁：`go vet ./...` 与 `go test -count=1 ./...`（`-count=1` 禁用测试缓存），集成测试所需 mongod 由 `mongo:8` service 容器提供；`build` 通过 `needs: test` 依赖它，再做 8 目标交叉构建与滚动 Release（见部署页面）。因此二进制只能从通过测试的代码产生，本地 `go test ./...` 仍是贡献指南要求的行为回归闸门，外加 `go vet` 与构建。
 
 需要 MongoDB 的测试连接 `mongodb://127.0.0.1:27017`；不可用时失败而不是跳过。不访问数据库的单元测试可以单独运行，但通常以 `./...` 调用，因此本地 `mongod` 是整套测试的实际基线。
 
@@ -115,7 +117,7 @@ CI 只构建不测试：`.github/workflows/release.yml` 在每次推送时做 8 
 
 ADR-021/022 安全修复（快照 0bfa8b2 之后，2026-11）新增的测试面：
 
-- `internal/handler/episodes_test.go`：`TestEpisodesCreateSingleRequiredFields`（title/episodeNumber 缺失 → 400 `EPS0038`，替代旧 500 catch-all）、`TestEpisodesCreatorSingleLinksGate`（创作者提交非空 `platformLinks` → 403 `EPS0039`，空对象/管理员不受限）。
+- `internal/handler/episodes_test.go`：`TestEpisodesCreateSingleRequiredFields`（title/episodeNumber 缺失 → 400 `EPS0038`，替代旧 500 catch-all）、`TestEpisodesCreatorSingleLinksReview`（创作者提交链接/封面进入 `linkReview` 审核流程，旧 `EPS0039` 硬门禁已删除）。
 - `internal/middleware/ratelimit_test.go`：`TestRateLimitIdentifierKeyPreferredOverEmail`，identifier 与 email 同时携带时按 identifier 取键，与 email 键不共享桶。
 - `internal/repository/user_test.go`：`TestTryIncLoginAttemptsQuotaAndTOCTOU`（见上文仓储级测试）。
 - `internal/errors/apperror_test.go`：`TestCallerSiteSkip`/`TestCallerSiteSeesThroughWrapper`（site 抓取 skip 语义与穿透包装）与 `TestAbort500SiteC5xxLog`（`Abort500SiteC` 的 5xx 日志 site 为显式传入的真实调用点）。
@@ -127,7 +129,7 @@ ADR-023/024/025（2026-11）带来的测试面变化：
 - `internal/cron/cron_test.go` 断言 `newCron` 注册三条任务及非法 spec 时 `mustAdd` panic，调度从手写 Timer 换成 `robfig/cron/v3` 后，spec 是编译期常量，写错必须在启动期暴露。
 - `internal/migrate/migrate_test.go` 新增 `TestMigrateFieldCryptoGCM`（`enc:` → `enc2:` 且标记幂等）与 `TestMigrateFieldCryptoGCMBadData`（密文损坏时报错而非静默跳过）。
 - `internal/handler/feedback_dedup_test.go` 直接测 `contentDedup.First` 的窗口语义：首次通过、窗口内重复被拒且**不刷新时间戳**、不同 key 独立、窗口过期后可再次通过（用 20ms 窗口避免 sleep 过久）。
-- 剧集 handler 测试的夹具改为注入桩验证器 `func(payload, _ string) bool { return payload != "" }`，因此所有创作者写请求（`POST /episodes/:id/episodes`、`PUT /episodes/single/:id`、`PUT /episodes/:id`）都必须带 `"altcha": "test"`，否则会拿到 400 `EPS0040`-`EPS0042` 而不是被测行为。
+- 剧集 handler 测试夹具 `episodesTestApp` 只装配领域路由与最小中间件；`NewEpisodes` 不再注入 Altcha 验证器，创作者写请求无需携带 `altcha`（ADR-027）。ADR-028 相关回归由 `TestEpisodesCreatorSingleLinksReview` 与 `TestEpisodeMediaReview` 覆盖：前者验证链接/封面进入草稿审核与按 revision 决策，后者验证附带视频/封面需 `mediaReview` 与审核门槛、集号校验（`EPS0045`-`EPS0047`）及公开/管理详情的字段差异。
 
 ## 夹具模式
 

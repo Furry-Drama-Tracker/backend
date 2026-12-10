@@ -20,6 +20,8 @@ sources:
     resource: repo://internal/handler/twofactor.go
   - id: openwiki-source-98ac6fe2e30d23a1386f80db
     resource: repo://internal/handler/users.go
+  - id: openwiki-source-a759557a449edc99daccb392
+    resource: repo://internal/middleware/auth.go
   - id: openwiki-source-b5df54b08f2ac1045e8ab7c9
     resource: repo://internal/repository/session.go
   - id: openwiki-source-2f0a9f6450f4986a4c7d8914
@@ -38,10 +40,10 @@ sources:
     resource: repo://internal/service/passkey.go
   - id: openwiki-source-ca7fc5574740b07d87bb29b5
     resource: repo://internal/service/password.go
-generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:06:18.096Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 账号安全能力
@@ -70,8 +72,7 @@ Altcha 的 proof-of-work 从「SHA-256 迭代 10000 次」换成了「Argon2id �
 
 - **内存困难**：每次求解都要占 16 MiB，GPU/ASIC 的并行优势被显存带宽卡住，单次成本远高于同算力的 SHA 迭代；
 - **恰好一次**：`counter=0` 让求解方无需循环尝试，服务端只做一次 KDF 验证，避免「客户端烧 CPU、服务端也烧 CPU」的双向成本；
-<!-- openwiki: broken internal link [../architecture/boot-and-providers.md] file "../architecture/boot-and-providers.md" does not exist. Fix the href or restore the target, then delete this comment. -->
-- **老设备可用**：走纯 WASM，不依赖 `crypto.subtle`，所以非 HTTPS 上下文（内网 IP 直连）与缺 WebCrypto 的老浏览器也能求解；前端注册 worker 的方式见[启动链](../architecture/boot-and-providers.md)。
+- **老设备可用**：走纯 WASM，不依赖 `crypto.subtle`，所以非 HTTPS 上下文（内网 IP 直连）与缺 WebCrypto 的老浏览器也能求解；挑战与校验参数的完整说明见[外部服务](../integrations/external-services.md)。
 
 两条**必须记住的契约**：`cost`/`memoryCost`/`parallelism` 是前后端共享的固定参数，改任何一项都会让另一端的 KDF 结果错位、验证恒失败；`memoryCost` 必须显式携带，因为 Go 库缺省 64 MiB 而前端 widget 缺省 16 MiB，靠默认值就是错位。验证侧按挑战里的 `algorithm` 分派 KDF，保留 SHA 分支只是为了发布过渡期（≤5 分钟）内仍在途的旧挑战，未知算法一律 fail-closed。
 
@@ -96,7 +97,7 @@ Altcha 的 proof-of-work 从「SHA-256 迭代 10000 次」换成了「Argon2id �
 
 - **普通用户禁开**：`POST /2fa/enable` 与 `POST /2fa/verify-enable` 对 `role=user` 直接 403「普通用户不可开启两步验证」（`TFA0001`/`TFA0006`）；
 - **enable 需密码再认证（2026-11）**：2FA 注册是植入持久凭据（TOTP secret + 10 个备份码且响应明文下发），被窃会话若能植入自有第二因素，将获得跨密码轮换存续、所有者无法自助移除的持久凭据。因此 `/2fa/enable` 要求请求体携带 `currentPassword`，经 `reauthPassword`（复用 Passkey 注册/删除的 `PAS0016`/`PAS0017` 提示交互）校验后才继续；`/2fa/enable` 同时已补入 `TwoFactorSpec` 限流挂载（此前缺项导致该端点实际只剩全局 300/min 兜底）；
-- **管理员强制**：admin/superadmin 必须开启 2FA，登录/refresh/`/me` 响应携带 `force2FASetup` 标记，前端拦截强制设置流程；同时 `POST /2fa/disable` 对 admin/superadmin 返回 403「管理员账号强制开启两步验证，不可自行关闭」。管理员丢失验证器被锁在强制设置流程外时，只能用 `cmd/useradmin clear-2fa` 带外恢复（清 2FA + 吊销全部会话，重新走强制设置）；
+- **管理员强制**：admin/superadmin 必须开启 2FA，登录/refresh/`/me` 响应携带 `force2FASetup` 标记，前端拦截强制设置流程；服务端由 `force2FASetup` 门禁执行：未开 2FA 的这类会话只放行精确白名单路径（`/api/auth/me`、`logout`、`verify-email`、`resend-verification`、`/api/csrf-token`、`/api/health`、`/api/ping`）与 `/api/2fa/*`，其余请求读写一视同仁地返回 403（审计 FDT-02，此前按 GET 放行曾让未开 2FA 的超管读取用户列表、导出全库备份）。同时 `POST /2fa/disable` 对 admin/superadmin 返回 403「管理员账号强制开启两步验证，不可自行关闭」。管理员丢失验证器被锁在强制设置流程外时，只能用 `cmd/useradmin clear-2fa` 带外恢复（清 2FA + 吊销全部会话，重新走强制设置）；
 - **降级联动**：后台 `UpdateRole` 把开启 2FA 的账号降级为 `user` 时自动关闭 2FA、吊销全部会话并写 `ROLE_DOWNGRADE_2FA_OFF` 审计（见管理与审核 API 页）。
 
 ## 双因素认证（TOTP / 备份码 / 邮箱 OTP）

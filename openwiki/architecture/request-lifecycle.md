@@ -28,10 +28,10 @@ sources:
     resource: repo://internal/server/register_routes.go
   - id: openwiki-source-f7acf9d278285ec2e6b81113
     resource: repo://internal/service/auth_service.go
-generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:06:18.096Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 请求生命周期与中间件管线
@@ -167,9 +167,9 @@ panic 恢复用 `gin.CustomRecovery` 替换了 gin 默认的纯文本 500（后�
 
 ### 人机校验（Altcha）不在管线上
 
-Altcha 不是中间件、也不是路由守卫，而是**注入到 handler 的函数字段**：`RegisterRoutes` 把 `svc.VerifyAltcha`（`service.AuthService` 的方法，内部含 `x-dev-token` 开发口令绕过）作为构造参数传给 `NewEpisodes`、`NewReports`、`NewFeedback`、`NewFriendLinks` 等容器，由各 handler 在业务校验序列的特定位置显式调用。因此：
+Altcha 不是中间件、也不是路由守卫，而是**注入到 handler 的函数字段**：`RegisterRoutes` 把 `svc.VerifyAltcha`（`service.AuthService` 的方法，内部含 `x-dev-token` 开发口令绕过）作为构造参数传给 `NewReports`、`NewFeedback`、`NewFriendLinks` 三个容器，由各 handler 在业务校验序列的特定位置显式调用。剧集容器 `NewEpisodes` 已不再接收验证器（ADR-027，见下）。因此：
 
-- 校验位置由每个 handler 自己决定，错误码也分域（`EPS0040`-`EPS0042`、`RPT0007`、`FBK0014`、`FLK…`），不像限流那样统一在组上；
+- 校验位置由每个 handler 自己决定，错误码也分域（`RPT0007`、`FBK0014`、`FLK…`），不像限流那样统一在组上；原先的剧集写路由错误码 `EPS0040`-`EPS0042` 已随调用点删除成为永久空洞，三条剧集写路由不再要求 `altcha`，旧客户端多带的该字段被忽略（追更滥用面由 `emailNotifyCooldown` 与全局限流约束）；
 - 装配遗漏是**静默的但 fail-closed**：所有调用点都写成 `h.VerifyAltcha == nil || !h.VerifyAltcha(...)`，没注入就一律拒绝，不会裸奔；
 - 新增需要人机门槛的写路由时，必须同时改构造函数签名、`register_routes.go` 装配与 handler 内的调用点，不能只挂中间件。
 - **校验内部有一层按算法分派的 KDF**：`VerifyAltcha` 先把 payload 解包出 challenge，再按 `challenge.parameters.algorithm` 选 `Argon2id` 或 SHA 分支（`altchaDeriveKey`），未知算法落到 SHA 分支并由官方库以 "unsupported SHA algorithm" 失败，所以对 handler 而言只有「通过 / 不通过」两态，但排障时要意识到失败可能来自客户端与服务的 KDF 参数不一致，而不是 payload 伪造（细节见[外部服务](../integrations/external-services.md)）。

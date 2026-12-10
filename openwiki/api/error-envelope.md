@@ -26,10 +26,10 @@ sources:
     resource: repo://internal/middleware/requestlogger.go
   - id: openwiki-source-7106c8455bb73d12832c8523
     resource: repo://internal/server/app.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 错误信封与错误码契约
@@ -79,8 +79,8 @@ verified:
 ## Swagger 与机器注册表
 
 - `errors.ErrorBody` 是信封的 Swagger 契约模型；全部 4xx/5xx `@Failure` 注解统一引用它（主描述在 `cmd/server/main.go`）。改注解后需 `make docs`（`swag init -g cmd/server/main.go --output docs`）重新生成 `docs/docs.go`/`swagger.json`。
-- `docs/errors.json` 是机器可读注册表（747 条，40 个前缀；每条含 code/kind/status/message/file/line），`docs/errors.schema.json` 是其 JSON Schema。生成器 `docs/gen_errors_json.py` 扫描 `internal/{handler,service,middleware,server,errors}` 中全部带码构造器/渲染调用点（含 `Abort500SiteC`、渲染器兜底 `SYS0001` 与 panic `SYS0500`；`Abort500SiteC` 的参数比 `Abort500C` 整体后移一位），新增错误码后重跑即可，输出字节稳定可直接提交；未提交的 WIP 修改按 HEAD 内容扫描，注册表只反映已提交契约。
-- 注册表按 HEAD 扫描，因此**删除代码会留下空洞**：2026-11 ADR-023 移除 SVG 图标子域后 `ICN0001`-`ICN0016` 与 `THM0015`/`THM0025`/`THM0076`/`THM0077` 从注册表消失（756 → 747 条，前缀 41 → 40），号码本身不再存在但不回收，取号规则仍是「当前最大序号 + 1」，所以空洞是永久性的，无法从号码推断系统是否支持某功能。
+- `docs/errors.json` 是机器可读注册表（当前 753 条，40 个前缀；每条含 code/kind/status/message/file/line），`docs/errors.schema.json` 是其 JSON Schema。生成器 `docs/gen_errors_json.py` 扫描 `internal/{handler,service,middleware,server,errors}` 中全部带码构造器/渲染调用点（含 `Abort500SiteC`、渲染器兜底 `SYS0001` 与 panic `SYS0500`；`Abort500SiteC` 的参数比 `Abort500C` 整体后移一位），新增错误码后重跑即可，输出字节稳定可直接提交；未提交的 WIP 修改按 HEAD 内容扫描，注册表只反映已提交契约。
+- 注册表按 HEAD 扫描，因此**删除代码会留下空洞**：2026-11 ADR-023 移除 SVG 图标子域后 `ICN0001`-`ICN0016` 与 `THM0015`/`THM0025`/`THM0076`/`THM0077` 从注册表消失（756 → 747 条，前缀 41 → 40）；2026-12 ADR-027 移除剧集写路由 Altcha 后 `EPS0039`-`EPS0042` 也随之消失，同批新增 `BAN0005`、`EPS0043`-`EPS0047`、`REV0008`-`REV0011`，注册表变为 753 条、仍 40 个前缀。号码本身不再存在但不回收，取号规则仍是「当前最大序号 + 1」（因此下一个新 EPS 码是 `EPS0048`），所以空洞是永久性的，无法从号码推断系统是否支持某功能，取号时也不能复用历史空洞。
 - `refSpec` 元数据描述 ref 的取值范围与前端展示格式，与代码契约同步。
 
 ## ESA 边缘信封

@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:5c8aa0dbcbc7a42f17131e1203446021bd39e971730410ae36c06bb6be64f562",
+  "pageVersion": "sha256:d67c7e56e8673f702768408fc05f04e58526585906f7b50e5e26d94faae95be4",
   "claims": [
     {
       "id": "claim_83f01cf1f83a4206bbef06f8510e0e9b",
       "statement": "Protect 的六种失败模式不变（无令牌 401、过期 419、非法/非 access purpose 401、用户不存在 401、jti 会话缺失/失活/非属主 401 invalidToken、角色不允许 403）；各失败响应经 codedBody 补齐信封 error/ref/status（AUT0101-0106）而 message/messageKey 不变；jti 会话检查失败时另记录 session_revoked 认证事件：reason 取 sess.RevokeReason，detail 区分 lookup failed 与 user mismatch，响应不变。",
       "evidence": [
         {
-          "resource": "repo://internal/middleware/auth.go#L32-L43",
+          "resource": "repo://internal/middleware/auth.go#L33-L44",
           "version": "repo-lines-v1:sha256:d0547a33ecc3f706e0ac7fc63a89e60a52374fc911ab0284f2755e9000d15f12:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxZTFiMTVlYmZjNjU3Y2MzMzMwZGJhMTk4MTliNjQ2YzBmMzgwZWFkN2YzM2I4MjRhN2VhMTdkM2I3OTI1ZDMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiMzIxOWE4NmY2YWI3YzExZTQ5ODI0MGZiYTI5NzkwNDQyOGQyZTIzNGMxZGYxMTUxZDQxYWQ1YzJjM2FlMWQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyOWI4OTVlOGEyMGZmMmRhN2ZlYzQxNjljN2NmNDQ5ZDk3MDU2NTgxNTJmMjM3NDA3MDA4OTJiNzFmODE4ZTIifQ"
         },
         {
-          "resource": "repo://internal/middleware/auth.go#L51-L134",
+          "resource": "repo://internal/middleware/auth.go#L52-L135",
           "version": "repo-lines-v1:sha256:2fe2a8e5392f07cfd784f3884e126039d2157b1dba592941c57c19988004db5c:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZWRhY2ViMzQ2NDJhMGIxZWJhMDVmZTQ0YTc0YmNhNTIyNTg4NDllOTU4ZjliM2Q2ZGQ5NmI2ZjVjYWE0ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMmZiYjEwZTQwZjcxODc5MzA5OGI5YWE3N2ExZjg3MWJkYjhiZmU4ZTlmMzg5ODdmM2I0OTgwOTY1YjE0ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMzJkZDdiNDQ4OWU5MzBhNTVjNmUwNGIyZjBkMzgyMDE2ZDgxMDA3MzU2YmM4OTE0NzY3MDYwMzJlOWMyMGQifQ"
         }
       ]
@@ -21,15 +21,15 @@
       "statement": "Protect 仍兼容空 purpose 令牌（视为 access），成功时把用户与原始令牌写入 Gin 上下文并异步更新会话活跃时间；middleware.Auth 新增可选 Rec 字段（authlog.Recorder，nil 时静默）。",
       "evidence": [
         {
-          "resource": "repo://internal/middleware/auth.go#L126-L132",
+          "resource": "repo://internal/middleware/auth.go#L127-L133",
           "version": "repo-lines-v1:sha256:b3b201896f8d105c21213be2459a583169eab42ace862969586d744b527dbc90:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiODU2NTYzMGNhN2RlYzQ0NDMwNDcwNjIxNjMyNTE5NzUzYmE0NDNiYjhhYTA2Zjc4NjQyNGNiZjc0ZTVjMzkyMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiODg5OTBiOTcwODAxZTAzZTM2MmNmMjY4ZjE4ZmVkMGRlNzQzZDliYTE5MmQwMDdkMGZiMjAxY2QwNjQxNDE4MCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZGI4OWViMmNiNWE0NWQ0YTRkZTkyY2Q2NmRmMTIzMzRiZGQxOTljMjkwYTRkOWNmOTIwZjIzMjQ2OTlkNjBiZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZjI5NjQwNzljM2M1YzgxNTIwZWYzM2EyYjlkMmUxNWExYjg0ZDcyODBkYjg1OTBkY2Q2NTc0N2UzZTAxMmE0MCJ9"
         },
         {
-          "resource": "repo://internal/middleware/auth.go#L41-L49",
+          "resource": "repo://internal/middleware/auth.go#L42-L50",
           "version": "repo-lines-v1:sha256:69e7ffe6a7de38e1e8c749e07b55cfdca6ea72cbe00be49d9676efe71d96ccb3:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDlkODdmNDQzNGU3OTEwMWJmOTQ2NDExNTZmN2VlZWQ3YzhjZGQ5MDk5ZTE0YzEyNWQ1OTVmYTM5MGQyNzYzMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzA4Y2QzNTFlNzMzYzEzNTVmZGExYmY2MDg5N2NlN2MxM2UwNjM1YTg5NmNmMWY2ZWM1OTFiNjM3MWYxY2VhNyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMWIyOGI0NDRkYjRiZWI5MGQxMDlhYzBmMjQ3Mjg5Yjg5ZDQ5OTI0ODI1NmQ3ZDQyMjgyY2U5ZGJmMmRjNDEwZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNWM2YzY3NWQwMjRiNTlkZTg4NDNlNThlNzEzMjI0MGQyZGE2NzI1YjRlMzRiZTYwZjMyYzMzMjIyMTQ3ZDQyNSJ9"
         },
         {
-          "resource": "repo://internal/middleware/auth.go#L77-L82",
+          "resource": "repo://internal/middleware/auth.go#L78-L83",
           "version": "repo-lines-v1:sha256:f5fe12de45514fb40dfd7df38eccc41f50795031f2e68ddd14778faa3a875ed5:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZjBhNGFmMjJmM2E1NWM5YWIwOTAwODA1YTY1MzVkNTYzZDllZDY0ZWQzZTJkYzVlZjRmYWQ4MTMzMTlhY2RiOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiY2Q2NGZlMDZlNGZmY2FiNGI3ZGRmODRmNGQwODYxZGEyYjAxMzZlZDM0YWRjMjFmYmFiNmFlZTk5MTA1ODM2ZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZjA4YjRlNDk3MzFjOGJiOTQyODIwMzY5YjQ4NDhmODZkYzEyNDFmMjAyNDRhMDA4Mzg0YWMwODFjMjg3NjZkMyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYzYzZGVmYzlmYTU2YTk5ZmFhMTI0MDQwZmQ4ZjJhMmEyMjVlNWE5YTdlNjQ4MGVjNDgwOGIxNzU5ZTY5NjJiMiJ9"
         }
       ]
@@ -39,7 +39,7 @@
       "statement": "RequireEmailChanged blocks non-GET requests from a superadmin whose email is admin@furry09.com, except paths containing change-email, logout, or verify, returning 403 with forceEmailChange.",
       "evidence": [
         {
-          "resource": "repo://internal/middleware/auth.go#L138-L155",
+          "resource": "repo://internal/middleware/auth.go#L139-L156",
           "version": "repo-lines-v1:sha256:9e01694453f96f33b534d0dda31e4cafd59f6bd4c4845786fabd262d996bde1c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjU5MWFkYjdiZjQ4MTBjNDAxMWUxN2M3YmE2MWYzODU1YzgwZTRlY2RhZmQxODJjYmI3MTJkMjM5Yzc0M2RhZjgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjEwZDA2MjcxOTczZGJkZmNlMGNhMTI5NTYwYjVlNWIxZjY5MjAxMDgxZGE1NDg2N2UzMzBiNWZkZjQ3MjFlNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjlhMzJkZDdiNDQ4OWU5MzBhNTVjNmUwNGIyZjBkMzgyMDE2ZDgxMDA3MzU2YmM4OTE0NzY3MDYwMzJlOWMyMGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ2ZmMwNzA4MDkwMTVlYmY4NDAyZjQzZjU4YTRlYzBiOTc1YzA0ZmI0MGNjODNmYjI1YThkY2NmMDlkZjc5YTQifQ"
         }
       ]
@@ -114,15 +114,15 @@
     },
     {
       "id": "claim_887360681d9d486f8057acd52d9d06ce",
-      "statement": "Protect 在角色检查后执行 force2FASetup 策略门禁（requiresTwoFactor + blockedBy2FASetup）：admin/superadmin 且未开启 2FA 时，非 GET 写操作被拦截（放行 GET 与含 2fa/logout/verify 的路径），返回 403 与 {\"force2FASetup\": true}（AUT0109），把账号锁定在 2FA 设置流程中——这是服务端对「管理员强制 2FA」的执行点。",
+      "statement": "Protect 在角色检查后执行 force2FASetup 门禁：admin/superadmin 且未开 2FA 时，只放行 twoFactorSetupAllowlist 的精确路径（/api/auth/me、/logout、/verify-email、/resend-verification、/api/csrf-token、/health、/ping）与 /api/2fa/*，其余读写一律 403 与 {\"force2FASetup\": true}（AUT0109）；此前按 GET 放行曾让未开 2FA 的超管读取敏感数据（审计 FDT-02）。",
       "evidence": [
         {
-          "resource": "repo://internal/middleware/auth.go#L156-L169",
-          "version": "repo-lines-v1:sha256:56b88ec323a790a28e5d69e5547d5a5a2e1fabb1b9d49309a0ca48c879482d49:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZiMWZjODFiNWFjMGE2MmYyZWQyM2QzMDcwYTY4ZjA3ZTQ0MTFmMjU5M2M2OGY5OTE5NTY2YjE4ZmIzNjFiMDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI2MzIxOTg3YmQ3MzU0YmEyZWQyZDkzMjViMDYxOGMxYjQ4MmU2YTI4NzRkM2Q0ZmRjMTA0ZDlkNWZhMDYyZDYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImZiMDY1NzczZGU5OGViMjZlMGYzOWI2Y2NlNTAzYWU0ZTQwNmU5YzQ4Y2VjZGY5Y2I1NDA3NzFhYzNkNWY1NmYifQ"
+          "resource": "repo://internal/middleware/auth.go#L115-L126",
+          "version": "repo-lines-v1:sha256:e3fa148deb9bd8ea03639d6d38a2e383dca54060edf3a5823faabe00a9325564:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjMwZjhlYTA1NzQyZTVlNzg4MWJkZmYxMjFiMDkzODY2ZmUwODVhYjhiMDEyM2QxM2JlNGE4ZDQzMjc5MjAzNTgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY0ZWZjNDk0MThkMjZkY2YxMjliMjJhNmFhMjExMDhjZWVjMzc2NzdhMzJkMDhlOWQ1ZmVlMzVkZGE2NmJiOWQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg2MWI3YWYyMmY2NTZiMjBjYmQ1ZWM1MWFiMDBiOGQyMzJmZDQ3NDU5OGY1MmY0ZWMyZDM0YjliYmIzZmFhNzEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjMwMWY1OGVlOTc5Njg1Y2NlZWEzN2M2NGY1MTk5NTExZDUyYTY3ZmFjMDUwZDFiMGY1NWEyNjU4YWQ5MWYwMjgifQ"
         },
         {
-          "resource": "repo://internal/middleware/auth.go#L51-L134",
-          "version": "repo-lines-v1:sha256:2fe2a8e5392f07cfd784f3884e126039d2157b1dba592941c57c19988004db5c:eyJzZWxlY3RlZExpbmVDb3VudCI6ODQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZkZWRhY2ViMzQ2NDJhMGIxZWJhMDVmZTQ0YTc0YmNhNTIyNTg4NDllOTU4ZjliM2Q2ZGQ5NmI2ZjVjYWE0ZjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljMmZiYjEwZTQwZjcxODc5MzA5OGI5YWE3N2ExZjg3MWJkYjhiZmU4ZTlmMzg5ODdmM2I0OTgwOTY1YjE0ZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjlhMzJkZDdiNDQ4OWU5MzBhNTVjNmUwNGIyZjBkMzgyMDE2ZDgxMDA3MzU2YmM4OTE0NzY3MDYwMzJlOWMyMGQifQ"
+          "resource": "repo://internal/middleware/auth.go#L161-L190",
+          "version": "repo-lines-v1:sha256:2ffa36f21c5efdf4736c594d94b338dfd642051ab38d666ac8383466b79b5160:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZDFhZGRiMGViYTI4ZGU1Y2UyMDkxZDk5NzMzYzViODQwNzA5YTI0OGY4ZWNlZmNlMzkzNTVmNzc0YWQzM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyOTgxYTBmMDcxZjJiYzFmZDRhZmQ1MTI2ODc0NThjODZkNTMzZGQ5Y2MzMzM2YmIyMDFmMmYxYjU4M2Y0YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUxMzM0MDMzYTE5YmY2YWUyYjViM2QxMTliMDAzOWI1ZjkyZDIzOTE4NWU2YTg5ZTA3NzkyMzg5NmVjY2M5MWMifQ"
         }
       ]
     },
@@ -147,6 +147,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

@@ -26,12 +26,14 @@ sources:
     resource: repo://internal/repository/push_subscription.go
   - id: openwiki-source-47b21f10ba3dc863e7bae4e5
     resource: repo://internal/repository/repos.go
+  - id: openwiki-source-2dc75881bd4e3c81559c0887
+    resource: repo://internal/repository/single_episode.go
   - id: openwiki-source-f9cd993b1da0967b3ad454b7
     resource: repo://internal/repository/user.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 持久化与数据模型
@@ -98,6 +100,9 @@ neo-server 通过官方 Go 驱动（`go.mongodb.org/mongo-driver` v1）访问 Mo
 - 遗留默认值通过显式构造函数表达，例如七个邮件通知偏好默认 true、背景偏好默认空图片与 opacity 30/blur 0、个人壁纸归一化为 `[]` 而非 `null`。
 - `users.email` 是**可选字段**（ADR-020，`email_unique_sparse_v1` 迁移起）：`model.User.Email` 的 bson 标签带 `omitempty`，无邮箱用户（如外部登录发号路径）的文档**缺省该字段**，JSON 输出仍为 `""` 由前端按空值展示。**写入口径铁律：任何写路径不得写 `email:""`**，空串是"字段存在"，稀疏唯一索引仍对其计唯一性；有无邮箱以字段缺省为准，显式 `$set email` 的写入口只从 change-email 链路与 useradmin CLI 取已校验非空邮箱。
 - `singleepisodes` 的 `episodeLabel` 是显示用集数序号（自由字符串）：存量文档缺省为空串，读取时由响应层经 `episodeRefText` 回退为「第N集」，因此该字段无需数据迁移。
+- `episodes` 新增 `extraVideos`（`[]ExtraVideo`，bson `omitempty`）：每条花絮/预告含 `kind`/`title`/`url`/可选 `coverImage`；它同步进入版本快照 `ToVersionData`、版本 diff 字段顺序、响应 DTO 与备份字段白名单。
+- `singleepisodes` 新增独立 `coverImage`（bson `omitempty`）与 `linkReview`（`*SingleLinkReview`，bson `omitempty`、JSON `json:"-"`，因此**不参与公开单集序列化**）。`linkReview` 含 `revision`（每次送审新 ObjectID）、`submittedBy`、`links`、`status`、`note` 与可选的 `coverImage` 指针（nil 表示不动封面、空串表示移除）；通过管理详情 `?manage=1` 才在响应层手工附加。
+- 单集仓储新增三个能力：`ExistsNumber` 按 `episodeId + episodeNumber` 查重（集号是详情页唯一排序键，按号唯一、不区分标签）、`UpdateWithReviewCheck` 按 `_id + linkReview.revision/status` 条件更新防止并发决策覆盖更新的草稿、`PendingSingleLinks` 用聚合管道按 `linkReview.status=pending` 与 `revision` 升序分页取待审草稿（`$lookup` 剧集标题、`$facet` 计数）。新增/替换/决策都走这些原子路径，无需数据迁移。
 - 部分文档携带只读不写的遗留字段，例如 `themeId`、`themeApplyIcons`/`themeApplyWallpaper` 与 `themeIconsId`：读取时会迁移到单壁纸槽模型，`UpdateThemeSlots` 一次性 `$unset` 掉这四个字段（图标槽已随 ADR-023 删除，`themeIconsId` 残留被忽略）。
 
 认证链路新增四个存储契约：

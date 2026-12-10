@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:d81fc37c9a39d04dedc7563a65bff007d037ba5c364c8cb8e67b00a9a19d8aee",
+  "pageVersion": "sha256:dc0c203f8a36448a27ad8e8e29e96f90bd150d0420127c3c09409f426538b18a",
   "claims": [
     {
       "id": "claim_deb47bdd79be4295a6916727d8f6bc09",
       "statement": "项目约定不变：导出符号写 godoc、领域错误用 AppError、messageKey 稳定、依赖只向下、ID 过滤用 ToObjectID、go test/vet/build 为验证闸门；文档已随模块路径迁移更新。",
       "evidence": [
         {
-          "resource": "repo://docs/contributing.md#L56-L101",
-          "version": "repo-lines-v1:sha256:faf738a007a84c4ff5e9af2c7f1db3187e5ddca12eff0a9e213fd53cfe4d001f:eyJzZWxlY3RlZExpbmVDb3VudCI6NDYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA1OTZmNmI5MzNkNmJhMDE4ODQ2NmY0MGVkOWFhMDY5YTNhZTU5YTZjYTA2MmZhN2RhNGQ4YzIxMzhjN2JjNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM0ZDM4OGQ3NzYwM2I0M2EyMGY2ZDg4YmU5YjJiZWI0ZmEwYjAyNTA1MDRiNjAwYTlmOTM5Njg2NWQ0MWU4NWIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjViMGExODFmOWU3OWU1YmU1Y2Y5ZDEyMjVmMjNhODZkMGJhZmI3OTljYmQ2ZDE1ODhhMzEzZDZkMDY3M2FjNTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://docs/contributing.md#L75-L82",
+          "version": "repo-lines-v1:sha256:c5bce39b1a968bb8e9017599f1b0fdabb8dfa7dccbc1a9828e30afc3bf3d5780:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiOTM0NTdjZmE4ZjEwYWM0ZmUwNmExNDZmM2MzZTk1Nzc4NGZkODlkMWIzYTI5YTRkNzNmYmIwNmQ1YzYxY2E4YSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYTZlMDUyMmNlM2I3M2VkYmM2OTBiZDhlZGI5M2Q5MzdiMWRlN2Q4N2Y2YWE0MjYyZDc1OTI0MjBkNDM3NTk4NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNjQ4OGY2YjgxOTE5OTQzYjgwNDM5OGU0YzVjZmY5YWFhNjg1MzUyYzQ3NTIxYWI1ZDE1MTlmZWNhNTJjNzE0MiJ9"
         }
       ]
     },
@@ -52,11 +52,11 @@
     },
     {
       "id": "claim_3659554e27ba4b15bea8a5fdb8869ca2",
-      "statement": "XSS 清洗仍剥除不允许的标签而保留文本（不转义标记），与 bluemonday 替换决策（ADR-008）一致；该契约在 docs/decisions.md 的选型表（L63）与偏离清单（L88）中各写一次，ADR 编号本身不随后续新增 ADR 变化（现已到 ADR-026）。",
+      "statement": "XSS 清洗仍剥除不允许的标签而保留文本（不转义标记），与 bluemonday 替换决策（ADR-008）一致；该契约在 docs/decisions.md 的选型表与偏离清单中各写一次，ADR 编号本身不随后续新增 ADR 变化（现已到 ADR-028）。",
       "evidence": [
         {
           "resource": "repo://docs/decisions.md#L63-L63",
-          "version": "repo-lines-v1:sha256:fa7e2fb69a151044e153604f3b8fe79dfed7971452f1d9e872e0ceb6566f7030:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE3ZTJmYjY5YTE1MTA0NGUxNTM2MDRmM2I4ZmU3OWRmZWQ3OTcxNDUyZjFkOWU4NzJlMGNlYjY1NjZmNzAzMCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZmE3ZTJmYjY5YTE1MTA0NGUxNTM2MDRmM2I4ZmU3OWRmZWQ3OTcxNDUyZjFkOWU4NzJlMGNlYjY1NjZmNzAzMCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjE3MjY2ZjJmY2NhYzcxYjc0YjE2OWQwZmJjMzI5ZDk2OTdhNjI4ZDFkMjc1MTdlMWVkZDNhMTg3OTk1ZDFkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc1YzBjNzQyODg0M2FhZjQ2NmNiYjAzNzdkNDI3OWY3MTlmZDNhM2FkZGU1M2Q5MjRmNTA5MDE4MmUxNGM4OSJ9"
+          "version": "repo-lines-v1:sha256:5acce9c92641f82b4ec95960498c8fe6076d255ac37bda837dda0960fb349014:eyJzZWxlY3RlZExpbmVDb3VudCI6MSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNWFjY2U5YzkyNjQxZjgyYjRlYzk1OTYwNDk4YzhmZTYwNzZkMjU1YWMzN2JkYTgzN2RkYTA5NjBmYjM0OTAxNCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNWFjY2U5YzkyNjQxZjgyYjRlYzk1OTYwNDk4YzhmZTYwNzZkMjU1YWMzN2JkYTgzN2RkYTA5NjBmYjM0OTAxNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNjE3MjY2ZjJmY2NhYzcxYjc0YjE2OWQwZmJjMzI5ZDk2OTdhNjI4ZDFkMjc1MTdlMWVkZDNhMTg3OTk1ZDFkYSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNzc1YzBjNzQyODg0M2FhZjQ2NmNiYjAzNzdkNDI3OWY3MTlmZDNhM2FkZGU1M2Q5MjRmNTA5MDE4MmUxNGM4OSJ9"
         },
         {
           "resource": "repo://docs/decisions.md#L88-L88",
@@ -97,11 +97,11 @@
       "statement": "集数称呼是新的固定契约：站内通知、Push、邮件、RSS 与更新日历的集数文案统一经 episodeRefText(episodeNumber, episodeLabel) 输出——自定义 label 非空时用它，否则回退「第N集」。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1478-L1525",
+          "resource": "repo://internal/handler/episodes.go#L1613-L1660",
           "version": "repo-lines-v1:sha256:829b8cc4435e85636045a1c72307259c1d5bf9193ffd4c03d43dac0a53384bf6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NGQ1NzkwYjBlYTllYjZmOTdjZGQ3ZTk0YTQ5MTAwYjI2ZGE2YjE0MzIxNTcyMjhlZDk5NzAwYzdhZGY5MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OGQxZDE5YzFmZmUyZWUzNDBlZWI5ZGQ5MGRhNzgwZjYwYzIxZTgwZjQ1ZDQ5ZWRiODU5YmRlN2JjZTkxZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZGExYTRlZmExMDgwZTU4MTE5MDM0NzE3NDg0ZDM5NzBmYmFlOGRkNmVmODFiMWY4ZmEyODUyNDRjNTkyYWUifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes.go#L1947-L1952",
+          "resource": "repo://internal/handler/episodes.go#L2084-L2089",
           "version": "repo-lines-v1:sha256:6b6cfbeb204fdee9accc7c15aac93e7e13b67989b922672828a583b58cbe86b3:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTQzODQ5Yjc2OTU3NGViMjY3Zjk2MDAyZmMzNGRkZTFhZWY0NjgzODY2MmFiNTU1ZWVhMzk5OGYxZDEwN2ZiNiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZmQxNGFlY2VjNmFhYTE3OTk1YjEwNTBhNzdhZDZmY2RhZmI3NjA3ZjRkZmJlMGE5ZGI5MDYwOTZmNmY5ZjhiNyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE5ZDc1NWEyYWMzODkxNjAwMGYyOGI2YWFiZTU3NTA0OGEyYzEzYWQ2MDBhZjkzNWE5ODM1NjQ3Y2FmZGRmZCJ9"
         }
       ]
@@ -160,11 +160,15 @@
     },
     {
       "id": "claim_4397d9ece8a94d438ba0f6bb59c6cb9c",
-      "statement": "删除代码会在错误码注册表留下永久空洞（ICN0001-0016 与 THM0015/0025/0076/0077），因为取号规则是当前最大序号 + 1 且号码不回收。",
+      "statement": "删除代码会在错误码注册表留下永久空洞（ICN0001-0016、THM0015/0025/0076/0077 与 EPS0039-0042），因为取号规则是当前最大序号 + 1 且号码不回收；当前注册表 753 条/40 前缀，下一 EPS 码为 EPS0048。",
       "evidence": [
         {
+          "resource": "repo://docs/decisions.md#L342-L356",
+          "version": "repo-lines-v1:sha256:1add87f07b504f71f02218d249b36aeaa82bd91e8611bda7b77f30156d71eb25:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFhMDg0OGFkODIyODEwNmZhNGM0MDMxMWQ0NzE3YzQ5ZjhhNDZkNTA5NDZmZWUzMzlhMmIzNDhjYTIzZGFlYjAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUxYTZlOTFhNjgxNDU1N2QzMGZjNmRlNjg0MjE2ZjdlOThmMGNmMGVjYmZlMTljZmU2YjY2YzRmMzBiNTAzYzMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImIwNDA2YWU2ODU2ODgyMmQ1NDY3MTNiZTJlMTEwMmY4MzY1YTU1NzFhYjcyYzRhYTc5MmRhNzg0ZDBiZDc0OTgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+        },
+        {
           "resource": "repo://docs/errors.json",
-          "version": "repo-file-v1:sha256:ffb69f2e4a3e3a56e6e5bd51ccee85867ca4a977c637f46e80ae035df15e9d53"
+          "version": "repo-file-v1:sha256:9cfac260acfb201f99bc7b5be99cea5abbc27e29b8dbc63ec09c986f4e4c10ea"
         }
       ]
     },
@@ -185,6 +189,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:06:18.096Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

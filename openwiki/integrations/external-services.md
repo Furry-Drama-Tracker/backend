@@ -6,8 +6,6 @@ tags: [integration, altcha, geolocation, vapid, external-apis]
 sources:
   - id: openwiki-source-a8910515ddd14810ad43f5c1
     resource: repo://internal/config/config.go
-  - id: openwiki-source-f89e324c07065d291ea97e16
-    resource: repo://internal/handler/episodes.go
   - id: openwiki-source-c71d9937fb8fe9a87857856e
     resource: repo://internal/handler/feedback.go
   - id: openwiki-source-d96aab034efe83a94d9977ae
@@ -22,6 +20,8 @@ sources:
     resource: repo://internal/ipregion/client.go
   - id: openwiki-source-ab5c4b1bca556999a73341b0
     resource: repo://internal/model/authfactors.go
+  - id: openwiki-source-ebbcecfb3e8c07ba5e940ccd
+    resource: repo://internal/server/register_routes.go
   - id: openwiki-source-abb86f32cd0103731f45dfe9
     resource: repo://internal/service/altcha_compat_test.go
   - id: openwiki-source-f7acf9d278285ec2e6b81113
@@ -32,10 +32,10 @@ sources:
     resource: repo://internal/service/oauth.go
   - id: openwiki-source-3f2309f0c3b4e4f8068472e9
     resource: repo://internal/service/register.go
-generated: { by: "workbuddy", at: "2026-12-02T06:06:18.096Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-02T06:06:18.096Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # 外部服务
@@ -48,9 +48,9 @@ Altcha 是全站人机验证机制，使用 `github.com/altcha-org/altcha-lib-go
 
 - **认证域**（`service.AuthService` 内部校验）：注册、登录、密码重置、邮箱重发、邮箱变更请求；
 - **匿名可达的内容提交**：友链申请（`POST /friend-links/apply`，`OptionalAuth`）；
-- **登录用户的高广播面写入**（2026-11 补入）：反馈提交（`FBK0014`）、举报提交（`RPT0007`），以及会触发追更邮件广播的三个创作者剧集写路由：`PUT /episodes/:id`（`EPS0042`）、`POST /episodes/:id/episodes`（`EPS0041`）、`PUT /episodes/:id/episodes/:episodeId`（`EPS0040`）。
+- **登录用户的高广播面写入**：反馈提交（`FBK0014`）、举报提交（`RPT0007`）。2026-11 曾补入三个会触发追更邮件广播的创作者剧集写路由（`EPS0040`-`EPS0042`），但 ADR-027 已将其移除：`handler.Episodes` 的 `VerifyAltcha` 字段与 `NewEpisodes` 的验证器参数被删除，三条路由不再读取 `altcha`，旧码成为永久空洞；追更滥用面改由 `emailNotifyCooldown`（同剧集/集号/事件 1 小时去重）与全局限流约束。
 
-后两类的校验不在中间件里，而是由 `register_routes.go` 把 `svc.VerifyAltcha` 注入 handler 容器（字段 `VerifyAltcha`），在业务校验序列中自行调用；未注入即拒绝（fail-closed），错误码按域区分但消息统一为「验证码错误或已过期」。
+后两类的校验不在中间件里，而是由 `register_routes.go` 把 `svc.VerifyAltcha` 注入 `NewFeedback`、`NewReports`、`NewFriendLinks` 三个容器（字段 `VerifyAltcha`），在业务校验序列中自行调用；未注入即拒绝（fail-closed），错误码按域区分但消息统一为「验证码错误或已过期」。
 
 挑战生成使用固定参数（ADR-026）：
 

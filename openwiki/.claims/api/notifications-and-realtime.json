@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:b78c1c39c3713bba1c38e9b9b420c68983d1a28fbd98f9c56f9529257429985e",
+  "pageVersion": "sha256:301710ef4634fc562486eb36d5c4e7d40dfc4976b8d6c7517207c1be93f1a5e5",
   "claims": [
     {
       "id": "claim_36fbd8cc553944c6b27fbd9bea38abbd",
@@ -71,7 +71,7 @@
       "statement": "Web push sending is not implemented: every domain's sendPushToUser helper is a no-op placeholder, so stored subscriptions never receive messages, and the VAPID public key is exposed only when both VAPID keys are configured.",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1574-L1581",
+          "resource": "repo://internal/handler/episodes.go#L1709-L1716",
           "version": "repo-lines-v1:sha256:d6f998871da02331b65e043f320f155f45506fc7ae6a5bdb4dc744cad25ddb94:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmNjYTNjYjdlMDI1YzI4MTViNGNhOTkwODdiYmE3ODgzZDA0NGE3ZGE2ZTc3ZDkwYzY2OGNmNTVlMmFkZGQxOCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMjNlN2M0Mzk5NDU2NzQ2NWMzOGUzZTM0YjdjMDFmNzI1M2Y5ZGIxMTIxNjc3OTJiNjU5ZWMxZWEzYjAyNjA1OCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiN2U0NDM4NWE5YTE3YWY2NmUyMmYzYWMwZTBkZWI4ZWQzYmMxZjgzYzU5MWU5YmM2MWQ2M2E1ZGY1ZDg0NDE5ZCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYTBkZjk5NjcwMmRjZjQ5Nzg4MTQxOGUxYTgzNmMyNzljYzJjOGE2MGUxN2UwYWMxZjI4ODNmYWRiZDkyY2YwNSJ9"
         },
         {
@@ -83,7 +83,7 @@
           "version": "repo-lines-v1:sha256:84897ae62bd179af992ab68fe825e5f513dc2253445f318b2c55b916d9a3cf15:eyJzZWxlY3RlZExpbmVDb3VudCI6OSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjBiYjIwNWU4YzUzZDYzMGI0NmZjZTEyYmNjNDgxMTM2OWZkMGRhN2I1ZjczYjJkYmRlNjYxNDBlOTRkNTkwNyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOThlZmZkODU3NGE1MDI4OTQ1ZGEyNmVkYmZhNmZmZjFhZjY0OWFmMTA5NzQzZDA2M2VlMzE1NTQ4NDE1MWUwNiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjAsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZTNiMGM0NDI5OGZjMWMxNDlhZmJmNGM4OTk2ZmI5MjQyN2FlNDFlNDY0OWI5MzRjYTQ5NTk5MWI3ODUyYjg1NSJ9"
         },
         {
-          "resource": "repo://internal/handler/review.go#L642-L652",
+          "resource": "repo://internal/handler/review.go#L665-L675",
           "version": "repo-lines-v1:sha256:ae3239f6684b2b8515b8ea2af98b1be928904028b67d05cfee1abaf1ec35473a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYmIyMDVlOGM1M2Q2MzBiNDZmY2UxMmJjYzQ4MTEzNjlmZDBkYTdiNWY3M2IyZGJkZTY2MTQwZTk0ZDU5MDciLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhODUxM2IwZDU0MTRjZmIyODJhNWM2MWUwMTU4YTRiYWQzNmY4ZWFlYjkwZTUzYWYyZDM2ZjJjNzdmY2Q2MDIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjljNWZmMTI0OGM0OTY4Mzc3NjgwODhmODgxOTAyYTc1NDRjMGIzYTliZWNjOTE0MzU1YThlY2QwZWU0YzExYjEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjNTMwMGE4MGYyZWU5NWRmODYzMzBmMjRlYWIzZjJlYjE0NDI5NjliNWUxYWI1ZDNlZDRlZjVhNzY2MGMwZmEifQ"
         }
       ]
@@ -97,7 +97,7 @@
           "version": "repo-lines-v1:sha256:5dc20b7f1f4cd66ce4dfc8c9717de0510c738fe9d19afce7c44ee9c5fc47ad22:eyJzZWxlY3RlZExpbmVDb3VudCI6MTQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY4NzkyYzZkMjQxOWYyMDc2Y2I5Y2Q2NWNiODc3MTE4ZjU1MjZmZDVjYjdlOTY5YzQ5ZjgzZDI1NWI5YjA5YzUiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAyMWU4NTNlMTNiNzEyZGE2YTdjNzI3YzcwMWM2YzcxY2IyODhjM2VkOWVmNmJhZjgzMTNmNjQ5NjkzNDBmMzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlYTViMGFkODg1MmE4NDZlNDgzOTZjZTQxMWVhYmZkYWQyODk1ZDBkNWZkYjMwYmVkMWUwNDBjYWUzYjkxOTQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRiYTBlZGQ2MDEyMDhmYTQxZTUzZjhmYjk4ZThmMGZlNmRmOTEwOWVhYjM5NzM0NjQ2MjE2ZjY5ZjhiZmQzNjAifQ"
         },
         {
-          "resource": "repo://internal/service/auth_service.go#L182-L200",
+          "resource": "repo://internal/service/auth_service.go#L203-L221",
           "version": "repo-lines-v1:sha256:454d68c6a5f1db9b95b8058571f7579bdf23888183602fc21c6f38da438feb8a:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImMxMmVlMjlhZmU5ODkzYTViYjI0NzA3ZjJlOTY5Y2VkN2ZmNzhmMjhiNDA0MGZmNzRhNGQ0ZDVkODc4NDNkNTAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjljZjlkMDEzNTk3ZTQ4MDNkMzAyY2ViNTJlMGNiN2RlMjFmYTI3NzkyNjNkMjVmYTc1M2Y2MTBjNzYxY2NiNzEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY2YmZjYTYyNjU2NWVkNzM2ZTczMTBkYmFjNjJiNDIzN2EwYzU0MThmNjQyNzdiZGU1YzVkOWZkNGIxYmU0NWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRjZjg5MmExNjY1NWIxMjA5ODZkMjJlOWIyNTgzYjEwNTEwM2Y3ZWE5NDQ5ZDA0ZWNjNTkzYzEyMzBhYzZkMGQifQ"
         }
       ]
@@ -117,11 +117,11 @@
       "statement": "剧集域生成的追番站内通知与 Push 文案中的集数称呼经 episodeRefText 解析——单集自定义 label 非空时用它，否则「第N集」；label 非空时 metadata 额外携带 episodeLabel。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1478-L1525",
+          "resource": "repo://internal/handler/episodes.go#L1613-L1660",
           "version": "repo-lines-v1:sha256:829b8cc4435e85636045a1c72307259c1d5bf9193ffd4c03d43dac0a53384bf6:eyJzZWxlY3RlZExpbmVDb3VudCI6NDgsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2NGQ1NzkwYjBlYTllYjZmOTdjZGQ3ZTk0YTQ5MTAwYjI2ZGE2YjE0MzIxNTcyMjhlZDk5NzAwYzdhZGY5MzAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImI4OGQxZDE5YzFmZmUyZWUzNDBlZWI5ZGQ5MGRhNzgwZjYwYzIxZTgwZjQ1ZDQ5ZWRiODU5YmRlN2JjZTkxZDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImQ4ZGExYTRlZmExMDgwZTU4MTE5MDM0NzE3NDg0ZDM5NzBmYmFlOGRkNmVmODFiMWY4ZmEyODUyNDRjNTkyYWUifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes.go#L1528-L1571",
+          "resource": "repo://internal/handler/episodes.go#L1663-L1706",
           "version": "repo-lines-v1:sha256:78a50fcb024ea1817697a92ea5ae66b52bcbe55fd53c1c90000acf9633337ad3:eyJzZWxlY3RlZExpbmVDb3VudCI6NDQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg4ZDczZGUyMGI4MzJjMTY1ZDM5ZDVkMzZlMjFiOTlhNzU2OTc3NTZlY2UwMmI5NTljODhmMzhkNzJiYjA5MzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImIwYmIyMDVlOGM1M2Q2MzBiNDZmY2UxMmJjYzQ4MTEzNjlmZDBkYTdiNWY3M2IyZGJkZTY2MTQwZTk0ZDU5MDciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc3NTE0YjNlNjk2MTdiYzBhOGI1NWIwNjg2ZTYzZDE0MDAzMjAzYWNkYmE1NTBjMjU2OWJlMGMzMjkxN2YxNWMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImEyYTM1OWU4NDdiZTliMWVjODgxZDI1NWU3NTNjNjRhY2EzZGZiMzQ0MzRlODUyMDVmYTQ4ODQzYThlMmJjZTIifQ"
         }
       ]
@@ -145,14 +145,24 @@
       "statement": "登录/refresh 响应的用户对象（SessionUserJSON）与 /auth/me（MeJSON）是固定字段契约（代码注释标注勿增删）：两者当前都包含 _id、uid、accountId、username、email、role、twoFactorEnabled、force2FASetup 与 forceEmailChange；force2FASetup 仅在 admin/superadmin 角色未开启 2FA 时为 true。",
       "evidence": [
         {
-          "resource": "repo://internal/service/auth_service.go#L163-L205",
+          "resource": "repo://internal/service/auth_service.go#L184-L226",
           "version": "repo-lines-v1:sha256:17b9a931fe1f6188a3bf2fefe3d8884e39f3c58c01b3662ce73faeee1dfe2115:eyJzZWxlY3RlZExpbmVDb3VudCI6NDMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImJlYWU3MzdlYWYyNGE4MWUzZjBiMWY1NjRkMDU4OTkyZWZkYmRhNmIxYTUwMWUwMjhhOGY1MjY1YWEzNjZmNzYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjI0NmVmZjY0MGJjODRjMWZkNGY1MWEwMjZmYTM2MGMzMGMxMWM5MTQ4ZDY4MTdiMTI0M2E1ZWRjYmI1MDY0MTYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImM2ZDFhYTQ2MTZmMDY0M2ZjMDI1Y2RkODQ4OGZlNTliZDU5ZTE3YjZlMjg0OTU2NGRjMGE5OTdkZjFkY2I4OGIifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_27ab7c13eec64447a8aa72f9e35681a8",
+      "statement": "单集链接/封面审核决定产生 single_link_review 站内通知，发给草稿提交者，metadata 含 episodeId、singleEpisodeId、status 与 note，链接指向 /admin/episodes。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/review.go#L1166-L1180",
+          "version": "repo-lines-v1:sha256:df81db9fd8f939dc6336dff2f2416669aab6c4dad0d7f4be3cbba14a72d425cc:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMzFjNjFhMjkyOGUyMzQzZTRiOTRmZTY4ZjE0YTkwOTEzZThmYzQxOWZhMmYyZmIwODE0YjJhMTE0MWU2OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjJiZjQ2ODk0M2I3N2JkZjUzNGU3YzA5NWE5MWQ0MTA3MzJjMzk4YjAzNjQ0YjVjMmFmNzI5NzUzNmIyZTYxMzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
         }
       ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

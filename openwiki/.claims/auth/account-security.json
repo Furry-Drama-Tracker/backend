@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:f262ddb31e7cbd2b798c2c0e011f8994440997921e4c71ab7e5bafcd138f075d",
+  "pageVersion": "sha256:3aeeea07887edb1b7ee96c5eafcda8946d1ededb66a264a15347175f4968ea68",
   "claims": [
     {
       "id": "claim_3dc757f78d214ae8806c94eae0464b20",
@@ -245,10 +245,24 @@
           "version": "repo-lines-v1:sha256:9c70b66e688ec18699d5fd09aacf291c21c932e8ffb29740eb6d7e711e73dfff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ODBlODk1MjllYzk0MWQ2N2Q2MThmYjAxNGI3YmQ3NzE5ZWE3NGY1MTU5ZGY5YmZiYWI0MTdlNjIwYjlkNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlODllMjBjN2U3OThlN2VhMWYzMjdiNjcxMDc3NDA3YjNjM2MwODUyN2E0MjM5MTZiMTBjNDkwNzg5OGNiYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNGVkN2FjNzlmZWQ3MmRhYjdhOGExNjliOTcxMjM5NTE1ZTNhZDc2YjExMmQwZWJmNTViOTZiMzYwNTVjNzcifQ"
         }
       ]
+    },
+    {
+      "id": "claim_f78bfcc7b4004e8d97991b4dc4ac3d65",
+      "statement": "force2FASetup 门禁对未开 2FA 的 admin/superadmin 会话只放行 twoFactorSetupAllowlist 的精确路径（/api/auth/me、logout、verify-email、resend-verification、/api/csrf-token、/api/health、/api/ping）与 /api/2fa/*，其余读写一律 403；此前按 GET 放行曾允许敏感读取（审计 FDT-02）。",
+      "evidence": [
+        {
+          "resource": "repo://internal/middleware/auth.go#L161-L175",
+          "version": "repo-lines-v1:sha256:78b042abe31eb7ca78a403269b4332310325f26db5ca9ca02394ad20df90c1a6:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiZDFhZGRiMGViYTI4ZGU1Y2UyMDkxZDk5NzMzYzViODQwNzA5YTI0OGY4ZWNlZmNlMzkzNTVmNzc0YWQzM2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImVhMDJkOTIzMDM4ODY3NDFlZTk4NjJiNjdjOWNkZmQ4MTg3NGRhZWZhODYyNmY1MjJlOGE0NzA1MzAwM2UwMzgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjQyOTgxYTBmMDcxZjJiYzFmZDRhZmQ1MTI2ODc0NThjODZkNTMzZGQ5Y2MzMzM2YmIyMDFmMmYxYjU4M2Y0YWUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImU2OTNmOWZjOTBiMTBmMDBhMTM5ODUwODc5ZTJiZWM5NGZiNzE2MTkwNjBkMzYzZTA2ZjhkMzYzYTkwMDM3YTMifQ"
+        },
+        {
+          "resource": "repo://internal/middleware/auth.go#L183-L194",
+          "version": "repo-lines-v1:sha256:376b345e10010308fb6761e9f22ad4fe2c131b240e87f29788cc6e3358f48d70:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjI3ZGVlODkzZmFhN2Q1ZDgyNjlkZjQ0ODczZjY3MTkxNzFhNmM0MDBiM2ZjMzI0OWU1ZTgyOTkxMzQzNjdiYzQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImQ0M2FjZjU5OWU3NjQ4ZmYzZmQ0NTY3MzMxMGMzMjdiMDdhZWEyY2M5YjM4YmIxY2I1OTAwY2MxNTI4YzJmYTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxYjcwZmNmODc1NmM2M2RjNzk2NzUxOGNmZjE1Yjg4YTI5M2RhN2Y4MDVkYjcwYmU2YTE5MWZkYmU0ODI4OGIifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:06:18.096Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

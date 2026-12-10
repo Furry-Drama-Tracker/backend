@@ -1,22 +1,18 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:7a30997a9ca8ac6ece95c805acb97a2df6b0904386c23d402bc676b34f054fa8",
+  "pageVersion": "sha256:b65e041430e41eafef9df1099cd1a71efcbb6aeedf592c2979eba9411b44ed3f",
   "claims": [
     {
       "id": "claim_663a630ac6fb40d4ad42080b26bcfb33",
-      "statement": "Altcha 挑战现在由 altcha-lib-go 以 Argon2id 签发：cost 1、memoryCost 16384 KiB、parallelism 1、keyLength 32、counter=0 确定性派生、5 分钟过期，取代旧版 SHA-256 cost 10000 + keyPrefix \"00\"；VerifyAltcha 按挑战携带的 algorithm 分派 KDF（Argon2id → argon2id，SHA 系列保留以兼容过渡期 ≤5min 在途旧挑战），DEV_API_TOKEN 与 x-dev-token 匹配时仍直接通过；ADR-026 指定部署顺序为先前端后后端，因为旧前端拿到 Argon2id 挑战会抛 Unsupported algorithm。",
+      "statement": "Altcha 挑战由 altcha-lib-go 以 Argon2id 签发：cost 1、memoryCost 16384 KiB、parallelism 1、keyLength 32、counter=0 确定性派生、5 分钟过期，取代旧版 SHA-256 cost 10000 + keyPrefix \"00\"；VerifyAltcha 按挑战携带的 algorithm 分派 KDF（Argon2id → argon2id，SHA 系列保留兼容过渡期在途旧挑战），DEV_API_TOKEN 与 x-dev-token 匹配时直接通过；ADR-026 指定部署顺序为先前端后后端。",
       "evidence": [
         {
-          "resource": "repo://docs/decisions.md#L326-L340",
-          "version": "repo-lines-v1:sha256:0b78e3ebcf2ffd69c2f07404027ffd914b2f1d5b3f85fd20c63a6f4b75d0858b:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM1YzBmMWExMWI3YzY4MmMzYzJlOTMwZjQwMjRkNzg2NWRlMTViM2E0NGZiMGY5N2FiNTA5NzQ0NzM0ZTBlZWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRkN2ZmMTdkZmMyODM3ZmZmN2Y4ZDQ5ZjE3YzhkYTBiOTY3YWJjNWI3ZjYwODZmNWQ1MTc1MmZmMGNmOWY4YWUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjkxYzk5YzczODNjZTFlM2Y5MDVjMWY4ZTIwOGUyYmY4NjFjNTFhNGUyNGRjZGI2Nzg1MjU0ZDY4ZmIzNzllN2MiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjowLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUzYjBjNDQyOThmYzFjMTQ5YWZiZjRjODk5NmZiOTI0MjdhZTQxZTQ2NDliOTM0Y2E0OTU5OTFiNzg1MmI4NTUifQ"
+          "resource": "repo://docs/decisions.md",
+          "version": "repo-file-v1:sha256:6a7ae25d41588fbb74e7227a8792866d87cc3092d377b4552e5ecaa5da83be0c"
         },
         {
-          "resource": "repo://internal/service/auth_service.go#L108-L139",
-          "version": "repo-lines-v1:sha256:43fedaa1c5be1f552dae8439d66aed1c7424f0295bef54f859046b5b5e217dcd:eyJzZWxlY3RlZExpbmVDb3VudCI6MzIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjZhMGVhM2MwNDIwYmExOGVkNTUwNmQzY2U2YTZkMmYyYzA3NDY5OGU5ZTIxYTQ1ZTNmYmE2OTk2NDFjOGQ3YTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVkMTQ5ZGZjY2QzNjkyODkzNzAxNDhhZTA5ZTVhZmNhYmJlMjgzNThjNjMzMTlhNGNiZGNkNWExMzlmMDBhOWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMTViYmQ3YjFjODY4OTQ2M2NlYTI5NTgzOWFkZDA0NzVhMGE2NDE1YmM0YTRlYzA4NDZiZjc5NjgxYzNhYzEifQ"
-        },
-        {
-          "resource": "repo://internal/service/auth_service.go#L141-L164",
-          "version": "repo-lines-v1:sha256:9c70b66e688ec18699d5fd09aacf291c21c932e8ffb29740eb6d7e711e73dfff:eyJzZWxlY3RlZExpbmVDb3VudCI6MjQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE2ODBlODk1MjllYzk0MWQ2N2Q2MThmYjAxNGI3YmQ3NzE5ZWE3NGY1MTU5ZGY5YmZiYWI0MTdlNjIwYjlkNDgiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImRlODllMjBjN2U3OThlN2VhMWYzMjdiNjcxMDc3NDA3YjNjM2MwODUyN2E0MjM5MTZiMTBjNDkwNzg5OGNiYTUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNkNGVkN2FjNzlmZWQ3MmRhYjdhOGExNjliOTcxMjM5NTE1ZTNhZDc2YjExMmQwZWJmNTViOTZiMzYwNTVjNzcifQ"
+          "resource": "repo://internal/service/auth_service.go#L106-L139",
+          "version": "repo-lines-v1:sha256:428ebd60f68d79c9c486bc4e7ae4ca592d7363f0b696fa9f381e5e93efe7cfaf:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjE3MTc2NmEyNWM3NjJkMDRhZGZlMThkNjdkODFmYzIxMGI2YWEwOGI5YmU1OTBhMDhiYmM5ZmM1YjcyOGU0YjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjAxZjZjNTFjOWNiY2VkMGYwMzY0MWI1ZjkyYjcxMWIzM2YyZTFmZTg3YWQ0Y2I5MmU2OWFmMzgxMmM1NTRlZTkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBlMTViYmQ3YjFjODY4OTQ2M2NlYTI5NTgzOWFkZDA0NzVhMGE2NDE1YmM0YTRlYzA4NDZiZjc5NjgxYzNhYzEifQ"
         }
       ]
     },
@@ -171,6 +167,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:06:18.096Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

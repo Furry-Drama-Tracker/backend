@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:74f40c755dcaa369ebbc1b0e5b272e6cfcf9b41951a16e4c786122cd6a85b203",
+  "pageVersion": "sha256:50ccf57384fc07d784ec7732e13113c1acec26935aef02911311d3118020f31e",
   "claims": [
     {
       "id": "claim_ecba2947abd34fa08ccd26f57887e786",
@@ -24,33 +24,33 @@
     },
     {
       "id": "claim_b9975323868c45e3bccd2428c215ada8",
-      "statement": "Review approval first re-checks content currency when the caller supplies expectedUpdatedAt (409 REV0007 on mismatch), then applies pending changes and, when currentEpisodes increases, writes one new_episode notification per added episode to every follower and de-duplicates follower update emails per episode, episode number, and event for one hour.",
+      "statement": "审批前先做媒体审核门槛：待审或线上含 extraVideos 而请求体未带 mediaReview:true 时返回 409 REV0010；随后按 expectedUpdatedAt 校验内容一致性，再把 pendingChanges 应用到线上；currentEpisodes 增加时为每个新增集数向全部追番用户写一条 new_episode 通知，并按剧集/集号/事件对追更邮件做一小时去重。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/review.go#L172-L257",
-          "version": "repo-lines-v1:sha256:f27cea106796b8565ad91522df04123870bcdff4a63d35f2babd308f9b518ebe:eyJzZWxlY3RlZExpbmVDb3VudCI6ODYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhiNzIxM2UxMjE5ZmE1YTM3YzY4MzA1MjAwNjkzNmRiMTM5MDhhZWJlZWQ3MTUyNDQ1Mjc3MDVlOGQ2YzEyNTEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijg0MWRiZTczNWM0YTRlZWZhOGY3OTI5YmY5YzMyZGQ4ZmRjZTEwNmU0MWViNTU3ODViMGU3NjM2MGZiNjdjYWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImVhMGU0N2Y0NTk3ZjkzYzM1YzUwMzFiZWI1OGVkODA4Y2UzZTE4NDFhMTc1MmFhNWE4YWQyYTk5YmE1NGQ2N2IiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImNiMDdhOTM0ZWU1MGI3NzVjMzdkM2YyMDU1ZDI0OGFkZGFkMmE0MWI3MWY1ODU0MDRlODNjOTcwY2YxMGFhMWEifQ"
+          "resource": "repo://internal/handler/review.go#L193-L207",
+          "version": "repo-lines-v1:sha256:90612f7b585a118ae1ee3016265def5cda83a9b0f728e992cad369844b83ab5e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBjYjBhOTc0YjkxN2EyYmI5ZTdlMmU1ZTgxZjhiZWFhMWE1N2E1MWZjNmYxMzBiNTJlMDI2ZWEwOWI2NzM4M2MiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImYzOWI1NTdkYmM3YzQ2ZDNiZDFhMzFiMDMwMWE0ZGE1OTE3ZDY1YzI1OTA3YjQzMzA3YzFlYmQwOTJkMGE4YjQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYTFjODVhNGM1ZDZkNWQzNDE1MmI5NWYyY2ZiNzM2NjJhZTdjMzNlZjU4YzZhMzJlMWNmMWE4NzNhYzA5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk3OGJlYTllZGZmZDU3NWUzNmI4Y2ZlZWIxMmRjN2M0ZmEwNGViNWU0YWJkZjVmMjIyYjg5MGNlOWQ0MDJmYmEifQ"
         },
         {
-          "resource": "repo://internal/handler/review.go#L190-L201",
-          "version": "repo-lines-v1:sha256:2bc9aa326fd3ab226836bf7ce83e158bc8069dd06a91240a9dd2db25dd6ac603:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NjE0MGZkZmQzMTgyZDAwYTM1NDU2MWVjNjg4YTQ0OGFlYzgzODdjNjYwMGI5MzdlODhmYmZiYWY0ZWQyNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYTFjODVhNGM1ZDZkNWQzNDE1MmI5NWYyY2ZiNzM2NjJhZTdjMzNlZjU4YzZhMzJlMWNmMWE4NzNhYzA5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZDExNzBjZWE1MWYwMDI1M2I4NGVjMGMyOGFhZTA5ZDk0OTFlNzgwMzI5ZDNjM2JjNGVkYzRjYjg3ZTZlYzIifQ"
+          "resource": "repo://internal/handler/review.go#L236-L242",
+          "version": "repo-lines-v1:sha256:3f2769110e44d428759d5eb63c0f0ffa4650e85250b2e3fcac6c9f11a6d447b2:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmRiZjkyZTk1ZjgwNTE5Nzc5ZmM2Y2RhZGI3MDMwNDE5OGEzMDk3NGQ0Y2Y3OWEzYzk3OWNkMmYxNmE5ZWU5NSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNzU1ZmNiYmQ1ZjZmZWRhNDc3YzdlOWQxZWY1YjVhY2JkMDAwMmJiZjNkOTNhZTE5NmQyNzFkM2Q2OTA1NGIzZSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzEyMmY0NmI5MWVkNDEwZWJjZWEzYmMyMDFlMTczMGU1MjY5YTM4N2UyZGE4ZGJmMzMwOTZlNjhiYjUyZWY3NSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNDMxMmQ4OTAyYTJkODBmZmQ0Nzc4MmExMDcyNWUyOWM4Nzk0NjI0MjY2MjY2MDk4Y2JlZGJjY2VkNTk5NTVjNyJ9"
         },
         {
-          "resource": "repo://internal/handler/review.go#L498-L536",
-          "version": "repo-lines-v1:sha256:bf35b540397007716d380bbad705a07e76b6d4b2b40610bf12bd27afce25fa30:eyJzZWxlY3RlZExpbmVDb3VudCI6MzksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MDg0NTBmZDM2YjdiNjI2Nzc5ZDRkMmI1NTg4YzM4YTRiMWJiMzZiODVhMGRmOTE2MzI2NDkxOTk4ZjU0YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZDBiNzNlNjc3ZjZlZjkzMDZlOGQ1MWU5MGRkNmQxNjM0ZTJmMDI1YjBlNDI2ZTg0NmZjZjQxZmJlZDRkYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijg5ZGNiYjllZTQxYTZiNDg1MTAwZTk0Y2M4YjdkN2U1MzY2NmI0Mjc3MThjNmQ1ZmEyNWI2OTZlZmI2OWNhY2QifQ"
+          "resource": "repo://internal/handler/review.go#L521-L541",
+          "version": "repo-lines-v1:sha256:f9b881385ea0a14ed4631f7837aaa8fb403354591ee6ac90f9d4083276bff451:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk0MDg0NTBmZDM2YjdiNjI2Nzc5ZDRkMmI1NTg4YzM4YTRiMWJiMzZiODVhMGRmOTE2MzI2NDkxOTk4ZjU0YTkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjhlNWNjMjkyNzg5ZDY1MDg1ZDU1MWUxZTQyY2VjY2FmODkwMzBjZGUyZDY0ODdkNTE0ZTAzNmJiMzhkZmFlZDMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhlZDBiNzNlNjc3ZjZlZjkzMDZlOGQ1MWU5MGRkNmQxNjM0ZTJmMDI1YjBlNDI2ZTg0NmZjZjQxZmJlZDRkYzQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImFjYWQxZjhmNDEyNGY3ZmM1YWU2MjgwYTY4YzkxNzkxOWYwZjZmZmYzYzZmNTA5MmZhMTkxY2I3ZDUzNWE5NjEifQ"
         },
         {
-          "resource": "repo://internal/handler/review.go#L622-L643",
-          "version": "repo-lines-v1:sha256:1d7826ed1f646a364e2e62f5ef5de2e002032b0fd93a4f8fcc58576e627518be:eyJzZWxlY3RlZExpbmVDb3VudCI6MjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzQ1NjFjYzhmNDcwZjAwYmQ2YTJjM2FjYTA3OGEyOWE2YmM3ZDk3MThkZGIwOTM4MDgyZjA5NjhhOWVhMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY5ZjdlYzZmZmRkODQxOGNjMjU4Y2ZjMDhiYWU1ZjQxZTYyNDkxYzEwMDA2MGY4MDhiODRkNGI1ZWY4MGQzYmQiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkYjFiOTE1OTYzYmEzYWE1YWZmYjhlOGMyNmJlOTgwYzNlYjk1N2QzNDk4MmNjMGY1NWFmMGFlODkxZDQ4OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVkYzAwNGRmZGYxNzU5YzM3MTFiNGJkYzUxOWY2NTc5MGI5NjI3MWNkNTQzZTY1NTE3NmJiYjRmZDdkNDJkODMifQ"
+          "resource": "repo://internal/handler/review.go#L645-L657",
+          "version": "repo-lines-v1:sha256:64e93d046ed4d3890a4dd3009128c573c28f4a30235560b7926242ded50cd3bf:eyJzZWxlY3RlZExpbmVDb3VudCI6MTMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk2MzQ1NjFjYzhmNDcwZjAwYmQ2YTJjM2FjYTA3OGEyOWE2YmM3ZDk3MThkZGIwOTM4MDgyZjA5NjhhOWVhMWIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM2OTVlZDdlM2ZmOWYyMjg5ZTdjMDY4ZTg0ZGUzMjg4NTRhMjViNDllMjEzZWIwZDQwNDllNWU5MmY5ZGQwM2MiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhkYjFiOTE1OTYzYmEzYWE1YWZmYjhlOGMyNmJlOTgwYzNlYjk1N2QzNDk4MmNjMGY1NWFmMGFlODkxZDQ4OWYiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjYyNTFmODgxNjM1YTNkOTYxNTM1ZjU0YmE3ZGViYzA1Njg0MmZhZGY4YzMzNmU4ZDNjY2Y4ZWRkYmI3ODQ1ZDYifQ"
         }
       ]
     },
     {
       "id": "claim_ff220f1a5b1d420fbbec3bacd1338734",
-      "statement": "Review rejection discards pending changes on an already approved episode, but for a never-approved pending episode it marks the episode rejected and moves it into the episode trash with reason rejected.",
+      "statement": "Review rejection discards pending changes on an already approved episode without changing live content, but a never-approved pending episode is marked rejected and moved into the episode trash with reason rejected; when there are no pending changes and the status is not pending, repeated rejection is refused with 409 REV0011 instead of taking a published episode offline (audit FDT-03).",
       "evidence": [
         {
-          "resource": "repo://internal/handler/review.go#L259-L320",
-          "version": "repo-lines-v1:sha256:4388b8b4b49f23990b21a7fc15994c4ab4071b5ca2cd54b31525659ae21c9c1e:eyJzZWxlY3RlZExpbmVDb3VudCI6NjIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc5NDMwZDA1OTJhY2QyMmRlYWFjNTVjOTU2ZjRkNzMyODJlOTY3MTRhYmZiMjEwOTk5NGEzMzc2MjhkOGMxMjkiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjU1NGMyMGNjZjkyNjczZmZiNGExODI2ZTU2YTYyOWQ2MDQwYjg2OTE2YTMyNjk4ZGZjZGNkNTUxNWUxMDg1YjAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ5M2FhNWU2YTExMzExYjA2M2E0YmJjYjJkYmIzNzNmZDVjODY2MTk4MDkzNTgyZmQyMWEwMzNmZjI3YTM5NDkifQ"
+          "resource": "repo://internal/handler/review.go#L292-L325",
+          "version": "repo-lines-v1:sha256:1c3a30d2a8249be4945446592bc13f6d9c735ad3d18930dbbf84e27332df35a3:eyJzZWxlY3RlZExpbmVDb3VudCI6MzQsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImUyYzk0YTcyNWM0Y2RhMDQ0MjVmMGRiMTcyZDAxZDk2ZDI5ZWE3NTE1YjViYjA1NjNhOWU3NDliNzQ2MGE1MjEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjBhOTEyN2U5OWZhZmYzMmRiYmFlZDMwODc2ZWNmMmQ5ZmVlZTZlMzg0NTEyMWRjNThlNDc0NDU4ODI2MGM0MTYiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYTFjODVhNGM1ZDZkNWQzNDE1MmI5NWYyY2ZiNzM2NjJhZTdjMzNlZjU4YzZhMzJlMWNmMWE4NzNhYzA5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6Ijk1NDQ3MTJjMDY2NzljMGE0NzdkMTkzMDM1NGRiYjU5YTk0YTViM2YzM2NhZWVhMjVlMzg0ZmM4NTFkMDEzNjkifQ"
         },
         {
           "resource": "repo://internal/repository/episode_trash.go#L48-L66",
@@ -141,7 +141,7 @@
       "statement": "更新日历（Stats.Calendar）三个分支的响应在 episodeNumber 之外都带 episodeLabel 字段，取值为 episodeRefText(episodeNumber, episodeLabel)——单集自定义显示序号非空时用它，否则回退为「第N集」。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1945-L1952",
+          "resource": "repo://internal/handler/episodes.go#L2082-L2089",
           "version": "repo-lines-v1:sha256:ae3e940214500a4760f082232d38ae176d2a8d56d008bf342766aa873df0da0b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU5N2Q5Yjc3MmMxNDgyMTI5ZTYxYjRkYmYzM2FkNDhiNzkxYjY3MDNjYWJmNjJlMDI1ODJhMDM3MGJlNGQ3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ1NjU1ODJiZmU4YzEzOTczNThjODg5OTkyN2M3NmJlNzkyYTBjODNkN2MwNDI4ZWJmOWQyZjY3YWUzZmVkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE5ZDc1NWEyYWMzODkxNjAwMGYyOGI2YWFiZTU3NTA0OGEyYzEzYWQ2MDBhZjkzNWE5ODM1NjQ3Y2FmZGRmZCJ9"
         },
         {
@@ -176,15 +176,15 @@
     },
     {
       "id": "claim_6aad855a842c4d219dcc5fb180c45c8e",
-      "statement": "PUT /review/approve/:id 的请求体接受可选 expectedUpdatedAt（管理员所查看内容的 updatedAt 毫秒时间戳，由审核队列/详情响应原样回传）：提供且与当前剧集不符 → 409 REV0007 强制重新查看；0/缺省跳过绑定校验（向后兼容），封堵查看后、审批前创作者改写内容的 TOCTOU 窗口（CWE-367，2026-11）。",
+      "statement": "PUT /review/approve/:id 的请求体接受可选 expectedUpdatedAt（管理员所查看内容的 updatedAt 毫秒时间戳）：提供且与当前剧集不符时返回 409 REV0007 强制重新查看；0/缺省跳过绑定校验（向后兼容），封堵查看后、审批前创作者改写内容的 TOCTOU 窗口（CWE-367，2026-11）。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/review.go#L190-L201",
-          "version": "repo-lines-v1:sha256:2bc9aa326fd3ab226836bf7ce83e158bc8069dd06a91240a9dd2db25dd6ac603:eyJzZWxlY3RlZExpbmVDb3VudCI6MTIsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjM4NjE0MGZkZmQzMTgyZDAwYTM1NDU2MWVjNjg4YTQ0OGFlYzgzODdjNjYwMGI5MzdlODhmYmZiYWY0ZWQyNTYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY3Y2RhODJkYTYwNjIzOGUwNWU2MjM5OTU2OWM1ZWUwMzk5MzQxOTY0OGFlNWQ0M2EyYmY4Y2Q2MzQ3ZjgyNjMiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjcyYTFjODVhNGM1ZDZkNWQzNDE1MmI5NWYyY2ZiNzM2NjJhZTdjMzNlZjU4YzZhMzJlMWNmMWE4NzNhYzA5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjVhZDExNzBjZWE1MWYwMDI1M2I4NGVjMGMyOGFhZTA5ZDk0OTFlNzgwMzI5ZDNjM2JjNGVkYzRjYjg3ZTZlYzIifQ"
+          "resource": "repo://internal/handler/review.go#L206-L207",
+          "version": "repo-lines-v1:sha256:372b8b9ca3bbeeefa599e98eaa703214364e908e827fd4ea8bf7e976e4cb9156:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMDZjODUzOGE4OWQ2ODc0NGY4MzdmZDI3OGRlMDUyY2M2ZTA3OTE4OTExZGE2MTRhMjE2YjY3MGRhM2JmNDVjMSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZjM5YjU1N2RiYzdjNDZkM2JkMWEzMWIwMzAxYTRkYTU5MTdkNjVjMjU5MDdiNDMzMDdjMWViZDA5MmQwYThiNCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiYWUxMWQ1NjRhMWFiZjlhOTNjZWY4YjIzN2Q1YTU4OWI4NjRmNjY2OWEzMTgwODljODZhYmVlYmQ4NjFiZjNkNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOTc4YmVhOWVkZmZkNTc1ZTM2YjhjZmVlYjEyZGM3YzRmYTA0ZWI1ZTRhYmRmNWYyMjJiODkwY2U5ZDQwMmZiYSJ9"
         },
         {
-          "resource": "repo://internal/handler/review.go#L779-L793",
-          "version": "repo-lines-v1:sha256:ec718220251691e0ccb410d44a8ca46e6d3721f1c3c8f467a7d75f81ce716063:eyJzZWxlY3RlZExpbmVDb3VudCI6MTUsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODlmY2ZiZGE1Y2ZjM2I0NDVkMDg5YTUzZDEwMDU1M2Y4MTAwY2Y2NDIwNjQxNTQwM2RkZTA0YTRhNzI5NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImY3MDE0NzAwMzM0ODE3Yjg2YWEwZTRjNGEzMjc3MGUyNDQ2YWI5ZDI3ZjllMDQwYTQzMTIwZDBlMzFlMmVmMDEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0NDllYzZjYTlkYzk1NTk2ZjczYWRjZTA1NDg1OGRmMmU2NTkwMjU3MzU0YTVhYzA4N2E2ZWU5OTU3YjFkYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjhhZmRmM2ZlNWNiOGVjYzlmYmMyZjliZTNkM2FmNWM0OTM5NDkzYmZlMzQ3OGM1YTQxYmQzODU2MGQwOGZkMTEifQ"
+          "resource": "repo://internal/handler/review.go#L803-L813",
+          "version": "repo-lines-v1:sha256:1c7a1d25ba1efe26a840d2a0b47bf6545a153e31673510ef09f8ddfcfa4cf00e:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjRiODlmY2ZiZGE1Y2ZjM2I0NDVkMDg5YTUzZDEwMDU1M2Y4MTAwY2Y2NDIwNjQxNTQwM2RkZTA0YTRhNzI5NDYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY1ZmIwMmNlMTgxNWI2M2ZiYTRlNmY5M2E5YWM3NmRmYzY0MGQxYWQ0MzU2MWYyYjMxNzA5NWM3MmYyYjAyNjUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijc0NDllYzZjYTlkYzk1NTk2ZjczYWRjZTA1NDg1OGRmMmU2NTkwMjU3MzU0YTVhYzA4N2E2ZWU5OTU3YjFkYTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjNlODdiZDJiNmFjZGUzNTRkYmM4YmZlNmMyODEyOTc2NjBjNWVmYzljMGI1ZTIyYTQ4ZDVkMmY2MjU3YTg3YTIifQ"
         }
       ]
     },
@@ -237,10 +237,54 @@
           "version": "repo-lines-v1:sha256:d44dc6f6adbeb86d2a01c024411f2dc906c8e65e38101f20f82456d2114fd7ce:eyJzZWxlY3RlZExpbmVDb3VudCI6MjksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjA5MmRjYTMyZmIyYjU4ZTNiMWQ4M2JmY2I4ZDRlNzc0MzMxZDZjZmQ3ZGQwZTExMDk2MjRiMjc2NTlkMzg2NDAiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM2NmEzNDI0MWRmZDdkZTIyMzg2NTY3ZDE1ZWUxN2RlZWIyZmY5NGY0YjExMzQwMWVhNzY1MzJkMmEwZDk1N2QiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6Ijg0YTk0MjcwNGY2M2Q2YjNjMGU4ZDM1NTcxZDQ4N2FmZjkyMzc0MjIwNDMxYTgyNmNmMWFlZmQ3ZWZhY2NkZmEiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjkyYjI4Njg5OGYyN2Y2NTlmMzFkMTA2OGEzNzM4ZDgzY2YwNDVhOWM1ZWQxODE5YWViNzY2NmQwMWJlODk2ZTIifQ"
         }
       ]
+    },
+    {
+      "id": "claim_32d410e60a274837ac247ab21be98a41",
+      "statement": "GET /review/single-links 分页列出 pending 的单集链接/封面草稿（按 revision 升序，响应 list/total、private,no-store）；PUT /review/single-links/:id 按指定 revision 决策 approved/rejected，revision 或状态过期返回 409 REV0008、参数非法 400 REV0009，通过且含封面申请时需 mediaReview:true，通过才原子替换正式链接/封面并使剧集缓存失效，并向提交者写 single_link_review 站内通知；并发由 UpdateWithReviewCheck 按 revision/status 条件更新保护。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/review.go#L1082-L1092",
+          "version": "repo-lines-v1:sha256:ac74e127f0ea0b9d4eb40d3d803b9ba836c8eba587a77081437079b078065fc4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImRkNmFlZGQ0YTRlNDVmYjhkMDdjOTQwY2ZkYzg5ZDhlZTg1YThjYzZiZTU2YWI0YjJjY2I0ZGFjYzM3ZGQ3YzIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwNTdlNDAyYmFlYTU1MjYyOWIyN2M0MmFjYWVhOTVhZGRjZTYwOWZhOGU0ODE5NTViODhkNTJkZTFhZDFlMjgiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjM4YTcwZThmNDVjMDkwNTZlMTZkYzJmYmY0NDJiNzY5NmRmYzZhZGNmOWQ1NzcyN2VhMDRjMDQ3ODZkODIzZTYifQ"
+        },
+        {
+          "resource": "repo://internal/handler/review.go#L1110-L1180",
+          "version": "repo-lines-v1:sha256:5bc3bcc48cc7fbe2d5624412e42c2de31104ebd51c84bd64ede9fedc32a07b59:eyJzZWxlY3RlZExpbmVDb3VudCI6NzEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc0YWQyYmY2YzhlMGZmYmViYWQ5MGM4ZGYyMTY0ZDViZGM5ODQ2ZjZjNTRjN2NiZjNkYTRmYjIyMzIzODM5NzMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImZkMzFjNjFhMjkyOGUyMzQzZTRiOTRmZTY4ZjE0YTkwOTEzZThmYzQxOWZhMmYyZmIwODE0YjJhMTE0MWU2OTgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZmMTlkZTc5NjcwN2M3ZGQwNjZmMzI0YzhjZmRiZTg2MjQwOWZjMmI2ZDBmMDllNzk3ZTZjY2U1NzE0MDc5OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjoxLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEifQ"
+        },
+        {
+          "resource": "repo://internal/handler/review.go#L55-L56",
+          "version": "repo-lines-v1:sha256:1ae8ab22f95c3b476e5433716ed95d3ea4448c8e645684a2e28735f68a78df1b:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiY2MwZTdmMjUzNjNkNWFhZmM5YTczN2YwYTgyZjIzYTQyY2EzYmE4NzA2MjY1N2VkMzdhZTUzMjhjNTUxNzJkNSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYzU5YjBlMWJhYmFhOTBkZjAyZjdkYWUyZjY3ZTI0OTcxMjFlY2U0OTQ0MjA2NWZjNTNhMWQxYWM0YTJmMzM5YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmM0ZGQyYTJiMTEzYjI1YmM5MWI0YjQ2YjgzOTc1OTZhNmM0ZTE4NjZmZjhiYjA1NzNlYThmZjY3M2ZhNjc4NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMmFiMWRiMTk3NjU1NWU2Nzg5MGU1YWI3MWEzMjg3MzA2MWY2YThiMTRhZDk5MTU4YTc2YzYwNjc0ZDJiYjk3YSJ9"
+        },
+        {
+          "resource": "repo://internal/repository/single_episode.go#L86-L95",
+          "version": "repo-lines-v1:sha256:8dc70082d4ad82def3391bd3a97decebd616ccc017d7fa8870e8e1766126b44c:eyJzZWxlY3RlZExpbmVDb3VudCI6MTAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijk4MGNiMmYxNzIxZjMwNGZiY2Y1MjQ5MzBjMTY4NjMyZjQ4NGU4NzkzNTliZGI5NTNlMDBmYzkzNzU2NjJkNTMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImM4OWIyZWQ3MGFmZjUxMmI5NDY0MTVhZGY2ZDI4MjcxNGI5ZmFkOGMxZjg0NjMzNTFhNWQ0ZDQ5MjIxZmYzYTIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMxNWY2NGY5ZDYzMDZhMjYxMWU1YmIzMGUyOTk2YjI2MDljNjgxYTRiM2VkZjY4NWZjMWQ1YTQ3NzlhYjgyMzkiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImMyNjJiMmQ2ZGFiMDkwNmIwZmJmZjgyNDdiMDk4ZGMzZmNkMTFmNWYxMGQ5Y2FjOTg2ZjA3ZDRjNjQ4OGY4Y2EifQ"
+        }
+      ]
+    },
+    {
+      "id": "claim_4b3724f4bfe240d88cf541576c6e0b78",
+      "statement": "固定欢迎图位是独立于可排序轮播图的单值槽：GET /banners/welcome 公开返回 {image}（未设置为空串、no-store），PUT /banners/welcome 仅管理员并附加 RequireEmailChanged，值存于 sitecontents 的 welcome-banner 键而非 banners 集合；地址校验失败返回 400 BAN0005，该键被 site-content 写入端点拒绝（404）并从管理员列表中排除。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/banners.go#L260-L289",
+          "version": "repo-lines-v1:sha256:6d77b21384ebbdaf8f552d2702f62452e5ef7699e2f6214ab4b8188c4ae6f239:eyJzZWxlY3RlZExpbmVDb3VudCI6MzAsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjkxYmYxNjFiMWEzNDBiMjg5MDI3ZmM3YWE3MDdjY2Y3NjhjOTViNmFmNGNjZmFkZTM4ZTU3MjJjOWU3MzI3NjQiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjFjZDMzMzEyMjhkODg2OWJmZTc2OGMwMGQyYjljMjRkZDI4OWY4OWUwM2ZkZjExYTc5NTQ4YjU5NmM4ZTEzMWEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImYyOTY0MDc5YzNjNWM4MTUyMGVmMzNhMmI5ZDJlMTVhMWI4NGQ3MjgwZGI4NTkwZGNkNjU3NDdlM2UwMTJhNDAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjBjOTUzMmM2ZTc2MWY4MTJlMjRhMzU0NTVlMGU0MWU5OGRjZDk5MGY3ZTIwYmU1MGU3NjU4NTljODBhMjkwOTIifQ"
+        },
+        {
+          "resource": "repo://internal/handler/banners.go#L41-L42",
+          "version": "repo-lines-v1:sha256:f834461f14bcd7d2161822d0ec83e0a23d2fc40562620ef16448464615a0bfd7:eyJzZWxlY3RlZExpbmVDb3VudCI6MiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNGExOWEyY2RhM2QzZDgwYWFkZGNhNmM3ODRhYjQwMjlhN2VmZjY4Nzk1NjE3ZGVlODQ4MTBhNGZjOWJjNDRjYSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDI4MGVjYjExZTk2MWFlYmFjYmYyODRhZmQwZTAwMWYyZTY2MTk2NzgyN2QyZjE3NDdlZjUyMmU2NzA2YjMyYiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiOTM4YmNkZGMxZmU4MmQ3Y2IwZDFlMThmNzE0ZmU1NTUxYTA5OGZiZDFmM2FlMmEyNTBmNDNmMWE0N2Q0YmQzNSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNmZiNTI5MjZjNzUyODUyMDBkOTA0ODg0ODIwMDkwMGUwYjBjYjJjMmQxMGFlZGJlZjYwYTU1NmNiYjg1OGI3NCJ9"
+        },
+        {
+          "resource": "repo://internal/handler/sitecontent.go#L263-L268",
+          "version": "repo-lines-v1:sha256:53b5014ec23611b8865e1078838a1ec4a10f2f554752f4c2a923af5aad61b51d:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiOTgwMmJmNTMwOWQ3NDY2YTkyMWIyYTE4M2RlMTEzZmJhODdjZmM2ZThhNWJjN2UzMjYyZmIxZWFkNTBiMmRlZCIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiM2NlOWJiYjM1YWEwNzc4N2ZhMzcwZmY0Y2FiMWFiNzQ5MTQ1ZWM4NzVhYzg5ODc3ZmE1YWUwOWNiNzc5NGZkOSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMjkxMDA5NTRiYWFmNTE0ZDEwMWJkNzJiNWNjYjNlMjAzN2I0OGQ4N2I4M2NjNTg5NjAwMmIzNDJmOWQ3MDg0MCJ9"
+        },
+        {
+          "resource": "repo://internal/handler/sitecontent.go#L330-L335",
+          "version": "repo-lines-v1:sha256:7b336b839fb043ab829303c36671e668f5aa29063ec9dd79164010b7582fec1f:eyJzZWxlY3RlZExpbmVDb3VudCI6NiwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNjdjZGE4MmRhNjA2MjM4ZTA1ZTYyMzk5NTY5YzVlZTAzOTkzNDE5NjQ4YWU1ZDQzYTJiZjhjZDYzNDdmODI2MyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNjRlZmM0OTQxOGQyNmRjZjEyOWIyMmE2YWEyMTEwOGNlZWMzNzY3N2EzMmQwOGU5ZDVmZWUzNWRkYTY2YmI5ZCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzZiNzc5ZGM1OTdlYmU0MzBiZDdkZTBiMTU5ODFjZDQ4MjllNzJmMmE0NjJkYTIzMzdmNTRmODEyYzc1YWY3MyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYmQzZGE2MDFmMDU0OWRmMjUyMjczODg1MzExMmI3ZWE5ZjE5NjNkODk4ZGY2NTM3NzA5MGE4NmQwMjlkOWFiYSJ9"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:44ae52924fc06ffdbbcc1a982b9dee12a5a272ebd28c3c20f7f3a65accfde1ee",
+  "pageVersion": "sha256:aa09467f5c86ffd8458b1688c3ffaf8f28b521300177acf3271d6fc47b814e28",
   "claims": [
     {
       "id": "claim_ad8616456be14998a10dc7de860bbbf0",
@@ -156,15 +156,27 @@
     },
     {
       "id": "claim_a5e2fd7d512c46d184c45f32f9186c30",
-      "statement": "Altcha 不是中间件也不是路由守卫，而是由 register_routes 注入到 Episodes/Reports/Feedback/FriendLinks 容器的 VerifyAltcha 函数字段，由各 handler 在业务校验序列中自行调用；调用点均写成 nil 即拒绝，因此装配遗漏是 fail-closed 而非静默放行。",
+      "statement": "Altcha 不是中间件也不是路由守卫，而是由 register_routes 注入到 Reports/Feedback/FriendLinks 容器的 VerifyAltcha 函数字段；Episodes 容器已不再接收验证器（ADR-027），三条剧集写路由不再校验 altcha、EPS0040-EPS0042 成为空洞。保留的调用点均写成 nil 即拒绝，装配遗漏 fail-closed。",
       "evidence": [
         {
           "resource": "repo://internal/handler/feedback.go#L44-L60",
           "version": "repo-lines-v1:sha256:8017d899477590e942c8dffc71e08ada19bc0474967b67b406bce1b5b14120f4:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU2MjYwMGViYjU5NjYyOGYxN2VmZWMyNTVkNGRjMzM0Y2Y3MjQ5MzE0YmUwMGM5ZGQ0YzdjOTI4NzMzZjA3ZjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6ImZlN2FjMjFhNjA0MDI1MDk1ODVlMWI1YzhhZmQ5NGJkZTVmZWFmNDVkYzkzNmUwMjc5MmUwMzNkYTFlZGRiZTIiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImRhMTc1NThlYTk2ZDc1Zjc4NWE3MmNhN2NhZWM5MzM5Y2NkZDczOTA0NGQ3MGQ5NmM0ZTc1NjIyYmQ0ZWJlZjEifQ"
         },
         {
-          "resource": "repo://internal/server/register_routes.go#L138-L200",
-          "version": "repo-lines-v1:sha256:ad31b3fe89641d530f21bd169dfc591e84e49bcf43021cb1d9d902626ec3fa58:eyJzZWxlY3RlZExpbmVDb3VudCI6NjMsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6Ijc3YTliNWU5MDE5YzhkYjg3ODNlYzljM2ZlYmIwYTJjOTg2MmY2MWEwNWMzMDhmZTg5NWU0YTliZWQwM2VkYjMiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImFiNmM5ZDRjZWFjN2IxMjg3ZGE1MGIxMzY5Y2ViMzNjZmJiNzQ4MzA0NmI0OTk1ODViNzY0NWNlODdmNDk2ODgiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjMwOGNlMzRkMGQ5YTVmZWJmMzhmZDdmMTcyYTk0NjY3MWI2ZTBmZWYyZjkyZmE1Yzg4M2NkMGUxM2UzZmE0NmUiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjcwNTE3NDJhZDQ0NTQ0OTY1NzA3NDBjNjQ5MjRlNWYxNTYzOTEwOTViNTNhZjMyOTA1NTFjZGExOWI3YTBlYjYifQ"
+          "resource": "repo://internal/server/register_routes.go#L138-L140",
+          "version": "repo-lines-v1:sha256:e61838b0688c69a16f575a192cbee30762d43f4ed4cda2271a6a5ba28350347d:eyJzZWxlY3RlZExpbmVDb3VudCI6MywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzdhOWI1ZTkwMTljOGRiODc4M2VjOWMzZmViYjBhMmM5ODYyZjYxYTA1YzMwOGZlODk1ZTRhOWJlZDAzZWRiMyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiYTE5YzBhOTk4NDFiOTViNWU4ODM3YTE2OWY2MDY1MDcxODYyZWYzM2ZiMzlhZWJkMTJiMDQxMGMxMTc0MGQ2NCIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMzA4Y2UzNGQwZDlhNWZlYmYzOGZkN2YxNzJhOTQ2NjcxYjZlMGZlZjJmOTJmYTVjODgzY2QwZTEzZTNmYTQ2ZSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiZDYzYzE2NzJlNDViODhmMDc0MjY0ZjJhNDNkMzY1MjA2YTk2NmJiNDBmZDc5YmQ2MDQ0ZTZjNDdkYjBlODA0YSJ9"
+        },
+        {
+          "resource": "repo://internal/server/register_routes.go#L170-L174",
+          "version": "repo-lines-v1:sha256:aea163faf486dcbc8c836364ab2ae016f234a294cfe64c8731be22fa9c4872ed:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiZmI0MzE2OGFkZmNmOTY1NjUzY2FiNDdhOWYxYjAzMDVlMWVjMTIzNGQzZGJkMTc1ZDdjNTNlYTVhMjE2Mzc3ZiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiZTVmMjdlZWUzNGY3Y2Y3MWE4MzZiNWQ2ZjVkMmUxOWVjNjhkMWQ5YWIxMWUyYzU4OGYyM2YyOTBjYzJmZjM2NyIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiM2RhZmJlNWU2NWI1NDk0ODI5NWE5NjZkMzZlOWIwYmU0YzllNjNhNzQ1OWU0YTE2ZmZkMTQzZWU2ZjdhMWI2NyJ9"
+        },
+        {
+          "resource": "repo://internal/server/register_routes.go#L190-L196",
+          "version": "repo-lines-v1:sha256:e36df4f143413de4e24843dd4d71db879652f1f0937b239242b64a65996812c1:eyJzZWxlY3RlZExpbmVDb3VudCI6NywiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNzc0MDIzYzE5YTg2NWE0NTY4ODUzNzBhMjVlYTlkNTlhYjZhNGZiZDk1ZDNjZTE0ZDZkODc4YzllZWVlOTQwOSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNmYyNTM0NDNiNTZlZmQ3NmIxZjdkNGJmZDJlODcwZGUzNzg5YmQxZmM5OTExMTk4MDJjZTg5MmE2NjM5ZGM2NiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiMWE0NjM1YTEyODUzZmMwZGU3YTg2ZGQ5YzE5ODEzZWE1MGY1MjExODRjYzliZGE1NGI5ZDI3MzRjZTQ1ZThmNSJ9"
+        },
+        {
+          "resource": "repo://internal/server/register_routes.go#L236-L240",
+          "version": "repo-lines-v1:sha256:c6f840b4c1f20c252816feb8e5c8a2ac7c3f3835d2453c85dd86d1dab41aaf99:eyJzZWxlY3RlZExpbmVDb3VudCI6NSwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiMjZmYjIzN2IwMGExNDQ0OWY5NDE2N2ZlOGZiNTc3M2VjNTEwZWIxMjEyYzhiZWU3NzI1MGY3MGE2NmJlODcyZSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiMDFiYTQ3MTljODBiNmZlOTExYjA5MWE3YzA1MTI0YjY0ZWVlY2U5NjRlMDljMDU4ZWY4Zjk4MDVkYWNhNTQ2YiIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMTlmMGJjMTNhNDgwYTc3M2EzZmJmMzUzNTlmZmIzZmY3MDRkYWJmMDQyNDg4MzIyMGM0Y2IxMDE1Y2U1M2E0MSIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTJhMjNjZDhjMmIxMzJkZjBlZjkwMzJlYmFkOWE2N2JjNmZhM2I4MTg0ZDY5MDE3MDQ1NWQ4OGQxYTAxYmQ4NCJ9"
         }
       ]
     },
@@ -185,6 +197,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-02T06:06:18.096Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

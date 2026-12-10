@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:27b71bc05b9753d33874c42d5b45a0fcdcf7f1168dddad026a0c8a644f84b62e",
+  "pageVersion": "sha256:ed0411e31e1490d79b864c8e9a61f928a19e06e19987ffaa38c382146f5e8471",
   "claims": [
     {
       "id": "claim_906974628b5a4b4091aae42fe2e0023d",
@@ -62,11 +62,15 @@
     },
     {
       "id": "claim_237cce16db2b40119843b5b241e51351",
-      "statement": "审计条目仍覆盖认证会话签发、密码修改与重置、2FA 变更、邮箱变更、注销申请与备份导入，日常管理变更不写审计；改密与重置的吊销现在同时写 revokeReason=password_changed/password_reset。",
+      "statement": "审计条目仍覆盖认证会话签发、密码修改与重置、2FA 变更、邮箱变更、注销申请与备份导入，日常管理变更不写审计；改密与重置的吊销同时写 revokeReason=password_changed/password_reset，备份导入由 logImportAudit 写「数据恢复」记录且失败静默。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/backup.go",
-          "version": "repo-file-v1:sha256:6573ca4147d67acfc118f9173e15aa1385eb17a5635cc6c222382e4a2e440f2f"
+          "resource": "repo://internal/handler/backup.go#L226-L229",
+          "version": "repo-lines-v1:sha256:872c4abde34b7c557457fb0fb439e6ceefbc7f13df35222533f977abdf979370:eyJzZWxlY3RlZExpbmVDb3VudCI6NCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNTU0ODE4MzZkZmVlOTE3Njk1ODE5Mjk0OGUzMjY3OGYwMGVmMDNkNGVlYTBmY2QxZGY5MmNiMWExNjc2NmRjYiIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiZTAyYTc4MTZiZGEyM2M0ODEwYzRjMDc0N2Y3YzllMDEwODRkOGU3OGYzMTI4MTZkMDc1M2UxOGRiYWI3MTM5YyIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiMjJmMmZmNWZlZWM2MGY1ODdjOGZhZTRlODdmODA5YTY2MWNmZmVkNmI0N2FhZTVmNmQ2YTI2NTNhYTg5NTJlZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiYWZlMDI2ZDU1NzYwMTk5MTE3YmMzZjc1ODhkNzQyYjdkYjQ5ZTc5Y2Q4NDk3ODBlYTZkZGI0YWUxZGE4MGNmNiJ9"
+        },
+        {
+          "resource": "repo://internal/handler/backup.go#L272-L292",
+          "version": "repo-lines-v1:sha256:d98730557f6ce1fca5e751e17151de9a0b4a163758b2958b72aea1dc66d56efd:eyJzZWxlY3RlZExpbmVDb3VudCI6MjEsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjlmZDg4YTBhNDc4MzYxZTAxOWQ2MzMzMWRhNDgwMjE4YzQ3N2I2MDM1ZThjNGVmM2M1ODg3ZDY0MzRjZTBkMmYiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjY4ZmNmZTE0ZjRjNzEwNTEyMzc2NTBhMDQxNTgxMjY5N2ZmY2Y0MjZkYzlkNTM0NGI4MWNmZDMyM2I4NTFkYjciLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjY3Y2ZjZDFjMzBkMWEwMTNkNTdkNzUxZTFjNDE1OGQ3NDRmM2JiNDU2YmFjZGNlMjFlOTg3ZTczNDQ5YzlmY2EiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjRhM2EwY2FlMGVlNzQyNzYwNTMxNDMyNjNlMmI4ZDZjOWI1MGRmNmZhODExYzJkMDIyZDVlNzE0YjMyMWJiMDkifQ"
         },
         {
           "resource": "repo://internal/service/password.go#L15-L41",
@@ -155,7 +159,7 @@
           "version": "repo-lines-v1:sha256:8c33cd17866228da77612a4703a7fabdade3410a12d4a1c1cc2e65671524efce:eyJzZWxlY3RlZExpbmVDb3VudCI6MTksImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjNjMzVlZmJkYTA0NWUxMTk0MjE2MTkxMjk5MDE0NWFjYWJjNjUxYWFkN2VkNjFmMzUxMGQwZTA4ODE1YTRmOTIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjQxMmNhMzQ1Y2NmNzViZjljMDgwNmJjZTY5NWJlOGRlODA4Yjc5OTg0MjUxYTdhNTRkMjAyY2Y2MTAxZGQ0NTEiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjZlYjcyMjZkZTU0MGNlYTEwZTkzZjNjYjdmN2E2NzA1OGYxYWYzMmY0ODkxNTNlM2QyNzUxYTcwNTMwOWRmYjMiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6ImUyZDFjN2JkYTU2M2QxMTgxMjc4YjdjNTM3Yjg5OGI5NGI5ZmUwOGE3MWUzMTg5ZjgxZjFkMjNlMDZhYTE5OTkifQ"
         },
         {
-          "resource": "repo://internal/handler/episodes.go#L1853-L1860",
+          "resource": "repo://internal/handler/episodes.go#L1990-L1997",
           "version": "repo-lines-v1:sha256:6ffc0c468841fbc8dae28260ee22be1ce5828577fc66f0b65af6a910d2fc20b7:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNzViMWRhOGZhYTYzNzdhNTE0YmZiZDU4YjA2YWQzY2U5MWNhNWQwNzM3MTFlNjhmNzQzYzJkMTg5NzdiOGI2NCIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiNTc0ZDRmZTc5MjAwMWExYWU1NzQ1MTJiMTQ1MTcxMTIwMzIyNDI3ZTczOTM3NzI4ZjZiYzE0MzFiYzRmYjM3YSJ9"
         }
       ]
@@ -163,6 +167,6 @@
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

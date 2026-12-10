@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "pageVersion": "sha256:e6bb71aef10597caa64a9f5239d02700f9c0ad93b71e7c3234d3e6229955f03a",
+  "pageVersion": "sha256:b947e553a666e948e197627f5ea5422593afdf3e1f4af4d58fbe275e5a903182",
   "claims": [
     {
       "id": "claim_5dbfb384331346708453099adf64485f",
@@ -113,7 +113,7 @@
       "statement": "RSS 单集条目标题中的集数称呼经 episodeRefText 解析（自定义 label 优先，回退「第N集」）；剧集条目标题仍使用 currentEpisodes 数字（「更新至第N集」）。",
       "evidence": [
         {
-          "resource": "repo://internal/handler/episodes.go#L1945-L1952",
+          "resource": "repo://internal/handler/episodes.go#L2082-L2089",
           "version": "repo-lines-v1:sha256:ae3e940214500a4760f082232d38ae176d2a8d56d008bf342766aa873df0da0b:eyJzZWxlY3RlZExpbmVDb3VudCI6OCwiZmlyc3RTZWxlY3RlZExpbmVIYXNoIjoiYjU5N2Q5Yjc3MmMxNDgyMTI5ZTYxYjRkYmYzM2FkNDhiNzkxYjY3MDNjYWJmNjJlMDI1ODJhMDM3MGJlNGQ3NyIsImxhc3RTZWxlY3RlZExpbmVIYXNoIjoiNDEyY2EzNDVjY2Y3NWJmOWMwODA2YmNlNjk1YmU4ZGU4MDhiNzk5ODQyNTFhN2E1NGQyMDJjZjYxMDFkZDQ1MSIsInByZWNlZGluZ0NvbnRleHRMaW5lQ291bnQiOjMsInByZWNlZGluZ0NvbnRleHRIYXNoIjoiNDQ1NjU1ODJiZmU4YzEzOTczNThjODg5OTkyN2M3NmJlNzkyYTBjODNkN2MwNDI4ZWJmOWQyZjY3YWUzZmVkZiIsImZvbGxvd2luZ0NvbnRleHRMaW5lQ291bnQiOjMsImZvbGxvd2luZ0NvbnRleHRIYXNoIjoiOGE5ZDc1NWEyYWMzODkxNjAwMGYyOGI2YWFiZTU3NTA0OGEyYzEzYWQ2MDBhZjkzNWE5ODM1NjQ3Y2FmZGRmZCJ9"
         },
         {
@@ -177,10 +177,24 @@
           "version": "repo-file-v1:sha256:b070dfb2e5833c4e1e718d30fd71689ed76608f07ea8b4717b5047c6d4c8dab4"
         }
       ]
+    },
+    {
+      "id": "claim_116da825d8194b79863ca71ebdda5932",
+      "statement": "备份导入的字段白名单在 handler 与 repository 各有一份：episodes 含 extraVideos、singleepisodes 含 coverImage，白名单之外字段被丢弃；新增字段必须两处同步。",
+      "evidence": [
+        {
+          "resource": "repo://internal/handler/backup.go#L33-L48",
+          "version": "repo-lines-v1:sha256:77a6339ca24e753bb17cd3c37e25156e8de4ca57deb414d22f69b7bb00211916:eyJzZWxlY3RlZExpbmVDb3VudCI6MTYsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgxZDU1ODE4Yzg2OGVjMWMyMjY3MzdmNzNiZGIyYmMyMDc2YWU0NDk4NWE5NmNlYjk4ZDMzZjcxYTA3ZjM2MWEiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6ImU0NDVmZmNmY2Q1NDNhNTI0YjkzYjc5NjMwZjFiZGM2MDNhZTY3NjI5ZTA0MTg3MzYwMDg0YTVjZWE3ZDk0NjkiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjhiOTA4MDk3ZWJmMjBiMGMyODM2ZWNkYmMyODkxNzE0NWY4NWQwZGZhMmRhNjBlY2JlNzIzZjJmYTYxMzRjZTAiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjQ1NzJiMGY2ZDQ0MTczNGQ0MWZiMDExODYyODliM2E2ZjE2MzIyMjE2MTUwNTQ5MmU2YjRkMjYzOTljMzQ2MTIifQ"
+        },
+        {
+          "resource": "repo://internal/repository/backup.go#L38-L54",
+          "version": "repo-lines-v1:sha256:b3ee17d509386e08f958bd4186562ac2b7dab56abc6450a2a4851462121ae769:eyJzZWxlY3RlZExpbmVDb3VudCI6MTcsImZpcnN0U2VsZWN0ZWRMaW5lSGFzaCI6IjAxYmE0NzE5YzgwYjZmZTkxMWIwOTFhN2MwNTEyNGI2NGVlZWNlOTY0ZTA5YzA1OGVmOGY5ODA1ZGFjYTU0NmIiLCJsYXN0U2VsZWN0ZWRMaW5lSGFzaCI6IjgwMzNjZWM1ZmFiYzhhNDAwNjI1MGRmZDU4NWE1MzBjNDc2OTM1ZDE4ZmFiMTY5ODBmNzZlNTVjYmUzN2E5OGUiLCJwcmVjZWRpbmdDb250ZXh0TGluZUNvdW50IjozLCJwcmVjZWRpbmdDb250ZXh0SGFzaCI6IjBmOGUyOTI1NzE3MDgxM2ZjMjkwNTdmYTUxODMxZTczN2ZkOWM5YWE1NjFjMTgwYWE5ZmI3NTFiNWExOGY2OGQiLCJmb2xsb3dpbmdDb250ZXh0TGluZUNvdW50IjozLCJmb2xsb3dpbmdDb250ZXh0SGFzaCI6IjgyN2M3ZmEwNjdjOWQzNGExN2NlZjRlNjFlMDEzNTBmYmE1NzMxOTE4MmVhNGZkOGNmZTAwYjNhZTRjYjMyNTkifQ"
+        }
+      ]
     }
   ],
   "verification": {
     "by": "openwiki/0.7.2",
-    "at": "2026-12-01T17:27:15.090Z"
+    "at": "2026-12-09T18:10:14.457Z"
   }
 }

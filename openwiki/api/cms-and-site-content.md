@@ -1,7 +1,7 @@
 ---
 type: api-domain
 title: CMS 与站点内容 API
-description: 公告、壁纸、友情链接、主题（图标槽已移除，仅剩单壁纸槽）、站点内容键、创作者主页、动态流与反馈的建模、权限门控、Altcha 与 24 小时判重，以及与邮件和通知的联动。
+description: 公告、壁纸、友情链接、主题（图标槽已移除，仅剩单壁纸槽）、站点内容键（含独立管理的 welcome-banner 固定欢迎位）、创作者主页、动态流与反馈的建模、权限门控、Altcha 与 24 小时判重，以及与邮件和通知的联动。
 tags: [api, cms, themes, announcements, creator, feedback]
 sources:
   - id: openwiki-source-b10e065a15408ca747b6184f
@@ -10,6 +10,8 @@ sources:
     resource: repo://internal/handler/activity.go
   - id: openwiki-source-3527f438e382b053fb995986
     resource: repo://internal/handler/announcements.go
+  - id: openwiki-source-fbe0ed3fc3b71427d96e3c62
+    resource: repo://internal/handler/banners.go
   - id: openwiki-source-8c579850c9dce2d1167ef9a0
     resource: repo://internal/handler/creatorprofile.go
   - id: openwiki-source-f89e324c07065d291ea97e16
@@ -30,10 +32,10 @@ sources:
     resource: repo://internal/model/theme.go
   - id: openwiki-source-f9cd993b1da0967b3ad454b7
     resource: repo://internal/repository/user.go
-generated: { by: "workbuddy", at: "2026-12-01T17:27:15.090Z" }
+generated: { by: "workbuddy", at: "2026-12-09T18:10:14.457Z" }
 verified:
   - by: openwiki/0.7.2
-    at: 2026-12-01T17:27:15.090Z
+    at: 2026-12-09T18:10:14.457Z
 ---
 
 # CMS 与站点内容 API
@@ -52,6 +54,8 @@ verified:
 - `GET /pwa-manifest` 公开，根据 `settings` 内容 JSON 推导 Web App Manifest（名称、短名、图标、颜色）。
 
 读取 `privacy`、`terms`、`about`、`settings` 时，如果存储内容不是合法 JSON 而 HTML 反转义后合法，会返回反转义结果以兼容旧版全局 HTML 转义造成的损坏；该修复只在读取时生效，不写回数据库。`email` 键响应带 `Cache-Control: no-store`。
+
+`welcome-banner` 是占用同一 `sitecontents` 集合的一个保留键，但**不走站点内容 API**：`PUT /site-content/welcome-banner` 返回 404，管理员 `GET /site-content` 列表也跳过它。它通过独立的 `GET`/`PUT /banners/welcome` 读写固定欢迎图位，详见[管理与审核 API](administration-and-moderation.md)。
 
 `settings` 文档还支撑事务邮件的品牌信息：邮件客户端从 `settings` 读取站点名与导航 Logo，从 `about` 读取 ICP、公安备案与版本号，两者缓存五分钟。这是 CMS 内容与出站邮件之间的主要耦合。
 
@@ -101,6 +105,7 @@ verified:
 
 `/creator-profile` 区分公开与私有视图：
 
+- 创作者中心与主页的剧集投影 `episodeDocJSON` 除封面等字段外还输出 `extraVideos`（花絮/预告数组），与公开详情、审核详情保持一致。
 - `GET /my-profile` 对 `creator`、`admin`、`superadmin` 开放；首次访问会根据用户名创建默认主页。
 - `PUT /my-profile` 从不修改线上字段。它写入 `pendingChanges` 并设置 `reviewStatus=pending`，在超管批准前公开主页保持不变。简介截断为 500 个字符。头像必须是 `/uploads/` 站内路径或 `http(s)` URL，`socialLinks` 会经过清洗与数量/长度校验，`qqGroupLink` 必须是 `http(s)`。
 - `GET /public/:id` 与 `GET /by-creator/:creatorId` 公开，只返回已通过的字段以及该创作者的已审核剧集；待审核改动、审核状态和审核备注会被剥离。
