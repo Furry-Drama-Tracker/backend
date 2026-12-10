@@ -52,12 +52,13 @@ internal/
   server/             Gin 装配（中间件管线顺序见 app.go 注释）
   middleware/         CORS/CSRF/security/ratelimit/apitracker/requestlogger/bodyparse/...
   router/             领域路由单前缀挂载（Mount）+ 路由注册表
-  handler/            薄 HTTP 层（auth/{session,device,password,email,account}、usersession、twofactor、users、csrf、health）
+  handler/            薄 HTTP 层（auth/{session,device,password,email,account}、usersession、twofactor、users、csrf、health、version）
   service/            领域逻辑（登录分支流、refresh 轮换、2FA 多因素（TOTP/邮件OTP/Passkey）、用户名改名、导出）
   repository/         mongo repo（Repos 聚合注入）
   model/              struct 映射（bson 标签与既有集合数据形态一致）
   auth/               jwt/cookies/bcrypt/totp/backupcode/fieldcrypto/lockout
   authlog/            认证诊断事件记录器（结构化 stderr + authevents 落库）
+  buildinfo/          构建期提交号（ldflags 注入 > go build VCS 戳记 > .git 兜底）
   security/           XSS 清洗（bluemonday）+ 密码强度
   altcha/             Altcha v2 PoW
   ratelimit/          限流（Store interface，内存滑动窗口）
@@ -85,7 +86,8 @@ deploy/               systemd unit + ini 模板 + run.sh
 - `middleware.CORS(allowOrigins []string)`、`middleware.CSRF()`
 - `router.Mount(parent *gin.RouterGroup, mountPath string, register func(*gin.RouterGroup))`
 - `server.NewApp(server.Deps{Config, DB, Repos, Signer}) *gin.Engine`
-- `handler.CSRF(cfg)`、`handler.Health(db)`
+- `handler.CSRF(cfg)`、`handler.Health(db)`、`handler.Version()`
+- `buildinfo.Get() buildinfo.Info`（后端提交号；`ldflags -X buildinfo.Commit=<sha>` > go build 的 VCS 戳记 > 工作区 `.git`，均取不到为 `unknown`）
 
 ## 错误码与参考号（2026-11 契约，勿破坏）
 

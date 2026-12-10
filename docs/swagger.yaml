@@ -23,6 +23,32 @@ definitions:
       screenWidth:
         type: integer
     type: object
+  buildinfo.Info:
+    properties:
+      builtAt:
+        description: BuiltAt 是 VCS 记录的提交时间（RFC3339），其它来源为空。
+        example: "2026-12-10T02:06:21Z"
+        type: string
+      commit:
+        description: Commit 是短提交号（前 ShortLen 位），未知时为 "unknown"。
+        example: 6e2d795e
+        type: string
+      fullCommit:
+        description: FullCommit 是完整提交号，未知时为空串。
+        example: 6e2d795e1c0e4d8a9b3f2a1c5d6e7f8091a2b3c4
+        type: string
+      goVersion:
+        description: GoVersion 是编译该二进制的 Go 版本。
+        example: go1.27.4
+        type: string
+      modified:
+        description: Modified 表示工作区在构建时有未提交改动（仅 VCS 戳记来源可靠）。
+        type: boolean
+      source:
+        description: Source 是提交号来源：ldflags | vcs | gitdir | unknown。
+        example: vcs
+        type: string
+    type: object
   errors.ErrorBody:
     properties:
       error:
@@ -3549,8 +3575,8 @@ paths:
             additionalProperties: true
             type: object
         "400":
-          description: Invalid target type / Invalid reason / 描述不能超过2000个字符 / Already
-            reported
+          description: Invalid target type / Invalid reason / 描述不能超过2000个字符 / 验证码错误或已过期
+            / Already reported
           schema:
             $ref: '#/definitions/errors.ErrorBody'
       security:
@@ -5054,6 +5080,19 @@ paths:
       summary: 更新昵称
       tags:
       - 用户
+  /version:
+    get:
+      description: 返回后端二进制的短提交号（前 8 位）、来源与构建信息，供前端展示双仓版本标签。
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/buildinfo.Info'
+      summary: 后端提交号
+      tags:
+      - 系统
   /versions/{episodeId}:
     get:
       parameters:

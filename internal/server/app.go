@@ -6,7 +6,7 @@
 //	30s 超时 → slowlogger →
 //	bodyparse(1mb/50mb) → sanitizeInput → sanitizeHeaders →
 //	GET /api/csrf-token → CSRF 校验(非 GET) → apiTracker → requestLogger →
-//	[受限流路由组 /api] globalLimiter(300/min) → /api/health →
+//	[受限流路由组 /api] globalLimiter(300/min) → /api/health → /api/version →
 //	业务路由（M2）→ 全局错误处理
 //
 // 关键装配说明：
@@ -149,6 +149,8 @@ func NewApp(d Deps) *gin.Engine {
 	api := r.Group("/api")
 	api.Use(middleware.RateLimit(ratelimit.GlobalSpec, opts))
 	api.GET("/health", handler.Health(d.DB))
+	// 后端提交号：公开只读、不访问数据库，供前端展示 f:/b: 双仓版本标签。
+	api.GET("/version", handler.Version())
 
 	// ---- Swagger UI（仅非生产，固定放置）----
 	if d.Config.IsDev {

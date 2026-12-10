@@ -5462,7 +5462,7 @@ const docTemplate = `{
                         }
                     },
                     "400": {
-                        "description": "Invalid target type / Invalid reason / 描述不能超过2000个字符 / Already reported",
+                        "description": "Invalid target type / Invalid reason / 描述不能超过2000个字符 / 验证码错误或已过期 / Already reported",
                         "schema": {
                             "$ref": "#/definitions/errors.ErrorBody"
                         }
@@ -7871,6 +7871,26 @@ const docTemplate = `{
                 }
             }
         },
+        "/version": {
+            "get": {
+                "description": "返回后端二进制的短提交号（前 8 位）、来源与构建信息，供前端展示双仓版本标签。",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "系统"
+                ],
+                "summary": "后端提交号",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/buildinfo.Info"
+                        }
+                    }
+                }
+            }
+        },
         "/versions/{episodeId}": {
             "get": {
                 "security": [
@@ -8351,6 +8371,40 @@ const docTemplate = `{
                 },
                 "screenWidth": {
                     "type": "integer"
+                }
+            }
+        },
+        "buildinfo.Info": {
+            "type": "object",
+            "properties": {
+                "builtAt": {
+                    "description": "BuiltAt 是 VCS 记录的提交时间（RFC3339），其它来源为空。",
+                    "type": "string",
+                    "example": "2026-12-10T02:06:21Z"
+                },
+                "commit": {
+                    "description": "Commit 是短提交号（前 ShortLen 位），未知时为 \"unknown\"。",
+                    "type": "string",
+                    "example": "6e2d795e"
+                },
+                "fullCommit": {
+                    "description": "FullCommit 是完整提交号，未知时为空串。",
+                    "type": "string",
+                    "example": "6e2d795e1c0e4d8a9b3f2a1c5d6e7f8091a2b3c4"
+                },
+                "goVersion": {
+                    "description": "GoVersion 是编译该二进制的 Go 版本。",
+                    "type": "string",
+                    "example": "go1.27.4"
+                },
+                "modified": {
+                    "description": "Modified 表示工作区在构建时有未提交改动（仅 VCS 戳记来源可靠）。",
+                    "type": "boolean"
+                },
+                "source": {
+                    "description": "Source 是提交号来源：ldflags | vcs | gitdir | unknown。",
+                    "type": "string",
+                    "example": "vcs"
                 }
             }
         },
