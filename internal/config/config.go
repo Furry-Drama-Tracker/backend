@@ -6,7 +6,7 @@
 //   - 启动致命校验：缺少 JWT secret 或 MONGO_URI，或 JWT secret < 32 字符 → 退出
 //
 // 兼容既有 .env 变量名（运行时契约）：JWT_SECRET / MONGO_URI / ENCRYPTION_KEY / ALTCHA_HMAC_KEY /
-// FRONTEND_URL / SITE_URL / ALLOWED_ORIGINS / EMAIL_* / VAPID_* / DEMO_EMAILS /
+// FRONTEND_URL / SITE_URL / ALLOWED_ORIGINS / EMAIL_* / DEMO_EMAILS /
 // DEV_API_TOKEN / PORT / NODE_ENV / SKIP_RATE_LIMIT。
 //
 // .env 文件支持：启动时自动读取当前目录的 .env 文件（如果存在），
@@ -61,7 +61,6 @@ type Config struct {
 	Database DatabaseConfig
 	JWT      JWTConfig
 	Email    EmailConfig
-	VAPID    VAPIDConfig
 	Security SecurityConfig
 	WebAuthn WebAuthnConfig
 	OAuth    OAuthConfig
@@ -131,13 +130,6 @@ type EmailConfig struct {
 	User     string
 	Pass     string
 	FromName string
-}
-
-// VAPIDConfig Web Push 配置。
-type VAPIDConfig struct {
-	PublicKey  string
-	PrivateKey string
-	Subject    string
 }
 
 // SecurityConfig 安全与限流参数。
@@ -381,11 +373,6 @@ func applyINI(cfg *Config, data []byte) error {
 	cfg.Email.Pass = email.Key("pass").String()
 	cfg.Email.FromName = email.Key("from_name").String()
 
-	vapid := f.Section("vapid")
-	cfg.VAPID.PublicKey = vapid.Key("public_key").String()
-	cfg.VAPID.PrivateKey = vapid.Key("private_key").String()
-	cfg.VAPID.Subject = vapid.Key("subject").String()
-
 	wa := f.Section("webauthn")
 	cfg.WebAuthn.RPID = wa.Key("rp_id").String()
 	cfg.WebAuthn.RPName = wa.Key("rp_name").String()
@@ -443,9 +430,6 @@ func applyEnv(cfg *Config) {
 	setStr(&cfg.Email.User, os.Getenv("EMAIL_USER"))
 	setStr(&cfg.Email.Pass, os.Getenv("EMAIL_PASS"))
 	setStr(&cfg.Email.FromName, os.Getenv("EMAIL_FROM_NAME"))
-	setStr(&cfg.VAPID.PublicKey, os.Getenv("VAPID_PUBLIC_KEY"))
-	setStr(&cfg.VAPID.PrivateKey, os.Getenv("VAPID_PRIVATE_KEY"))
-	setStr(&cfg.VAPID.Subject, os.Getenv("VAPID_SUBJECT"))
 	if v := os.Getenv("DEMO_EMAILS"); v != "" {
 		cfg.JWT.DemoEmails = splitTrim(v)
 	}

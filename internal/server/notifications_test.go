@@ -309,67 +309,6 @@ func TestNotificationsSubscribeReminder(t *testing.T) {
 	}
 }
 
-// TestNotificationsPushSubscribe Web Push 订阅保存/取消。
-func TestNotificationsPushSubscribe(t *testing.T) {
-	ts, _ := notificationsTestServer(t)
-	c := newClient(t, ts.URL)
-	notificationTestLogin(t, c)
-
-	var out map[string]any
-	// 无 subscription → 400
-	resp := c.json("POST", "/api/notifications/push/subscribe", map[string]any{}, &out)
-	if resp.StatusCode != 400 || out["message"] != "无效的订阅信息" {
-		t.Fatalf("no subscription: %d body=%v", resp.StatusCode, out)
-	}
-	// subscription 无 endpoint → 400
-	resp = c.json("POST", "/api/notifications/push/subscribe",
-		map[string]any{"subscription": map[string]any{}}, &out)
-	if resp.StatusCode != 400 || out["message"] != "无效的订阅信息" {
-		t.Fatalf("empty subscription: %d body=%v", resp.StatusCode, out)
-	}
-	// 合法 → 200 推送订阅成功
-	resp = c.json("POST", "/api/notifications/push/subscribe", map[string]any{
-		"subscription": map[string]any{
-			"endpoint": "https://push.example.com/ep1",
-			"keys":     map[string]any{"p256dh": "aaa", "auth": "bbb"},
-		},
-	}, &out)
-	if resp.StatusCode != 200 || out["message"] != "推送订阅成功" {
-		t.Fatalf("subscribe: %d body=%v", resp.StatusCode, out)
-	}
-	// 重复订阅同一 endpoint → 幂等 200
-	resp = c.json("POST", "/api/notifications/push/subscribe", map[string]any{
-		"subscription": map[string]any{"endpoint": "https://push.example.com/ep1"},
-	}, &out)
-	if resp.StatusCode != 200 {
-		t.Fatalf("resubscribe: %d body=%v", resp.StatusCode, out)
-	}
-	// 缺 endpoint → 400
-	resp = c.json("POST", "/api/notifications/push/unsubscribe", map[string]any{}, &out)
-	if resp.StatusCode != 400 || out["message"] != "缺少endpoint" {
-		t.Fatalf("unsub no endpoint: %d body=%v", resp.StatusCode, out)
-	}
-	// 取消 → 200
-	resp = c.json("POST", "/api/notifications/push/unsubscribe",
-		map[string]any{"endpoint": "https://push.example.com/ep1"}, &out)
-	if resp.StatusCode != 200 || out["message"] != "取消推送订阅成功" {
-		t.Fatalf("unsubscribe: %d body=%v", resp.StatusCode, out)
-	}
-}
-
-// TestNotificationsVapidPublicKey VAPID 公钥端点（未配置输出 null）。
-func TestNotificationsVapidPublicKey(t *testing.T) {
-	ts, _ := notificationsTestServer(t)
-	resp, err := http.Get(ts.URL + "/api/notifications/vapid-public-key")
-	if err != nil {
-		t.Fatalf("req: %v", err)
-	}
-	body := readRespBody(resp)
-	if resp.StatusCode != 200 || !strings.Contains(string(body), `"publicKey":null`) {
-		t.Fatalf("vapid: %d body=%s", resp.StatusCode, body)
-	}
-}
-
 // readRespBody 读取并关闭响应体。
 func readRespBody(resp *http.Response) []byte {
 	defer resp.Body.Close()

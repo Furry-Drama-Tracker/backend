@@ -310,7 +310,7 @@ func backupStrSet(items ...string) map[string]bool {
 }
 
 // readBodyMap 读取 JSON 请求体为 map；空体/非对象体返回空 map
-// （与 episodes.go readJSONBody 语义一致，供 translate/backup 域共用）。
+// （与 episodes.go readJSONBody 语义一致，供 backup 域使用）。
 func readBodyMap(c *gin.Context) map[string]any {
 	var body map[string]any
 	if err := c.ShouldBindJSON(&body); err != nil {

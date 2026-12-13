@@ -27,9 +27,9 @@ import (
 	"github.com/Furry-Drama-Tracker/backend/internal/router"
 )
 
-// rssTranslateBackupApp 构造挂载 rss/translate/backup 三域的测试应用（独立库，t.Cleanup
+// rssBackupApp 构造挂载 rss/backup 两域的测试应用（独立库，t.Cleanup
 // 用 context.Background() 的 Drop）。
-func rssTranslateBackupApp(t *testing.T) (*httptest.Server, *mongo.Database, *repository.Repos, *auth.Signer) {
+func rssBackupApp(t *testing.T) (*httptest.Server, *mongo.Database, *repository.Repos, *auth.Signer) {
 	t.Helper()
 	gin.SetMode(gin.TestMode)
 	cfg := &config.Config{}
@@ -45,7 +45,7 @@ func rssTranslateBackupApp(t *testing.T) (*httptest.Server, *mongo.Database, *re
 	cfg.Security.LoginLockMinutes = 30
 	cfg.Server.AllowOrigins = []string{"http://localhost:3000"}
 
-	dbName := fmt.Sprintf("neo_rss_translate_backup_test_%d", time.Now().UnixNano())
+	dbName := fmt.Sprintf("neo_rss_backup_test_%d", time.Now().UnixNano())
 	db, err := repository.Connect(context.Background(), "mongodb://127.0.0.1:27017/"+dbName, "", 10)
 	if err != nil {
 		t.Fatalf("connect db: %v", err)
@@ -61,7 +61,6 @@ func rssTranslateBackupApp(t *testing.T) (*httptest.Server, *mongo.Database, *re
 	r.Use(gin.Recovery())
 	api := r.Group("/api")
 	router.Mount(api, "/rss", handler.NewRSS(repos, cfg, amw, rl).Register)
-	router.Mount(api, "/translate", handler.NewTranslate(repos, cfg, amw, rl).Register)
 	router.Mount(api, "/backup", handler.NewBackup(repos, cfg, amw, rl, db).Register)
 	ts := httptest.NewServer(r)
 	t.Cleanup(ts.Close)
@@ -121,7 +120,7 @@ func rtbDo(base, method, path, token string, body any) (*http.Response, []byte) 
 
 // TestRSSFeedEmpty RSS feed 空库：默认站点名 + 空 channel。
 func TestRSSFeedEmpty(t *testing.T) {
-	ts, _, _, _ := rssTranslateBackupApp(t)
+	ts, _, _, _ := rssBackupApp(t)
 	resp, body := rtbDo(ts.URL, "GET", "/api/rss", "", nil)
 	if resp.StatusCode != 200 {
 		t.Fatalf("rss status=%d body=%s", resp.StatusCode, string(body))
@@ -146,7 +145,7 @@ func TestRSSFeedEmpty(t *testing.T) {
 
 // TestRSSFeedWithData RSS feed 数据：settings/about 覆盖站点名，剧集/单集条目输出。
 func TestRSSFeedWithData(t *testing.T) {
-	ts, db, _, _ := rssTranslateBackupApp(t)
+	ts, db, _, _ := rssBackupApp(t)
 	ctx := context.Background()
 
 	// SiteContent settings + about。
@@ -215,7 +214,7 @@ func TestRSSFeedWithData(t *testing.T) {
 
 // TestRSSFeedEscapesXML RSS title 中特殊字符被转义。
 func TestRSSFeedEscapesXML(t *testing.T) {
-	ts, db, _, _ := rssTranslateBackupApp(t)
+	ts, db, _, _ := rssBackupApp(t)
 	_, err := db.Collection("episodes").InsertOne(context.Background(), bson.M{
 		"title": "A&B <C>", "currentEpisodes": 1, "status": "ongoing",
 		"reviewStatus": "approved", "updatedAt": time.Now(),
@@ -232,7 +231,7 @@ func TestRSSFeedEscapesXML(t *testing.T) {
 
 // TestRSSApiUsage api-usage 统计：dailyTotals/topEndpoints/raw。
 func TestRSSApiUsage(t *testing.T) {
-	ts, db, repos, signer := rssTranslateBackupApp(t)
+	ts, db, repos, signer := rssBackupApp(t)
 	// 直接插入 api-usage 文档（与既有 ApiUsage 集合形态一致）。
 	docs := []any{
 		bson.M{"endpoint": "GET /episodes", "method": "GET", "count": 5, "date": time.Now().UTC().Format("2006-01-02")},
@@ -280,7 +279,7 @@ func TestRSSApiUsage(t *testing.T) {
 
 // TestRSSApiUsageForbidden 非 superadmin 访问 api-usage → 403。
 func TestRSSApiUsageForbidden(t *testing.T) {
-	ts, _, repos, signer := rssTranslateBackupApp(t)
+	ts, _, repos, signer := rssBackupApp(t)
 	_, token := rtbNewRoleUser(t, repos, signer, "admin", "rssf")
 	resp, body := rtbDo(ts.URL, "GET", "/api/rss/api-usage", token, nil)
 	if resp.StatusCode != 403 {
@@ -288,107 +287,11 @@ func TestRSSApiUsageForbidden(t *testing.T) {
 	}
 }
 
-// ---- Translate ----
-
-// TestTranslateValidation 参数校验分支。
-func TestTranslateValidation(t *testing.T) {
-	ts, _, _, _ := rssTranslateBackupApp(t)
-	// 缺 key。
-	resp, body := rtbDo(ts.URL, "POST", "/api/translate", "", map[string]any{"targetLang": "en"})
-	if resp.StatusCode != 400 {
-		t.Fatalf("missing key status=%d body=%s", resp.StatusCode, string(body))
-	}
-	var out map[string]any
-	_ = json.Unmarshal(body, &out)
-	if out["message"] != "Missing key or targetLang" {
-		t.Fatalf("missing key message=%v", out["message"])
-	}
-	// 缺 targetLang。
-	resp, _ = rtbDo(ts.URL, "POST", "/api/translate", "", map[string]any{"key": "你好"})
-	if resp.StatusCode != 400 {
-		t.Fatalf("missing targetLang status=%d", resp.StatusCode)
-	}
-	// 不支持语言。
-	resp, body = rtbDo(ts.URL, "POST", "/api/translate", "", map[string]any{"key": "你好", "targetLang": "fr"})
-	if resp.StatusCode != 400 {
-		t.Fatalf("unsupported lang status=%d body=%s", resp.StatusCode, string(body))
-	}
-	_ = json.Unmarshal(body, &out)
-	if out["message"] != "Unsupported language" {
-		t.Fatalf("unsupported lang message=%v", out["message"])
-	}
-}
-
-// TestTranslateZHPassthrough targetLang=zh 原样返回 key。
-func TestTranslateZHPassthrough(t *testing.T) {
-	ts, _, _, _ := rssTranslateBackupApp(t)
-	resp, body := rtbDo(ts.URL, "POST", "/api/translate", "", map[string]any{"key": "你好世界", "targetLang": "zh"})
-	if resp.StatusCode != 200 {
-		t.Fatalf("zh passthrough status=%d body=%s", resp.StatusCode, string(body))
-	}
-	var out map[string]any
-	_ = json.Unmarshal(body, &out)
-	if out["translation"] != "你好世界" {
-		t.Fatalf("zh passthrough translation=%v", out["translation"])
-	}
-}
-
-// TestTranslateHardcoded 硬编码表命中。
-func TestTranslateHardcoded(t *testing.T) {
-	ts, _, _, _ := rssTranslateBackupApp(t)
-	resp, body := rtbDo(ts.URL, "POST", "/api/translate", "", map[string]any{"key": "连载中", "targetLang": "en"})
-	if resp.StatusCode != 200 {
-		t.Fatalf("hardcoded status=%d body=%s", resp.StatusCode, string(body))
-	}
-	var out map[string]any
-	_ = json.Unmarshal(body, &out)
-	if out["translation"] != "Ongoing" {
-		t.Fatalf("hardcoded translation=%v", out["translation"])
-	}
-}
-
-// TestTranslateBatch 批量翻译：校验、zh 透传、硬编码命中（不触发机器翻译/网络）。
-func TestTranslateBatch(t *testing.T) {
-	ts, _, _, _ := rssTranslateBackupApp(t)
-	// 缺 texts。
-	resp, body := rtbDo(ts.URL, "POST", "/api/translate/batch", "", map[string]any{"targetLang": "en"})
-	if resp.StatusCode != 400 {
-		t.Fatalf("batch missing texts status=%d body=%s", resp.StatusCode, string(body))
-	}
-	var out map[string]any
-	_ = json.Unmarshal(body, &out)
-	if out["message"] != "Missing texts or targetLang" {
-		t.Fatalf("batch missing texts message=%v", out["message"])
-	}
-	// zh 透传。
-	resp, body = rtbDo(ts.URL, "POST", "/api/translate/batch", "", map[string]any{"texts": []string{"a", "b"}, "targetLang": "zh"})
-	if resp.StatusCode != 200 {
-		t.Fatalf("batch zh status=%d body=%s", resp.StatusCode, string(body))
-	}
-	_ = json.Unmarshal(body, &out)
-	if arr, ok := out["translations"].([]any); !ok || len(arr) != 2 {
-		t.Fatalf("batch zh translations=%v", out["translations"])
-	}
-	// 全硬编码命中。
-	resp, body = rtbDo(ts.URL, "POST", "/api/translate/batch", "", map[string]any{
-		"texts": []string{"评分", "连载中"}, "targetLang": "en",
-	})
-	if resp.StatusCode != 200 {
-		t.Fatalf("batch hardcoded status=%d body=%s", resp.StatusCode, string(body))
-	}
-	_ = json.Unmarshal(body, &out)
-	if arr, ok := out["translations"].([]any); !ok || len(arr) != 2 {
-		t.Fatalf("batch hardcoded translations=%v", out["translations"])
-	} else if arr[0] != "Rating" || arr[1] != "Ongoing" {
-		t.Fatalf("batch hardcoded values=%v", arr)
-	}
-}
-
 // ---- Backup ----
 
 // TestBackupExport 导出：结构完整、users 剔除敏感字段、非超管被拒。
 func TestBackupExport(t *testing.T) {
-	ts, db, repos, signer := rssTranslateBackupApp(t)
+	ts, db, repos, signer := rssBackupApp(t)
 	ctx := context.Background()
 	if _, err := db.Collection("users").InsertOne(ctx, bson.M{
 		"accountId": "acc1", "username": "u1", "email": "u1@test.com",
@@ -454,7 +357,7 @@ func TestBackupExport(t *testing.T) {
 
 // TestBackupImport 导入：插入成功、字段白名单过滤、审计日志写入、非 superadmin 被拒。
 func TestBackupImport(t *testing.T) {
-	ts, db, repos, signer := rssTranslateBackupApp(t)
+	ts, db, repos, signer := rssBackupApp(t)
 	ctx := context.Background()
 
 	_, adminToken := rtbNewRoleUser(t, repos, signer, "creator", "bki")
@@ -537,7 +440,7 @@ func TestBackupImport(t *testing.T) {
 // TestBackupImportOverwrite 覆盖导入：200 且 results 含集合计数或错误串
 // （独立 mongod 无事务支持时 overwrite 走 error: 导入失败，固定行为）。
 func TestBackupImportOverwrite(t *testing.T) {
-	ts, db, repos, signer := rssTranslateBackupApp(t)
+	ts, db, repos, signer := rssBackupApp(t)
 	_, token := rtbNewRoleUser(t, repos, signer, "superadmin", "bkw")
 	data := map[string]any{
 		"episodes": []any{map[string]any{"title": "覆盖剧", "currentEpisodes": 1, "status": "ongoing"}},

@@ -184,7 +184,7 @@ func RegisterRoutes(d Deps, api *gin.RouterGroup, opts middleware.RateLimitOpts,
 	router.Mount(api, "/audit-logs", al.Register)
 
 	// ---- 通知域 ----
-	nt := handler.NewNotifications(d.Repos, d.Config, amw, rl, d.DB)
+	nt := handler.NewNotifications(d.Repos, d.Config, amw, rl)
 	router.Mount(api, "/notifications", nt.Register)
 
 	// ---- 统计 / 举报 / 审核域（挂载前缀为固定路由表，勿改）----
@@ -214,12 +214,9 @@ func RegisterRoutes(d Deps, api *gin.RouterGroup, opts middleware.RateLimitOpts,
 	vs := handler.NewVersions(d.Repos, d.Config, amw, rl)
 	router.Mount(api, "/versions", vs.Register)
 
-	// ---- RSS 订阅 / 翻译 / 数据备份域（挂载前缀为固定路由表，勿改）----
+	// ---- RSS 订阅 / 数据备份域（挂载前缀为固定路由表，勿改）----
 	rs := handler.NewRSS(d.Repos, d.Config, amw, rl)
 	router.Mount(api, "/rss", rs.Register)
-
-	tl := handler.NewTranslate(d.Repos, d.Config, amw, rl)
-	router.Mount(api, "/translate", tl.Register)
 
 	bk := handler.NewBackup(d.Repos, d.Config, amw, rl, d.DB)
 	router.Mount(api, "/backup", bk.Register)

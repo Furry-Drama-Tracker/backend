@@ -157,15 +157,6 @@ func (r *UserRepo) AdminFindUserRefsByIDs(ctx context.Context, ids []primitive.O
 	return out, nil
 }
 
-// AdminDeletePushSubscriptionsByUser 删除用户全部 Web Push 订阅（注销级联；
-// pushsubscriptions 集合无独立 repo，通过同库集合句柄操作）。
-func (r *UserRepo) AdminDeletePushSubscriptionsByUser(ctx context.Context, userID any) error {
-	ctx, cancel := r.newCtx(ctx)
-	defer cancel()
-	_, err := r.coll.Database().Collection("pushsubscriptions").DeleteMany(ctx, bson.M{"userId": userID})
-	return err
-}
-
 // ---- FolderRepo 扩展 ----
 
 // AdminDeleteManyByUser 删除用户全部收藏夹（注销级联，deleteMany({userId})）。

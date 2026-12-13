@@ -4862,82 +4862,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/notifications/push/subscribe": {
-            "post": {
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "tags": [
-                    "通知"
-                ],
-                "summary": "订阅 Web Push",
-                "parameters": [
-                    {
-                        "description": "subscription",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "object"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "message",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        "/notifications/push/unsubscribe": {
-            "post": {
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
-                "consumes": [
-                    "application/json"
-                ],
-                "tags": [
-                    "通知"
-                ],
-                "summary": "取消 Web Push 订阅",
-                "parameters": [
-                    {
-                        "description": "endpoint",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "object"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "message",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": {
-                                "type": "string"
-                            }
-                        }
-                    }
-                }
-            }
-        },
         "/notifications/read-all": {
             "put": {
                 "security": [
@@ -5102,23 +5026,6 @@ const docTemplate = `{
                 "responses": {
                     "200": {
                         "description": "count",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    }
-                }
-            }
-        },
-        "/notifications/vapid-public-key": {
-            "get": {
-                "tags": [
-                    "通知"
-                ],
-                "summary": "VAPID 公钥",
-                "responses": {
-                    "200": {
-                        "description": "publicKey",
                         "schema": {
                             "type": "object",
                             "additionalProperties": true
@@ -7327,92 +7234,6 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/errors.ErrorBody"
-                        }
-                    }
-                }
-            }
-        },
-        "/translate": {
-            "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "tags": [
-                    "翻译"
-                ],
-                "summary": "翻译文本（硬编码表 + 机器翻译）",
-                "parameters": [
-                    {
-                        "description": "{key, targetLang}",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "object"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "translation（机器翻译失败为 null）",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Missing key or targetLang / Unsupported language",
-                        "schema": {
-                            "$ref": "#/definitions/errors.ErrorBody"
-                        }
-                    },
-                    "504": {
-                        "description": "Translation request timeout",
-                        "schema": {
-                            "$ref": "#/definitions/errors.ErrorBody"
-                        }
-                    }
-                }
-            }
-        },
-        "/translate/batch": {
-            "post": {
-                "consumes": [
-                    "application/json"
-                ],
-                "tags": [
-                    "翻译"
-                ],
-                "summary": "批量翻译文本",
-                "parameters": [
-                    {
-                        "description": "{texts[], targetLang}",
-                        "name": "body",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "type": "object"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "translations",
-                        "schema": {
-                            "type": "object",
-                            "additionalProperties": true
-                        }
-                    },
-                    "400": {
-                        "description": "Missing texts or targetLang / Unsupported language",
-                        "schema": {
-                            "$ref": "#/definitions/errors.ErrorBody"
-                        }
-                    },
-                    "504": {
-                        "description": "Translation request timeout",
                         "schema": {
                             "$ref": "#/definitions/errors.ErrorBody"
                         }

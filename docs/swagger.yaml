@@ -3230,52 +3230,6 @@ paths:
       summary: 通知列表
       tags:
       - 通知
-  /notifications/push/subscribe:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: subscription
-        in: body
-        name: body
-        required: true
-        schema:
-          type: object
-      responses:
-        "200":
-          description: message
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      security:
-      - bearerAuth: []
-      summary: 订阅 Web Push
-      tags:
-      - 通知
-  /notifications/push/unsubscribe:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: endpoint
-        in: body
-        name: body
-        required: true
-        schema:
-          type: object
-      responses:
-        "200":
-          description: message
-          schema:
-            additionalProperties:
-              type: string
-            type: object
-      security:
-      - bearerAuth: []
-      summary: 取消 Web Push 订阅
-      tags:
-      - 通知
   /notifications/read-all:
     put:
       responses:
@@ -3378,17 +3332,6 @@ paths:
       security:
       - bearerAuth: []
       summary: 未读通知数
-      tags:
-      - 通知
-  /notifications/vapid-public-key:
-    get:
-      responses:
-        "200":
-          description: publicKey
-          schema:
-            additionalProperties: true
-            type: object
-      summary: VAPID 公钥
       tags:
       - 通知
   /passkeys:
@@ -4751,62 +4694,6 @@ paths:
       summary: 上传主题壁纸
       tags:
       - 主题
-  /translate:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: '{key, targetLang}'
-        in: body
-        name: body
-        required: true
-        schema:
-          type: object
-      responses:
-        "200":
-          description: translation（机器翻译失败为 null）
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Missing key or targetLang / Unsupported language
-          schema:
-            $ref: '#/definitions/errors.ErrorBody'
-        "504":
-          description: Translation request timeout
-          schema:
-            $ref: '#/definitions/errors.ErrorBody'
-      summary: 翻译文本（硬编码表 + 机器翻译）
-      tags:
-      - 翻译
-  /translate/batch:
-    post:
-      consumes:
-      - application/json
-      parameters:
-      - description: '{texts[], targetLang}'
-        in: body
-        name: body
-        required: true
-        schema:
-          type: object
-      responses:
-        "200":
-          description: translations
-          schema:
-            additionalProperties: true
-            type: object
-        "400":
-          description: Missing texts or targetLang / Unsupported language
-          schema:
-            $ref: '#/definitions/errors.ErrorBody'
-        "504":
-          description: Translation request timeout
-          schema:
-            $ref: '#/definitions/errors.ErrorBody'
-      summary: 批量翻译文本
-      tags:
-      - 翻译
   /user-sessions/{id}:
     delete:
       parameters:

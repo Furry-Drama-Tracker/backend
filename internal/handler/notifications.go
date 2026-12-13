@@ -10,7 +10,6 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"go.mongodb.org/mongo-driver/bson/primitive"
-	"go.mongodb.org/mongo-driver/mongo"
 
 	"github.com/Furry-Drama-Tracker/backend/internal/config"
 	"github.com/Furry-Drama-Tracker/backend/internal/errors"
@@ -35,16 +34,13 @@ type sseClient struct {
 	cancel context.CancelFunc
 }
 
-// Notifications 是通知域（/api/notifications）handler 容器。12 个端点通过 Register 挂载到
+// Notifications 是通知域（/api/notifications）handler 容器。9 个端点通过 Register 挂载到
 // /api/notifications（server.RegisterRoutes 挂载）。
 type Notifications struct {
 	Repos  *repository.Repos
 	Config *config.Config
 	AuthMW *middleware.Auth
 	RL     func(ratelimit.Spec) gin.HandlerFunc
-
-	// PushSubs 推送订阅仓储（pushsubscriptions 集合；repos.go 未注册，本域独占）。
-	PushSubs *repository.PushSubscriptionRepo
 
 	// SSE 连接簿（用户连接列表/IP 计数/全局总数，互斥保护）。
 	sseMu       sync.Mutex
@@ -53,16 +49,14 @@ type Notifications struct {
 	sseIPCounts map[string]int
 }
 
-// NewNotifications 构造通知 handler 容器。db 用于构造推送订阅仓储
-// （collection pushsubscriptions，repos.go 未注册该集合）。
+// NewNotifications 构造通知 handler 容器。
 func NewNotifications(repos *repository.Repos, cfg *config.Config, amw *middleware.Auth,
-	rl func(ratelimit.Spec) gin.HandlerFunc, db *mongo.Database) *Notifications {
+	rl func(ratelimit.Spec) gin.HandlerFunc) *Notifications {
 	return &Notifications{
 		Repos:       repos,
 		Config:      cfg,
 		AuthMW:      amw,
 		RL:          rl,
-		PushSubs:    repository.NewPushSubscriptionRepo(db.Collection("pushsubscriptions")),
 		sseClients:  map[string][]*sseClient{},
 		sseIPCounts: map[string]int{},
 	}
@@ -80,9 +74,6 @@ func (h *Notifications) Register(g *gin.RouterGroup) {
 	g.PUT("/read/:id", h.AuthMW.Protect(), h.Read)
 	g.DELETE("/clear-read", h.AuthMW.Protect(), h.ClearRead)
 	g.DELETE("/:id", h.AuthMW.Protect(), h.Delete)
-	g.GET("/vapid-public-key", h.VapidPublicKey)
-	g.POST("/push/subscribe", h.AuthMW.Protect(), h.PushSubscribe)
-	g.POST("/push/unsubscribe", h.AuthMW.Protect(), h.PushUnsubscribe)
 }
 
 // ---- 端点 ----
@@ -443,89 +434,7 @@ func (h *Notifications) Delete(c *gin.Context) {
 	c.JSON(200, gin.H{"message": "Notification deleted"})
 }
 
-// VapidPublicKey GET /api/notifications/vapid-public-key（公开）：返回 Web Push
-// VAPID 公钥。未配置时输出 null（固定契约）。
-// @Summary VAPID 公钥
-// @Tags 通知
-// @Success 200 {object} map[string]any "publicKey"
-// @Router /notifications/vapid-public-key [get]
-func (h *Notifications) VapidPublicKey(c *gin.Context) {
-	var publicKey any
-	// 只有公私钥都配置时才对外暴露公钥，避免前端误以为 Web Push 可用。
-	if h.Config.VAPID.PublicKey != "" && h.Config.VAPID.PrivateKey != "" {
-		publicKey = h.Config.VAPID.PublicKey
-	}
-	c.JSON(200, gin.H{"publicKey": publicKey})
-}
-
-// PushSubscribe POST /api/notifications/push/subscribe（protect）：保存浏览器
-// Web Push 订阅（userId+endpoint upsert）。
-// @Summary 订阅 Web Push
-// @Tags 通知
-// @Security bearerAuth
-// @Accept json
-// @Param body body object true "subscription"
-// @Success 200 {object} map[string]string "message"
-// @Router /notifications/push/subscribe [post]
-func (h *Notifications) PushSubscribe(c *gin.Context) {
-	user, _ := middleware.GetUser(c)
-	var req struct {
-		Subscription *pushSubscriptionBody `json:"subscription"`
-	}
-	_ = c.ShouldBindJSON(&req)
-	if req.Subscription == nil || req.Subscription.Endpoint == "" {
-		errors.AbortCoded(c, 400, "NTF0004", "无效的订阅信息", h.Config.IsDev)
-		return
-	}
-	if err := h.PushSubs.PushSubUpsertByEndpoint(c.Request.Context(), user.ID,
-		req.Subscription.Endpoint, req.Subscription.keys(), c.GetHeader("User-Agent")); err != nil {
-		serverError(c, err, h.Config.IsDev)
-		return
-	}
-	c.JSON(200, gin.H{"message": "推送订阅成功"})
-}
-
-// PushUnsubscribe POST /api/notifications/push/unsubscribe（protect）：取消
-// Web Push 订阅（按 userId+endpoint 删除）。
-// @Summary 取消 Web Push 订阅
-// @Tags 通知
-// @Security bearerAuth
-// @Accept json
-// @Param body body object true "endpoint"
-// @Success 200 {object} map[string]string "message"
-// @Router /notifications/push/unsubscribe [post]
-func (h *Notifications) PushUnsubscribe(c *gin.Context) {
-	user, _ := middleware.GetUser(c)
-	var req struct {
-		Endpoint string `json:"endpoint"`
-	}
-	_ = c.ShouldBindJSON(&req)
-	if req.Endpoint == "" {
-		errors.AbortCoded(c, 400, "NTF0005", "缺少endpoint", h.Config.IsDev)
-		return
-	}
-	if err := h.PushSubs.PushSubDeleteByEndpoint(c.Request.Context(), user.ID, req.Endpoint); err != nil {
-		serverError(c, err, h.Config.IsDev)
-		return
-	}
-	c.JSON(200, gin.H{"message": "取消推送订阅成功"})
-}
-
 // ---- helpers ----
-
-// pushSubscriptionBody 是浏览器 PushManager.subscribe() 返回的订阅对象。
-type pushSubscriptionBody struct {
-	Endpoint string         `json:"endpoint"`
-	Keys     map[string]any `json:"keys"`
-}
-
-// keys 提取 {p256dh, auth}（缺失返回空串，宽松转换）。
-func (b *pushSubscriptionBody) keys() model.PushSubscriptionKeys {
-	return model.PushSubscriptionKeys{
-		P256DH: asString(b.Keys["p256dh"]),
-		Auth:   asString(b.Keys["auth"]),
-	}
-}
 
 // verifySSETicket 校验 SSE ticket（verifyJwt + purpose 检查 + 会话绑定复核）。
 // ticket 的 jti 携带签发时会话的 tokenHash（SSETicket 签发时绑定，X-fb2f0c99a3/

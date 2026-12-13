@@ -505,10 +505,6 @@ func (h *Admin) DeleteUser(c *gin.Context) {
 		errors.Abort500C(c, "ADM0043", "服务器错误", err, h.Config.IsDev)
 		return
 	}
-	if err := h.Repos.Users.AdminDeletePushSubscriptionsByUser(ctx, oid); err != nil {
-		errors.Abort500C(c, "ADM0044", "服务器错误", err, h.Config.IsDev)
-		return
-	}
 	if err := h.Repos.Folders.AdminDeleteManyByUser(ctx, oid); err != nil {
 		errors.Abort500C(c, "ADM0045", "服务器错误", err, h.Config.IsDev)
 		return

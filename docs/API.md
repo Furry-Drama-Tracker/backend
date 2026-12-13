@@ -10,7 +10,7 @@
 - **鉴权**：登录后 access token 在 httpOnly cookie `accessToken` 中自动携带；也可用 `Authorization: Bearer <token>`。
 - **角色层级**：`user < creator < admin < superadmin`。`Protect(角色...)` 不满足 → 403。部分超管变更路由附加 `RequireEmailChanged`：默认超管邮箱（`admin@furry09.com`）未改邮箱前发非 GET 一律 403（刚初始化的超管可看不可改）。
 - **dev-token 绕过**（仅开发）：header `x-dev-token` 等于 `DEV_API_TOKEN` 时绕过 altcha/邮箱/设备验证；`SKIP_RATE_LIMIT=1` 跳过登录限流。
-- **全局限流**：`/api/*` 统一 300/min（`/api/translate` 与 `/api/auth/captcha` 豁免全局、走各自端点限流）；端点限流按字面挂载路径匹配。超限 429。
+- **全局限流**：`/api/*` 统一 300/min（`/api/auth/captcha` 豁免全局、走端点限流）；端点限流按字面挂载路径匹配。超限 429。
 
 ## 其他前置端点
 
@@ -297,7 +297,7 @@ Stats 域带 `middleware.Cache`（TTL 5min、上限 200 条，按完整 URI 缓�
 
 ## 通知 `/api/notifications`
 
-除 `/stream` 与 `/vapid-public-key` 外全部登录。通知类型：`new_episode / review_result / report_result / profile_review / friend_link_apply / feedback_reply / announcement`。
+除 `/stream` 外全部登录。通知类型：`new_episode / review_result / report_result / profile_review / friend_link_apply / feedback_reply / announcement`。
 
 | 方法 | 路径 | 请求要点 | 响应要点 |
 |---|---|---|---|
@@ -310,11 +310,6 @@ Stats 域带 `middleware.Cache`（TTL 5min、上限 200 条，按完整 URI 缓�
 | DELETE | `/notifications/clear-read` | — | 删除全部已读 |
 | DELETE | `/notifications/:id` | — | 删除单条（限定本人） |
 | POST | `/notifications/subscribe-reminder` | `{episodeId}` | 若无追番关系则创建（复用追番机制） |
-| GET | `/notifications/vapid-public-key` | 公开 | `{publicKey}`；公私钥未配齐时 `null` |
-| POST | `/notifications/push/subscribe` | `{subscription:{endpoint,keys:{p256dh,auth}}}` | 按 userId+endpoint upsert |
-| POST | `/notifications/push/unsubscribe` | `{endpoint}` | 幂等删除 |
-
-> Web Push 订阅是真实文档，但各域 `sendPushToUser` 均为空实现，**推送永远不会投递**，只有站内通知与邮件在生效。
 
 ## 公告 `/api/announcements`（超管 + 全路由 RequireEmailChanged）
 
@@ -400,14 +395,12 @@ Stats 域带 `middleware.Cache`（TTL 5min、上限 200 条，按完整 URI 缓�
 | GET | `/activity` | 登录 | page/limit（内存分页） | 30 天窗口内：追番剧集的新单集/最近更新/高分评分（≥4，≤50 条） |
 | GET | `/activity/public` | 公开 | — | 最近 30 个新单集 + 平均分≥4 前 10 + 最近更新 10，**固定最多 20 条** |
 
-## RSS `/api/rss` 与翻译 `/api/translate`
+## RSS `/api/rss`
 
 | 方法 | 路径 | 鉴权 | 限流 | 请求要点 | 响应要点 |
 |---|---|---|---|---|---|
 | GET | `/rss` | 公开 | — | — | RSS 2.0 XML（固定 7 天窗口；单集标题按 episodeLabel 解析，无则「第N集」） |
 | GET | `/rss/api-usage?days=` | 超管 | — | — | API 调用统计 |
-| POST | `/translate` | 公开（有意免鉴权） | 200/min | `{key,targetLang}` | `zh` 原样返回 key；硬编码词典优先；机器翻译（Azure→MyMemory→Google/Bing，缓存 5000 条 24h）；20s 超时 504；不支持语言 400 |
-| POST | `/translate/batch` | 公开 | 200/min | `{texts[],targetLang}` | 串行处理，60s 超时；翻译为空序列化为 `null` |
 
 ## 备份 `/api/backup`（双重校验：Protect(creator+) 后内联要求超管）
 
@@ -473,7 +466,6 @@ Stats 域带 `middleware.Cache`（TTL 5min、上限 200 条，按完整 URI 缓�
 **ratings**：`userId` `episodeId` `score(1-5)`；聚合平均分（一位小数）与人数写回剧集
 
 **notifications**（TTL 90d）：`userId` `episodeId?` `type`（见通知域） `message` `link` `metadata` `isRead` `createdAt`
-**pushsubscriptions**：`userId` `endpoint` `keys{p256dh,auth}` `userAgent`（**无发送器，不会投递**）
 
 **creatorprofiles**：`creatorId` 多语言简介/头像/`socialLinks`/`qqGroupLink` `reviewStatus` `pendingChanges`
 **themes**：`name/description` `wallpaperUrl/wallpaperThumb` `accentColor` `isSystem` `status[draft|pending|approved|rejected]` `enabled` `isDefault`
