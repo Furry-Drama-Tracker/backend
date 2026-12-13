@@ -113,10 +113,11 @@ func Ensure(ctx context.Context, db *mongo.Database) error {
 		{coll: "auditlogs", name: "createdAt_1", keys: bson.D{{Key: "createdAt", Value: 1}}, isTTL: true, ttlSeconds: 3 * 365 * 24 * 60 * 60},
 
 		// authevents 是认证排障事件（会话吊销/refresh 异常/限流），按 userId+时间查，
-		// 并靠 at 的 TTL 索引自动过期（30 天），避免无界增长。
+		// 并靠 at 的 TTL 索引自动过期（180 天，满足《网络安全法》网络日志
+		// 留存不少于六个月的要求），避免无界增长。
 		{coll: "authevents", name: "userId_1_at_-1", keys: bson.D{{Key: "userId", Value: 1}, {Key: "at", Value: -1}}},
 		{coll: "authevents", name: "email_1_at_-1", keys: bson.D{{Key: "email", Value: 1}, {Key: "at", Value: -1}}},
-		{coll: "authevents", name: "at_1", keys: bson.D{{Key: "at", Value: 1}}, isTTL: true, ttlSeconds: 30 * 24 * 60 * 60},
+		{coll: "authevents", name: "at_1", keys: bson.D{{Key: "at", Value: 1}}, isTTL: true, ttlSeconds: 180 * 24 * 60 * 60},
 
 		{coll: "apiusages", name: "endpoint_1_date_1", keys: bson.D{{Key: "endpoint", Value: 1}, {Key: "date", Value: 1}}, unique: true},
 		// apiusages TTL（X-5fb176407d）：updatedAt 由 UpsertInc 每次命中刷新，

@@ -3,7 +3,7 @@
 // 两个出口，各有用途：
 //   - 结构化日志（stderr / journalctl）：`event=session_revoked reason=rotated ...`，
 //     现场可以直接 `journalctl -u <unit> | grep 'event='` 过滤；
-//   - authevents 集合：异步落库（30 天 TTL），日志轮转/重启后仍可回溯，
+//   - authevents 集合：异步落库（180 天 TTL，≥ 法定六个月），日志轮转/重启后仍可回溯，
 //     由 `cmd/diag` 按用户/邮箱汇总成时间线。
 //
 // 只记录失败与吊销类事件（正常登录成功不记），量级很小。
@@ -58,7 +58,7 @@ func New(log *slog.Logger, repo *repository.AuthEventRepo) *Recorder {
 // Record 记录一条事件。nil receiver 安全，调用方无需判空。
 // 落库是 fire-and-forget（失败只记一行 warn），不阻塞也不影响主响应。
 // 攻击者可控字段落库/日志前截断（X-34d0d3d8bd）：UA/Path 可达数百 KB，
-// 未截断会把 authevents（30 天 TTL 窗口内）变成无界放大存储。
+// 未截断会把 authevents（180 天 TTL 窗口内）变成无界放大存储。
 func (r *Recorder) Record(ev model.AuthEvent) {
 	if r == nil {
 		return
