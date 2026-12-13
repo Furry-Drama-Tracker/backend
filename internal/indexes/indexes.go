@@ -54,7 +54,7 @@ func (s indexSpec) options() *options.IndexOptions {
 //	ratings:          userId+episodeId 唯一, episodeId
 //	follows:          userId+episodeId 唯一
 //	favorites:        userId+episodeId 唯一
-//	auditlogs:        createdAt, adminId, userId
+//	auditlogs:        createdAt, adminId, userId, createdAt TTL 3y
 //	apiusages:        endpoint+date 唯一
 //	sitecontents:     key 唯一
 //	folders:          userId+type
@@ -107,6 +107,10 @@ func Ensure(ctx context.Context, db *mongo.Database) error {
 		{coll: "auditlogs", name: "createdAt_-1", keys: bson.D{{Key: "createdAt", Value: -1}}},
 		{coll: "auditlogs", name: "adminId_1", keys: bson.D{{Key: "adminId", Value: 1}}},
 		{coll: "auditlogs", name: "userId_1", keys: bson.D{{Key: "userId", Value: 1}}},
+		// 审计日志保留 3 年（隐私政策第九节承诺的期限落地）：TTL 以 createdAt 计时，
+		// 到期由 MongoDB 自动删除。注意 options() 不设 SetName，索引名由键推导，
+		// 故单字段升序索引的实际名字是 createdAt_1（与上面的降序查询索引不冲突）。
+		{coll: "auditlogs", name: "createdAt_1", keys: bson.D{{Key: "createdAt", Value: 1}}, isTTL: true, ttlSeconds: 3 * 365 * 24 * 60 * 60},
 
 		// authevents 是认证排障事件（会话吊销/refresh 异常/限流），按 userId+时间查，
 		// 并靠 at 的 TTL 索引自动过期（30 天），避免无界增长。

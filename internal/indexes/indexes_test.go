@@ -75,7 +75,7 @@ func TestEnsureCreatesIndexes(t *testing.T) {
 		"ratings":       {"userId_1_episodeId_1", "episodeId_1"},
 		"follows":       {"userId_1_episodeId_1"},
 		"favorites":     {"userId_1_episodeId_1"},
-		"auditlogs":     {"createdAt_-1", "adminId_1", "userId_1"},
+		"auditlogs":     {"createdAt_-1", "adminId_1", "userId_1", "createdAt_1"},
 		"apiusages":     {"endpoint_1_date_1"},
 		"sitecontents":  {"key_1"},
 		"folders":       {"userId_1_type_1"},
