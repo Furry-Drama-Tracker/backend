@@ -238,7 +238,7 @@ func TestRateLimitVerifyEmailIgnoresBodyEmail(t *testing.T) {
 	r := gin.New()
 	r.RemoteIPHeaders = []string{"CF-Connecting-IP", "X-Real-IP", "X-Forwarded-For"}
 	spec := ratelimit.EmailVerifySpec
-	r.POST("/api/auth/verify-email", BodyParse(), RateLimit(spec, RateLimitOpts{IsDev: true}),
+	r.POST("/api/auth/verify-email", BodyParse(nil), RateLimit(spec, RateLimitOpts{IsDev: true}),
 		func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
 
 	post := func(body string) int {
@@ -268,7 +268,7 @@ func TestRateLimitEmailKeyDigestedStillPerAccount(t *testing.T) {
 	r := gin.New()
 	r.RemoteIPHeaders = []string{"CF-Connecting-IP", "X-Real-IP", "X-Forwarded-For"}
 	spec := ratelimit.AuthSpec
-	r.POST("/api/auth/login", BodyParse(), RateLimit(spec, RateLimitOpts{IsDev: true}),
+	r.POST("/api/auth/login", BodyParse(nil), RateLimit(spec, RateLimitOpts{IsDev: true}),
 		func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
 
 	post := func(remote, email string) int {
@@ -306,7 +306,7 @@ func TestRateLimitIdentifierKeyPreferredOverEmail(t *testing.T) {
 	r := gin.New()
 	r.RemoteIPHeaders = []string{"CF-Connecting-IP", "X-Real-IP", "X-Forwarded-For"}
 	spec := ratelimit.TwoFactorSpec
-	r.POST("/api/auth/login-2fa", BodyParse(), RateLimit(spec, RateLimitOpts{IsDev: true}),
+	r.POST("/api/auth/login-2fa", BodyParse(nil), RateLimit(spec, RateLimitOpts{IsDev: true}),
 		func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
 
 	post := func(identifier, email string) int {

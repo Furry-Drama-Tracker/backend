@@ -51,7 +51,7 @@ func newHrServer(t *testing.T) (*httptest.Server, *mongo.Database, *repository.R
 
 	r := gin.New()
 	r.Use(gin.Recovery())
-	r.Use(middleware.BodyParse())
+	r.Use(middleware.BodyParse(nil))
 	api := r.Group("/api")
 	handler.NewHistories(repos, cfg, amw, rl).Register(api.Group("/histories"))
 	handler.NewRatings(repos, cfg, amw, rl).Register(api.Group("/ratings"))

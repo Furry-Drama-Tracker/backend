@@ -140,13 +140,25 @@ func (r *SessionRepo) UpdateLastActiveByTokenHash(ctx context.Context, hash stri
 
 // DeactivateAllByUser 吊销用户全部 active 会话（updateMany 批量置 inactive + logoutAt）。
 // reason 写入 revokeReason（取值见 model.Revoke*），供排障区分吊销来源。
+// 同时推进 users.revocationEpoch（审计 X-a3b1f5f82e）：refresh 插入后栅栏与
+// 登录签发栅栏据此拦截"吊销扫描与插入竞态"中落地的新会话——本调用点是
+// 全量吊销的唯一咽喉，纪元在此统一推进，调用方无需各自感知。
 func (r *SessionRepo) DeactivateAllByUser(ctx context.Context, userID any, reason string) error {
 	ctx, cancel := r.newCtx(ctx)
 	defer cancel()
+	now := time.Now()
 	_, err := r.coll.UpdateMany(ctx,
 		bson.M{"userId": userID, "isActive": true},
-		bson.M{"$set": bson.M{"isActive": false, "logoutAt": time.Now(), "revokeReason": reason}})
-	return err
+		bson.M{"$set": bson.M{"isActive": false, "logoutAt": now, "revokeReason": reason}})
+	if err != nil {
+		return err
+	}
+	// 纪元推进尽力而为（失败不阻断吊销本身；栅栏在 passwordChangedAt 未变时
+	// 依赖此字段，写入失败的最坏情形退回旧行为）。
+	_, _ = r.coll.Database().Collection("users").UpdateOne(ctx,
+		bson.M{"_id": userID},
+		bson.M{"$set": bson.M{"revocationEpoch": now}})
+	return nil
 }
 
 // DeactivateByTokenHash 按旧 access 哈希置废（登出用）。

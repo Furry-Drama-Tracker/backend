@@ -468,7 +468,10 @@ func (h *Folders) ShareUnclassified(c *gin.Context) {
 			return
 		}
 	}
-	c.JSON(200, gin.H{"shareToken": *virtualFolder.ShareToken})
+	// 返回虚拟收藏夹的 _id（X-8d55496fe7）：此前响应只有 shareToken，前端没有
+	// 任何途径取得该文件夹 ID → DELETE /folders/:id/share 永远无法寻址到它，
+	// 默认收藏夹分享令牌事实上不可吊销。
+	c.JSON(200, gin.H{"shareToken": *virtualFolder.ShareToken, "_id": virtualFolder.ID.Hex()})
 }
 
 // ShareFolder POST /api/folders/:id/share（protect）。幂等生成 shareToken。

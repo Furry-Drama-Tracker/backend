@@ -17,6 +17,7 @@ import (
 // Login2FA POST /api/auth/login-2fa：第二因素校验后完成登录（流程为固定契约）。
 // method 决定第二因素类型："totp"（默认，TOTP 码或备份码）/"emailOtp"（邮箱验证码）。
 func (s *AuthService) Login2FA(c *gin.Context, identifier, challenge, method, token string, deviceInfo *auth.DeviceInfoPayload) (*LoginResult, error) {
+	startedAt := time.Now() // 凭据校验起点，供 IssueSession 签发后栅栏复核
 	if challenge == "" {
 		return nil, errors.NewC("DEV0002", 400, "缺少2FA挑战令牌，请重新登录")
 	}
@@ -126,7 +127,7 @@ func (s *AuthService) Login2FA(c *gin.Context, identifier, challenge, method, to
 		_ = s.Repos.Users.UpdateTwoFactorBackupCodes(c.Request.Context(), user.ID, remaining)
 	}
 
-	if err := s.IssueSession(c, user, di, ip, "LOGIN_2FA"); err != nil {
+	if err := s.IssueSession(c, user, di, ip, "LOGIN_2FA", startedAt); err != nil {
 		return nil, errors.NewC("DEV0010", 500, "服务器错误")
 	}
 	// 未识别设备 → 通知邮件（受偏好控制）；已识别设备不重复提醒。

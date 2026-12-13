@@ -62,7 +62,7 @@ func episodesTestApp(t *testing.T) (*repository.Repos, *auth.Signer, *httptest.S
 
 	r := gin.New()
 	r.Use(gin.Recovery())
-	r.Use(middleware.BodyParse())
+	r.Use(middleware.BodyParse(nil))
 	r.Use(middleware.SanitizeInput())
 	r.GET("/api/csrf-token", handler.CSRF(cfg))
 	r.Use(middleware.CSRF())
@@ -84,7 +84,20 @@ type epClient struct {
 	csrf  string
 }
 
+// epExpectedUpdatedAt 取剧集当前 updatedAt 毫秒值（审批绑定必传，ADR-029）。
+func epExpectedUpdatedAt(t *testing.T, repos *repository.Repos, id string) int64 {
+	t.Helper()
+	oid, _ := primitive.ObjectIDFromHex(id)
+	ep, err := repos.Episodes.FindByID(context.Background(), oid)
+	if err != nil {
+		t.Fatalf("find episode: %v", err)
+	}
+	return ep.UpdatedAt.UnixMilli()
+}
+
 func newEPClient(t *testing.T, base string, accessToken string) *epClient {
+
+
 	t.Helper()
 	jar, _ := cookiejar.New(nil)
 	c := &epClient{http: &http.Client{Jar: jar}, base: base, token: accessToken}
@@ -789,7 +802,8 @@ func TestEpisodesCreatorSingleLinksReview(t *testing.T) {
 	series := "/api/episodes/" + episodeID
 	queue := "/api/review/single-links"
 	type obj = map[string]any
-	if r := admin.json("PUT", "/api/review/approve/"+episodeID, obj{}, nil); r.StatusCode != 200 {
+	// 审批绑定必传（ADR-029）。
+	if r := admin.json("PUT", "/api/review/approve/"+episodeID, obj{"expectedUpdatedAt": epExpectedUpdatedAt(t, repos, episodeID)}, nil); r.StatusCode != 200 {
 		t.Fatal(r.StatusCode)
 	}
 	var out obj
@@ -927,10 +941,16 @@ func TestEpisodeMediaReview(t *testing.T) {
 	id := made["_id"].(string)
 	series := "/api/episodes/" + id
 	approve := "/api/review/approve/" + id
-	if r := admin.json("PUT", approve, obj{}, nil); r.StatusCode != 409 {
+	// 审批绑定必传（ADR-029）：缺 expectedUpdatedAt → 400；绑定齐全但未媒体复核 → 409。
+	if r := admin.json("PUT", approve, obj{}, nil); r.StatusCode != 400 {
+		t.Fatal("missing binding should be 400, got", r.StatusCode)
+	}
+	bound := obj{"expectedUpdatedAt": epExpectedUpdatedAt(t, repos, id)}
+	if r := admin.json("PUT", approve, bound, nil); r.StatusCode != 409 {
 		t.Fatal("legacy client approved unseen media")
 	}
-	if r := admin.json("PUT", approve, obj{"mediaReview": true}, nil); r.StatusCode != 200 {
+	bound["mediaReview"] = true
+	if r := admin.json("PUT", approve, bound, nil); r.StatusCode != 200 {
 		t.Fatal(r.StatusCode)
 	}
 	creator.json("POST", series+"/episodes", obj{"episodeNumber": 1, "title": "第一集", "coverImage": cover}, &single)
@@ -990,7 +1010,7 @@ func TestEpisodeMediaReview(t *testing.T) {
 	if detail()["extraVideos"].([]any)[0].(obj)["kind"] != "trailer" {
 		t.Fatal("leaked draft")
 	}
-	if r := admin.json("PUT", approve, obj{"mediaReview": true}, nil); r.StatusCode != 200 {
+	if r := admin.json("PUT", approve, obj{"mediaReview": true, "expectedUpdatedAt": epExpectedUpdatedAt(t, repos, id)}, nil); r.StatusCode != 200 {
 		t.Fatal(r.StatusCode)
 	}
 	if detail()["extraVideos"].([]any)[0].(obj)["kind"] != "behind" {
@@ -1001,7 +1021,7 @@ func TestEpisodeMediaReview(t *testing.T) {
 		t.Fatal(r.StatusCode)
 	}
 	creator.json("PUT", series, obj{"extraVideos": []obj{}}, nil)
-	admin.json("PUT", approve, obj{"mediaReview": true}, nil)
+	admin.json("PUT", approve, obj{"mediaReview": true, "expectedUpdatedAt": epExpectedUpdatedAt(t, repos, id)}, nil)
 	if videos, _ := detail()["extraVideos"].([]any); len(videos) > 0 {
 		t.Fatal("did not remove")
 	}

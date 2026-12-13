@@ -3,6 +3,7 @@ package handler
 import (
 	"context"
 	"fmt"
+	stdhtml "html"
 	"strconv"
 	"strings"
 	"sync"
@@ -191,20 +192,25 @@ func (h *Review) Approve(c *gin.Context) {
 		return
 	}
 	note, expectedUpdatedAt, mediaReview := h.readReviewNote(c)
-	_, changingExtras := episode.PendingChanges["extraVideos"]
-	if (changingExtras || len(episode.ExtraVideos) > 0) && !mediaReview {
-		requireMediaReview(c, h.Config.IsDev)
-		return
-	}
-
-	// 审批内容绑定（CWE-367）：approve 必须作用于管理员实际查看过的内容。
+	// 审批内容绑定（CWE-367）：approve 必须作用于管理员实际查看过的内容，
+	// 且先于媒体复核判定——绑定回答"你看的是不是这份内容"，是更前置的问题。
 	// expectedUpdatedAt 为管理员所见的 updatedAt 毫秒时间戳（由审核队列/
 	// 详情响应原样回传）。创作者在管理员查看后、审批前改写内容——直接改
 	// pending 剧集正式字段，或整体替换 pendingChanges——都会推进
 	// updatedAt，命中前置校验 → 409，强制管理员重新查看后再审批。
-	// 0 = 调用方未提供（向后兼容），跳过绑定校验；前端接入后应必传。
-	if expectedUpdatedAt != 0 && episode.UpdatedAt.UnixMilli() != expectedUpdatedAt {
+	// 绑定为必传（F-de8c511fff）：缺失即 400，不再向后兼容跳过——可选绑定
+	// 等于没有绑定（旧客户端省略字段即可绕过）。
+	if expectedUpdatedAt == 0 {
+		errors.AbortCoded(c, 400, "REV0012", "缺少内容绑定参数（expectedUpdatedAt），请刷新审核页后重试", h.Config.IsDev)
+		return
+	}
+	if episode.UpdatedAt.UnixMilli() != expectedUpdatedAt {
 		errors.AbortCoded(c, 409, "REV0007", "内容在送审后已变更，请重新查看再审批", h.Config.IsDev)
+		return
+	}
+	_, changingExtras := episode.PendingChanges["extraVideos"]
+	if (changingExtras || len(episode.ExtraVideos) > 0) && !mediaReview {
+		requireMediaReview(c, h.Config.IsDev)
 		return
 	}
 
@@ -289,7 +295,16 @@ func (h *Review) Reject(c *gin.Context) {
 		serverError(c, err, h.Config.IsDev)
 		return
 	}
-	note, _, _ := h.readReviewNote(c)
+	note, expectedUpdatedAt, _ := h.readReviewNote(c)
+	// 拒绝同样绑定内容（F-de8c511fff）：缺失/不匹配即拒，语义同 Approve。
+	if expectedUpdatedAt == 0 {
+		errors.AbortCoded(c, 400, "REV0012", "缺少内容绑定参数（expectedUpdatedAt），请刷新审核页后重试", h.Config.IsDev)
+		return
+	}
+	if episode.UpdatedAt.UnixMilli() != expectedUpdatedAt {
+		errors.AbortCoded(c, 409, "REV0007", "内容在送审后已变更，请重新查看再审批", h.Config.IsDev)
+		return
+	}
 
 	// 已审核剧集的待审核修改被拒绝：清除 pendingChanges，原内容保持不变。
 	if episode.HasPendingChanges {
@@ -584,11 +599,13 @@ func (h *Review) sendReviewResultEmail(ctx context.Context, creatorID primitive.
 	}
 	noteBlock := ""
 	if note != "" {
+		// HTML 邮件插值转义（F-40584b5e54）：note/title 是自由文本，未转义
+		// 会把攻击者可控内容注入邮件 HTML（仿冒站内信/钓鱼跳转）。
 		noteBlock = `<p style="margin:12px 0 0;color:#475569;font-size:14px;">审核备注：</p>` +
-			email.EmailInfoBox(`<p style="margin:0;">`+note+`</p>`, boxType)
+			email.EmailInfoBox(`<p style="margin:0;">`+stdhtml.EscapeString(note)+`</p>`, boxType)
 	}
 	body := `<h2 style="margin:0 0 16px;color:#1e293b;font-size:22px;font-weight:700;">剧集审核结果</h2>` +
-		`<p style="margin:0 0 16px;color:#475569;font-size:14px;">您提交的剧集「<strong>` + title + `</strong>」审核结果：</p>` +
+		`<p style="margin:0 0 16px;color:#475569;font-size:14px;">您提交的剧集「<strong>` + stdhtml.EscapeString(title) + `</strong>」审核结果：</p>` +
 		email.EmailInfoBox(`<p style="margin:0;font-size:18px;font-weight:600;">`+statusLabel+`</p>`, boxType) +
 		noteBlock +
 		`<p style="margin:20px 0;">` + email.EmailButton("前往管理", url, "primary") + `</p>` +
@@ -632,6 +649,7 @@ func (h *Review) sendEpisodeUpdateEmails(ctx context.Context, episodeID primitiv
 // buildAvailableEmail 构造追番更新邮件（available 事件分支，文案是固定契约）。
 func (h *Review) buildAvailableEmail(episodeTitle string, epNum int, to string) (string, string, string, string) {
 	url := siteURL(h.Config)
+	episodeTitle = stdhtml.EscapeString(episodeTitle) // HTML 邮件插值转义（F-40584b5e54）
 	subject := fmt.Sprintf("《%s》更新了第%d集", episodeTitle, epNum)
 	body := `<h2 style="margin:0 0 16px;color:#1e293b;font-size:22px;font-weight:700;">追番更新提醒</h2>` +
 		`<p style="margin:0 0 16px;color:#475569;font-size:14px;">您关注的剧集有新更新啦！</p>` +

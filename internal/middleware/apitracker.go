@@ -79,7 +79,9 @@ func (t *apiUsageTracker) handle(c *gin.Context) {
 	}
 	routePath := c.FullPath()
 	if routePath == "" {
-		routePath = path // 未命中路由（404）时退回原始路径
+		// 未命中路由（404）不得回写攻击者可控的原始路径（F-2835d03665）：
+		// 否则高频唯一路径可把 apiusages 变成无界聚合存储。固定标签聚合。
+		routePath = "<unmatched>"
 	}
 	t.add(c.Request.Method + " " + routePath)
 }

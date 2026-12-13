@@ -13,7 +13,7 @@ import (
 func bodyRouter() *gin.Engine {
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
-	r.Use(BodyParse())
+	r.Use(BodyParse(nil))
 	handler := func(c *gin.Context) {
 		c.JSON(http.StatusOK, gin.H{"body": GetBody(c)})
 	}
@@ -74,7 +74,14 @@ func TestBodyParseOversizeJSON413(t *testing.T) {
 }
 
 func TestBodyParseBackupImport50mb(t *testing.T) {
-	r := bodyRouter()
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	// 放宽闸恒真（模拟已认证 superadmin；F-b15e17a59c：放宽以认证为前提）。
+	r.Use(BodyParse(func(c *gin.Context) bool { return true }))
+	handler := func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{"body": GetBody(c)})
+	}
+	r.Any("/api/*rest", handler)
 	// 2MB > 1MB 但 < 50MB：备份导入路径应放行
 	big := `{"data":"` + strings.Repeat("a", (2<<20)+100) + `"}`
 	w := do(r, http.MethodPost, "/api/backup/import", big, "application/json")
@@ -153,7 +160,7 @@ func TestBodyParseRestoresBody(t *testing.T) {
 	// BodyParse 读取后应还原 c.Request.Body，供后续 SanitizeInput / ShouldBindJSON 读取。
 	gin.SetMode(gin.TestMode)
 	r := gin.New()
-	r.Use(BodyParse())
+	r.Use(BodyParse(nil))
 	r.POST("/api/x", func(c *gin.Context) {
 		raw, err := io.ReadAll(c.Request.Body)
 		if err != nil {

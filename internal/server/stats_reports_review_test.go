@@ -166,8 +166,14 @@ func TestReviewApprovePending(t *testing.T) {
 		t.Fatalf("pending item: %v", listed.List[0])
 	}
 
+	// 审批内容绑定已必传（ADR-029）：expectedUpdatedAt 取待审剧集当前 updatedAt 毫秒值。
+	epOID, _ := primitive.ObjectIDFromHex(epID)
+	epDoc, err := repos.Episodes.FindByID(context.Background(), epOID)
+	if err != nil {
+		t.Fatalf("find pending episode: %v", err)
+	}
 	var approved map[string]any
-	resp = c.json("PUT", "/api/review/approve/"+epID, map[string]any{"note": "通过"}, &approved)
+	resp = c.json("PUT", "/api/review/approve/"+epID, map[string]any{"note": "通过", "expectedUpdatedAt": epDoc.UpdatedAt.UnixMilli()}, &approved)
 	if resp.StatusCode != http.StatusOK || approved["reviewStatus"] != "approved" || approved["reviewNote"] != "通过" {
 		t.Fatalf("approve: %d %v", resp.StatusCode, approved)
 	}
@@ -203,8 +209,14 @@ func TestReviewReject(t *testing.T) {
 	}
 	epID, _ := listed.List[0]["_id"].(string)
 
+	// 拒绝同样绑定内容（ADR-029）：expectedUpdatedAt 必传。
+	epOID, _ := primitive.ObjectIDFromHex(epID)
+	epDoc, err := repos.Episodes.FindByID(context.Background(), epOID)
+	if err != nil {
+		t.Fatalf("find pending episode: %v", err)
+	}
 	var rejected map[string]any
-	resp := c.json("PUT", "/api/review/reject/"+epID, map[string]any{"note": "驳回"}, &rejected)
+	resp := c.json("PUT", "/api/review/reject/"+epID, map[string]any{"note": "驳回", "expectedUpdatedAt": epDoc.UpdatedAt.UnixMilli()}, &rejected)
 	if resp.StatusCode != http.StatusOK || rejected["reviewStatus"] != "rejected" {
 		t.Fatalf("reject: %d %v", resp.StatusCode, rejected)
 	}

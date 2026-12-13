@@ -253,6 +253,13 @@ func (h *Translate) Translate(c *gin.Context) {
 		errors.AbortCoded(c, 400, "TRA0002", "Unsupported language", h.Config.IsDev)
 		return
 	}
+	// 入口钳制（F-a49cb8b5d3/X-337386a791）：无认证端点的文本长度上限——
+	// 超长文本经 splitLongText 放大成数千个出站第三方请求（Azure/MyMemory/
+	// Google 按量计费直击钱包）并灌爆缓存。单条 UI 文案远小于此界。
+	if s, isStr := keyVal.(string); isStr && len(s) > 2048 {
+		errors.AbortCoded(c, 400, "TRA0011", "文本过长", h.Config.IsDev)
+		return
+	}
 	if targetLang == "zh" {
 		// targetLang==='zh' 分支：原样返回 key（保留原始类型）。
 		c.JSON(200, gin.H{"translation": keyVal})
@@ -942,7 +949,12 @@ func (h *Translate) getCached(key string) (string, bool) {
 }
 
 // setCached 写入翻译缓存，超限时淘汰一条（插入前先淘汰最旧，固定契约）。
+// 字节预算（X-337386a791）：超长 key/译文不入缓存——条目数上限之外，
+// 单条体积也要封顶，否则无认证请求可用超长键把缓存推向 OOM。
 func (h *Translate) setCached(key, translation string) {
+	if len(key) > 2048 || len(translation) > 4096 {
+		return
+	}
 	h.cacheMu.Lock()
 	defer h.cacheMu.Unlock()
 	if len(h.cache) >= translateCacheMax {

@@ -147,6 +147,13 @@ func (h *Auth) Disable2FA(c *gin.Context) {
 		errors.AbortCoded(c, 403, "TFA0010", "管理员账号强制开启两步验证，不可自行关闭", h.Config.IsDev)
 		return
 	}
+	// 账户级预算（X-8c4539699f/X-366fdd0a55）：TOTP/备份码比较前占用登录
+	// 失败预算并执行锁定门禁——本路径原先只受 IP 键限流，轮换源 IP 即可
+	// 无限猜测第二因素。与登录路径同源，语义见 service/reauth.go。
+	if err := h.Svc.ReserveReauthBudget(c.Request.Context(), user.ID); err != nil {
+		errors.AbortWithAppError(c, err, h.Config.IsDev)
+		return
+	}
 	u, err := h.Svc.Repos.Users.FindByIDWithAllSecrets(c.Request.Context(), user.ID)
 	if err != nil || !u.TwoFactorEnabled {
 		errors.AbortCoded(c, 400, "TFA0011", "2FA not enabled", h.Config.IsDev)
@@ -179,6 +186,7 @@ func (h *Auth) Disable2FA(c *gin.Context) {
 		errors.AbortCoded(c, 400, "TFA0013", "Invalid verification code", h.Config.IsDev)
 		return
 	}
+	h.Svc.CompleteReauthBudget(c.Request.Context(), user.ID)
 	if err := h.Svc.Repos.Users.DisableTwoFactor(c.Request.Context(), user.ID); err != nil {
 		errors.Abort500C(c, "TFA0014", "服务器错误", err, h.Config.IsDev)
 		return
@@ -201,6 +209,11 @@ func (h *Auth) Verify2FA(c *gin.Context) {
 	}
 	_ = c.ShouldBindJSON(&req)
 	user, _ := middleware.GetUser(c)
+	// 账户级预算（X-8c4539699f/X-366fdd0a55）：同 Disable2FA，比较前占用。
+	if err := h.Svc.ReserveReauthBudget(c.Request.Context(), user.ID); err != nil {
+		errors.AbortWithAppError(c, err, h.Config.IsDev)
+		return
+	}
 	u, err := h.Svc.Repos.Users.FindByIDWithAllSecrets(c.Request.Context(), user.ID)
 	if err != nil || !u.TwoFactorEnabled {
 		errors.AbortCoded(c, 400, "TFA0015", "2FA not enabled for this account", h.Config.IsDev)
@@ -217,6 +230,7 @@ func (h *Auth) Verify2FA(c *gin.Context) {
 		errors.AbortCoded(c, 400, "TFA0016", "Invalid verification code", h.Config.IsDev)
 		return
 	}
+	h.Svc.CompleteReauthBudget(c.Request.Context(), user.ID)
 	// 备份码命中 → 消费该码（remaining 已是哈希格式，直接落库）。
 	if backupHit {
 		_ = h.Svc.Repos.Users.SetTwoFactorSetup(c.Request.Context(), user.ID,

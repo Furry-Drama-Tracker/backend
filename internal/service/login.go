@@ -45,6 +45,7 @@ type LoginResult struct {
 // Login 登录分支流程。分支顺序是固定契约，必须严格保持，勿重排。
 // 需要 *gin.Context（登录成功时设置 access/refresh cookie）。
 func (s *AuthService) Login(c *gin.Context, in LoginInput) (*LoginResult, error) {
+	startedAt := time.Now() // 凭据校验起点，供 IssueSession 签发后栅栏复核
 	ctx := c.Request.Context()
 	identifier := strings.ToLower(strings.TrimSpace(in.Identifier))
 	if identifier == "" {
@@ -93,7 +94,8 @@ func (s *AuthService) Login(c *gin.Context, in LoginInput) (*LoginResult, error)
 
 	// 邮箱未验证：发验证码（除非 skipVerification 或 dev-token 绕过）。
 	if !user.IsEmailVerified && !s.SkipVerification(user) && !s.devTokenActive(in.DevToken) {
-		verifyCode := s.EmailVerifyCodes.Mint(code.Entry{
+		s.EmailVerifyCodes.DeleteForUser(user.ID.Hex()) // 新码签发前作废旧码(X-7473bcea68),防多码并存放大猜测面
+	verifyCode := s.EmailVerifyCodes.Mint(code.Entry{
 			UserID:    user.ID.Hex(),
 			Email:     user.Email,
 			ExpiresAt: time.Now().Add(CodeTTL),
@@ -153,7 +155,7 @@ func (s *AuthService) Login(c *gin.Context, in LoginInput) (*LoginResult, error)
 	// 第二因素将只剩全局限流一个吞吐量级约束。
 	_ = s.Repos.Users.ResetLoginAttempts(ctx, user.ID)
 
-	if err := s.IssueSession(c, user, di, ip, "LOGIN"); err != nil {
+	if err := s.IssueSession(c, user, di, ip, "LOGIN", startedAt); err != nil {
 		return nil, errors.NewC("AUT0047", 500, "服务器错误")
 	}
 	// 未识别设备 → 发通知邮件（受 emailNotificationPrefs.newDeviceLogin 控制）。

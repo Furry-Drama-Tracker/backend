@@ -67,7 +67,7 @@ func newAdminTestEnv(t *testing.T) *adminTestEnv {
 
 	r := gin.New()
 	r.Use(gin.Recovery())
-	r.Use(middleware.BodyParse())
+	r.Use(middleware.BodyParse(nil))
 	r.Use(middleware.SanitizeInput())
 	api := r.Group("/api")
 	handler.NewAdmin(repos, cfg, amw, noopRL, nil).Register(api.Group("/admin"))

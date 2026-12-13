@@ -18,15 +18,18 @@ func (s *AuthService) ChangePassword(c *gin.Context, userID interface{}, current
 	if msg := ValidatePassword(newPassword); msg != "" {
 		return errors.NewC("AUT0060", 400, msg)
 	}
+	// 预算占用（F-81cab092be）：比较前占用登录失败预算，与登录路径同源。
+	if err := s.ReserveReauthBudget(c.Request.Context(), userID); err != nil {
+		return err
+	}
 	user, err := s.Repos.Users.FindByIDWithAuth(c.Request.Context(), userID)
 	if err != nil {
 		return errors.NewC("AUT0061", 404, "用户不存在")
 	}
 	if !auth.Compare(user.Password, currentPassword) {
-		_ = s.Repos.Users.IncLoginAttempts(c.Request.Context(), user.ID)
 		return errors.NewC("AUT0062", 400, "当前密码不正确")
 	}
-	_ = s.Repos.Users.ResetLoginAttempts(c.Request.Context(), user.ID)
+	s.CompleteReauthBudget(c.Request.Context(), userID)
 	hash, err := auth.Hash(newPassword)
 	if err != nil {
 		return errors.NewC("AUT0063", 500, "服务器错误")
@@ -34,6 +37,9 @@ func (s *AuthService) ChangePassword(c *gin.Context, userID interface{}, current
 	if err := s.Repos.Users.UpdatePassword(c.Request.Context(), userID, hash, time.Now()); err != nil {
 		return errors.NewC("AUT0064", 500, "服务器错误")
 	}
+	// 改密即驱逐 WebAuthn 凭据（X-b8dfed85ed）：改密语义是"旧凭据全部作废"，
+	// 会话已全量吊销，passkey 若不删，凭据持有人仍可用其登录绕过驱逐。
+	_ = s.Repos.Passkeys.DeleteByUser(c.Request.Context(), userID)
 	_ = s.Repos.Sessions.DeactivateAllByUser(c.Request.Context(), userID, model.RevokePasswordChanged)
 	s.Audit(c.Request.Context(), user, "CHANGE_PASSWORD", "auth", "User change password", s.ClientIP(c))
 	auth.ClearAuthCookies(c, !s.Config.IsDev)
@@ -98,6 +104,9 @@ func (s *AuthService) ResetPassword(ctx context.Context, token, newPassword stri
 	if err := s.Repos.Users.UpdatePassword(ctx, user.ID, hash, time.Now()); err != nil {
 		return errors.NewC("AUT0074", 500, "服务器错误")
 	}
+	// 重置密码即驱逐 WebAuthn 凭据（X-b8dfed85ed）：同 ChangePassword——
+	// 改密语义是"旧凭据全部作废"，被植入的 passkey 不得存续。
+	_ = s.Repos.Passkeys.DeleteByUser(ctx, user.ID)
 	_ = s.Repos.Sessions.DeactivateAllByUser(ctx, user.ID, model.RevokePasswordReset)
 	s.Audit(ctx, user, "PASSWORD_RESET", "auth", "User password reset", "")
 	return nil

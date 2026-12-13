@@ -400,7 +400,7 @@ func runSetEmail(ctx context.Context, repos *repository.Repos, arg, email string
 		return
 	}
 	if verified {
-		if err := repos.Users.SetEmailVerifiedAndEmail(ctx, u.ID, email); err != nil {
+		if err := repos.Users.SetEmailVerifiedAndEmail(ctx, u.ID, email, time.Now()); err != nil {
 			log.Fatalf("写库失败: %v", err)
 		}
 	} else {

@@ -22,6 +22,7 @@ import (
 	"github.com/Furry-Drama-Tracker/backend/internal/code"
 	"github.com/Furry-Drama-Tracker/backend/internal/config"
 	"github.com/Furry-Drama-Tracker/backend/internal/email"
+	"github.com/Furry-Drama-Tracker/backend/internal/errors"
 	"github.com/Furry-Drama-Tracker/backend/internal/ipregion"
 	"github.com/Furry-Drama-Tracker/backend/internal/model"
 	"github.com/Furry-Drama-Tracker/backend/internal/repository"
@@ -233,7 +234,11 @@ func nonNilWallpapers(w []model.Wallpaper) []model.Wallpaper {
 }
 
 // IssueSession 签发双 token、创建会话、设置 cookie 并写审计日志（登录成功路径）。
-func (s *AuthService) IssueSession(c *gin.Context, u *model.User, deviceInfo model.DeviceInfo, ip string, action string) error {
+// credCheckedAt 是调用方凭据校验的起点：插入会话后复核 passwordChangedAt /
+// revocationEpoch，若期间发生过全量吊销（改密/重置/改邮/管理员下线/重用检测），
+// 立即作废刚插入的会话——否则与吊销竞态的登录会逃脱吊销
+// （审计 X-21f6aa2c74 / X-23bf32c411）。
+func (s *AuthService) IssueSession(c *gin.Context, u *model.User, deviceInfo model.DeviceInfo, ip string, action string, credCheckedAt time.Time) error {
 	accessToken, err := s.Signer.Sign(u.ID.Hex(), "access", s.Config.JWT.AccessTTL, map[string]string{"jti": auth.RandomHex(24)})
 	if err != nil {
 		return err
@@ -263,6 +268,21 @@ func (s *AuthService) IssueSession(c *gin.Context, u *model.User, deviceInfo mod
 	}
 	if err := s.Repos.Sessions.Create(c.Request.Context(), session); err != nil {
 		return err
+	}
+	// 签发后栅栏：凭据校验开始后若发生过全量吊销，本会话立即作废。
+	if fresh, ferr := s.Repos.Users.FindByID(c.Request.Context(), u.ID); ferr == nil {
+		epoch := fresh.RevocationEpoch != nil && fresh.RevocationEpoch.After(credCheckedAt)
+		pwChanged := fresh.PasswordChangedAt != nil && fresh.PasswordChangedAt.After(credCheckedAt)
+		if epoch || pwChanged {
+			_ = s.Repos.Sessions.DeactivateByTokenHash(c.Request.Context(), session.TokenHash, model.RevokeSecurityFence)
+			s.Rec.Record(model.AuthEvent{
+				Event:  model.AuthEventSessionRevoked,
+				UserID: &u.ID,
+				Reason: model.RevokeSecurityFence,
+				Detail: "session issued concurrently with global revocation; deactivated by post-issue fence",
+			})
+			return errors.NewKeyC("AUT0115", 401, "登录状态已失效，请重新登录", "auth.sessionSuperseded")
+		}
 	}
 	auth.SetAuthCookies(c, accessToken, refreshToken, !s.Config.IsDev)
 	auth.SetDeviceCookie(c, deviceToken, !s.Config.IsDev)

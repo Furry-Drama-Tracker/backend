@@ -222,10 +222,14 @@ func (r *UserRepo) UpdateVerified(ctx context.Context, id any) error {
 }
 
 // SetEmailVerifiedAndEmail 置邮箱与验证状态（verify-email-change 用）。
-func (r *UserRepo) SetEmailVerifiedAndEmail(ctx context.Context, id any, email string) error {
+// 同时推进 passwordChangedAt（X-693826fc67）：改绑邮箱是邮箱被夺场景的修复点，
+// 同一 $set 使 userID 绑定的未消费重置链接（password.go:96 的 iat 复核）与其它
+// 邮箱敏感令牌全部失效——单独的邮箱写入会留下仍可用的旧重置链接。
+func (r *UserRepo) SetEmailVerifiedAndEmail(ctx context.Context, id any, email string, changedAt time.Time) error {
 	ctx, cancel := r.newCtx(ctx)
 	defer cancel()
-	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": ToObjectID(id)}, bson.M{"$set": bson.M{"email": email, "isEmailVerified": true}})
+	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": ToObjectID(id)},
+		bson.M{"$set": bson.M{"email": email, "isEmailVerified": true, "passwordChangedAt": changedAt}})
 	return err
 }
 
@@ -240,11 +244,17 @@ func (r *UserRepo) SetEmailPendingVerification(ctx context.Context, id any, emai
 }
 
 // UpdatePassword 更新密码哈希与 passwordChangedAt。
+// 同时清零 loginAttempts/lockUntil（X-823d24948a）：改密/重置都是身份已验证的
+// 所有者动作，顺带释放第三方恶意刷出来的登录锁——否则攻击者可在 30 分钟窗口内
+// 无限循环锁定任意账号。全局唯一写入口（ChangePassword/ResetPassword 共用）。
 func (r *UserRepo) UpdatePassword(ctx context.Context, id any, hash string, changedAt time.Time) error {
 	ctx, cancel := r.newCtx(ctx)
 	defer cancel()
 	_, err := r.coll.UpdateOne(ctx, bson.M{"_id": ToObjectID(id)},
-		bson.M{"$set": bson.M{"password": hash, "passwordChangedAt": changedAt}})
+		bson.M{
+			"$set":   bson.M{"password": hash, "passwordChangedAt": changedAt},
+			"$unset": bson.M{"loginAttempts": "", "lockUntil": ""},
+		})
 	return err
 }
 

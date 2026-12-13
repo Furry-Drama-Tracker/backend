@@ -148,11 +148,12 @@ func TestAPITrackerHandleFallbackToPath(t *testing.T) {
 	r.Use(tr.handle)
 	r.GET("/api/health", func(c *gin.Context) { c.JSON(200, gin.H{"ok": true}) })
 
-	// /api/nonexistent 未命中路由 → c.FullPath() 为空，回退原始路径
+	// /api/nonexistent 未命中路由 → 固定 <unmatched> 标签聚合（F-2835d03665：
+	// 原始路径攻击者可控，逐路径落库是无界存储面）。
 	do(r, http.MethodGet, "/api/nonexistent", "", "")
 	tr.flush()
 	calls := repo.snapshot()
-	if len(calls) != 1 || calls[0].endpoint != "GET /api/nonexistent" {
-		t.Fatalf("未命中路由应回退原始路径，实际 %v", calls)
+	if len(calls) != 1 || calls[0].endpoint != "GET <unmatched>" {
+		t.Fatalf("未命中路由应聚合为固定标签，实际 %v", calls)
 	}
 }

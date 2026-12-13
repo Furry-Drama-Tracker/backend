@@ -158,10 +158,15 @@ func (s *AuthService) ChangeLoginName(ctx context.Context, u *model.User, in Cha
 		return "", 0, errors.NewC("AUT0048", 400, "请输入当前密码以确认操作")
 	}
 	// 密码再认证：u 来自中间件公开投影（无 password 哈希），重新带哈希加载。
+	// 预算占用（F-81cab092be/X-69c1b93830）：比较前占用登录失败预算，与登录路径同源。
+	if err := s.ReserveReauthBudget(ctx, u.ID); err != nil {
+		return "", 0, err
+	}
 	full, err := s.Repos.Users.FindByIDWithAuth(ctx, u.ID)
 	if err != nil || !auth.Compare(full.Password, in.CurrentPassword) {
 		return "", 0, errors.NewC("AUT0049", 400, "当前密码不正确")
 	}
+	s.CompleteReauthBudget(ctx, u.ID)
 	newFold := strings.ToLower(newName)
 	if newFold == strings.ToLower(full.AccountID) && newName == full.AccountID {
 		return "", 0, errors.NewC("AUT0050", 400, "新用户名与当前用户名相同")

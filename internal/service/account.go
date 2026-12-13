@@ -23,15 +23,18 @@ func (s *AuthService) RequestDeletion(ctx context.Context, user *model.User, pas
 	if user.DeletionRequestedAt != nil {
 		return nil, errors.NewC("USR0014", 400, "已提交过注销申请")
 	}
+	// 预算占用（F-81cab092be）：比较前占用登录失败预算，与登录路径同源。
+	if err := s.ReserveReauthBudget(ctx, user.ID); err != nil {
+		return nil, err
+	}
 	full, err := s.Repos.Users.FindByIDWithAuth(ctx, user.ID)
 	if err != nil {
 		return nil, errors.NewC("USR0015", 500, "服务器错误")
 	}
 	if !auth.Compare(full.Password, password) {
-		_ = s.Repos.Users.IncLoginAttempts(ctx, user.ID)
 		return nil, errors.NewC("USR0016", 400, "密码不正确")
 	}
-	_ = s.Repos.Users.ResetLoginAttempts(ctx, user.ID)
+	s.CompleteReauthBudget(ctx, user.ID)
 	now := time.Now()
 	// 只定点写 deletionRequestedAt（勿整文档替换）：user 是中间件经 publicProjection
 	// 加载的投影结构，Save 会把 password/twoFactorSecret/twoFactorBackupCodes/

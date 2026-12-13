@@ -293,6 +293,7 @@ func (s *AuthService) finishPasskeyLogin(ctx context.Context, ceremonyKey string
 // 即使账号开启 2FA 也不再挑战第二因素（抗钓鱼的硬件级因素视为足够）。
 // 通过后走共享门槛：注销宽限/邮箱未验证 → 签发会话 + 新设备通知。
 func (s *AuthService) PasskeyLogin(c *gin.Context, ceremonyKey string) (*LoginResult, error) {
+	startedAt := time.Now() // 凭据校验起点，供 IssueSession 签发后栅栏复核
 	ctx := c.Request.Context()
 	user, _, err := s.finishPasskeyLogin(ctx, ceremonyKey, c.Request)
 	if err != nil {
@@ -308,7 +309,8 @@ func (s *AuthService) PasskeyLogin(c *gin.Context, ceremonyKey string) (*LoginRe
 		}
 	}
 	if !user.IsEmailVerified && !s.SkipVerification(user) && !s.devTokenActive(c.GetHeader("x-dev-token")) {
-		verifyCode := s.EmailVerifyCodes.Mint(code.Entry{
+		s.EmailVerifyCodes.DeleteForUser(user.ID.Hex()) // 新码签发前作废旧码(X-7473bcea68),防多码并存放大猜测面
+	verifyCode := s.EmailVerifyCodes.Mint(code.Entry{
 			UserID:    user.ID.Hex(),
 			Email:     user.Email,
 			ExpiresAt: time.Now().Add(CodeTTL),
@@ -330,7 +332,7 @@ func (s *AuthService) PasskeyLogin(c *gin.Context, ceremonyKey string) (*LoginRe
 	}
 	now := time.Now()
 	_ = s.Repos.Users.UpdateDeviceInfoAndLogin(ctx, user.ID, di, now, ip, region)
-	if err := s.IssueSession(c, user, di, ip, "LOGIN_PASSKEY"); err != nil {
+	if err := s.IssueSession(c, user, di, ip, "LOGIN_PASSKEY", startedAt); err != nil {
 		return nil, errors.NewC("PAS0014", 500, "服务器错误")
 	}
 	if s.Mail != nil && !s.isKnownDevice(ctx, c, user.ID) {

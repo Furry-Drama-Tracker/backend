@@ -145,6 +145,33 @@ func (r *ThemeRepo) FindOneAndDelete(ctx context.Context, id primitive.ObjectID)
 	return t, err
 }
 
+// FindOneAndUpdateWhere 带前置条件的定点更新（条件不满足返回 NotFound）。
+// 供 owner 写路径把预读校验条件复写进写过滤器（CWE-367/F-343f25a123）：
+// 读-写之间主题状态被他人（审核通过）改变时，条件更新直接失败而非提交旧快照。
+func (r *ThemeRepo) FindOneAndUpdateWhere(ctx context.Context, cond bson.M, update bson.M) (*model.Theme, error) {
+	ctx, cancel := context.WithTimeout(ctx, contextTimeout)
+	defer cancel()
+	t := &model.Theme{}
+	err := r.coll.FindOneAndUpdate(ctx, cond, update,
+		options.FindOneAndUpdate().SetReturnDocument(options.After)).Decode(t)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, ErrNotFound
+	}
+	return t, err
+}
+
+// FindOneAndDeleteWhere 带前置条件的删除（条件不满足返回 NotFound），同上。
+func (r *ThemeRepo) FindOneAndDeleteWhere(ctx context.Context, cond bson.M) (*model.Theme, error) {
+	ctx, cancel := context.WithTimeout(ctx, contextTimeout)
+	defer cancel()
+	t := &model.Theme{}
+	err := r.coll.FindOneAndDelete(ctx, cond).Decode(t)
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return nil, ErrNotFound
+	}
+	return t, err
+}
+
 // ClearDefaultExcept 取消除 excludeID 外所有主题的默认标记（事务外逐条更新，幂等）。
 func (r *ThemeRepo) ClearDefaultExcept(ctx context.Context, excludeID primitive.ObjectID) error {
 	ctx, cancel := context.WithTimeout(ctx, contextTimeout)

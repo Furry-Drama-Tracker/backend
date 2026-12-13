@@ -71,9 +71,13 @@ var (
 		Message: "请求过于频繁，请稍后再试",
 	}
 	// PasswordResetSpec 密码重置限流器 3/1h（挂 forgot/reset/change-password 三处）。
+	// 注意：/users/login-name 与 /admin/verify-password 也挂本 spec——曾因 Mounts
+	// 缺项而实际无限流（限流中间件对非挂载路径 no-op，只剩全局 300/min，
+	// 审计 F-cad7de224c / X-fbc4e07083），密码猜测神谕仅受全局限流约束。
 	PasswordResetSpec = Spec{
 		Name:   PasswordResetName,
-		Mounts: []string{"/auth/forgot-password", "/auth/reset-password", "/auth/change-password"},
+		Mounts: []string{"/auth/forgot-password", "/auth/reset-password", "/auth/change-password",
+			"/users/login-name", "/admin/verify-password"},
 		Window: time.Hour, Max: 3,
 		Message: "操作过于频繁，请稍后再试",
 	}

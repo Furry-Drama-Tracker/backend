@@ -158,6 +158,24 @@ func isSuperUser(c *gin.Context) bool {
 	return false
 }
 
+// bsonInt64 宽松提取 int64（expectedUpdatedAt 为毫秒时间戳，超出 int32 范围）。
+func bsonInt64(v any) int64 {
+	switch t := v.(type) {
+	case int:
+		return int64(t)
+	case int32:
+		return int64(t)
+	case int64:
+		return t
+	case float64:
+		return int64(t)
+	case float32:
+		return int64(t)
+	default:
+		return 0
+	}
+}
+
 // Active GET /api/themes/active：获取站点默认主题（公开，全站加载时调用）。
 // @Summary 获取站点默认主题
 // @Tags 主题
@@ -683,7 +701,16 @@ func (h *Themes) Update(c *gin.Context) {
 		errors.AbortCoded(c, 400, "THM0039", "主题需包含壁纸", h.Config.IsDev)
 		return
 	}
-	updated, err := h.Repos.Themes.FindOneAndUpdate(c.Request.Context(), oid, bson.M{"$set": set})
+	// 条件写（F-343f25a123）：把预读校验条件复写进写过滤器——读-写之间主题
+	// 被审核通过（isSystem 翻转）等状态变更发生时，条件更新直接失败而非
+	// 提交基于旧快照的修改。
+	cond := bson.M{"_id": oid}
+	if !isSuperUser(c) {
+		u, _ := middleware.GetUser(c)
+		cond["ownerId"] = u.ID
+		cond["isSystem"] = bson.M{"$ne": true}
+	}
+	updated, err := h.Repos.Themes.FindOneAndUpdateWhere(c.Request.Context(), cond, bson.M{"$set": set})
 	if err != nil {
 		if repository.IsNotFound(err) {
 			errors.AbortCoded(c, 404, "THM0040", "主题不存在", h.Config.IsDev)
@@ -725,7 +752,15 @@ func (h *Themes) Delete(c *gin.Context) {
 		errors.AbortCoded(c, 403, "THM0045", "无权删除该主题", h.Config.IsDev)
 		return
 	}
-	if _, err := h.Repos.Themes.FindOneAndDelete(c.Request.Context(), oid); err != nil {
+	// 条件删（F-343f25a123）：同 Update——非超管的删除必须命中 owner 条件，
+	// 防止读-写窗口内主题刚被审核通过后仍按旧快照删除。
+	delCond := bson.M{"_id": oid}
+	if !isSuperUser(c) {
+		u, _ := middleware.GetUser(c)
+		delCond["ownerId"] = u.ID
+		delCond["isSystem"] = bson.M{"$ne": true}
+	}
+	if _, err := h.Repos.Themes.FindOneAndDeleteWhere(c.Request.Context(), delCond); err != nil {
 		if repository.IsNotFound(err) {
 			errors.AbortCoded(c, 404, "THM0046", "主题不存在", h.Config.IsDev)
 			return
@@ -806,7 +841,14 @@ func (h *Themes) Submit(c *gin.Context) {
 		errors.AbortCoded(c, 400, "THM0053", "该主题已是系统主题", h.Config.IsDev)
 		return
 	}
-	updated, err := h.Repos.Themes.FindOneAndUpdate(c.Request.Context(), oid, bson.M{"$set": bson.M{
+	// 条件写（F-343f25a123）：状态条件复写进过滤器，读-写窗口内被并发
+	// 提交/过审的主题不再被旧快照覆盖。
+	updated, err := h.Repos.Themes.FindOneAndUpdateWhere(c.Request.Context(), bson.M{
+		"_id":     oid,
+		"ownerId": u.ID,
+		"isSystem": bson.M{"$ne": true},
+		"status":  bson.M{"$nin": []string{model.ThemeStatusPending, model.ThemeStatusApproved}},
+	}, bson.M{"$set": bson.M{
 		"status":     model.ThemeStatusPending,
 		"reviewNote": "",
 		"updatedAt":  time.Now().UTC().Truncate(time.Millisecond),
@@ -869,6 +911,28 @@ func (h *Themes) Review(c *gin.Context) {
 	set := bson.M{"reviewNote": note, "updatedAt": time.Now().UTC().Truncate(time.Millisecond)}
 	switch action {
 	case "approve":
+		// approve 内容绑定（X-6a9ce01eeb）：必须基于刚查看的内容审批——
+		// expectedUpdatedAt 必传（缺省 400），主题 updatedAt 已变（owner 在
+		// 管理员查看后换壁纸等）→ 409 强制重看；status 条件复写进过滤器，
+		// 双保险防"审批时主题已不是 pending"。
+		expectedUpdatedAt := bsonInt64(body["expectedUpdatedAt"])
+		t, terr := h.Repos.Themes.FindByID(c.Request.Context(), oid)
+		if terr != nil {
+			errors.AbortCoded(c, 404, "THM0060", "主题不存在", h.Config.IsDev)
+			return
+		}
+		if expectedUpdatedAt == 0 {
+			errors.AbortCoded(c, 400, "THM0079", "缺少内容绑定参数（expectedUpdatedAt），请刷新审核页后重试", h.Config.IsDev)
+			return
+		}
+		if t.Status != model.ThemeStatusPending {
+			errors.AbortCoded(c, 400, "THM0080", "该主题不在待审状态", h.Config.IsDev)
+			return
+		}
+		if t.UpdatedAt.UnixMilli() != expectedUpdatedAt {
+			errors.AbortCoded(c, 409, "THM0080", "主题在查看后已变更，请重新查看再审批", h.Config.IsDev)
+			return
+		}
 		set["status"] = model.ThemeStatusApproved
 		set["isSystem"] = true
 		set["enabled"] = true
@@ -883,7 +947,14 @@ func (h *Themes) Review(c *gin.Context) {
 		errors.AbortCoded(c, 400, "THM0059", "action 必须为 approve 或 reject", h.Config.IsDev)
 		return
 	}
-	updated, err := h.Repos.Themes.FindOneAndUpdate(c.Request.Context(), oid, bson.M{"$set": set})
+	// 条件写：approve 只落 pending；reject 只落非系统主题。
+	revCond := bson.M{"_id": oid}
+	if action == "approve" {
+		revCond["status"] = model.ThemeStatusPending
+	} else {
+		revCond["isSystem"] = bson.M{"$ne": true}
+	}
+	updated, err := h.Repos.Themes.FindOneAndUpdateWhere(c.Request.Context(), revCond, bson.M{"$set": set})
 	if err != nil {
 		if repository.IsNotFound(err) {
 			errors.AbortCoded(c, 404, "THM0060", "主题不存在", h.Config.IsDev)

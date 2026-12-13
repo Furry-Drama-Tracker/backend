@@ -47,7 +47,8 @@ func (c *Client) SendVerificationCodeEmail(ctx context.Context, to, code, scene 
 		`<p style="margin:0 0 16px;color:#94a3b8;font-size:12px;text-align:center;">此验证码 10 分钟内有效</p>` +
 		EmailInfoBox("如果您没有发起此操作，请忽略此邮件，您的账号不会被影响。", "info")
 	html := c.BuildEmailHTML(ctx, "兽剧聚合平台", c.siteURL(), body, "您的验证码："+code)
-	return c.Send(ctx, to, cfg.subject, html)
+	// 安全类邮件走独立预算桶（X-71d946856e），不被通知类洪泛挤占。
+	return c.SendCritical(ctx, to, cfg.subject, html)
 }
 
 // SendPasswordResetEmail 发送密码重置链接邮件（链接 1 小时有效）。
@@ -58,7 +59,7 @@ func (c *Client) SendPasswordResetEmail(ctx context.Context, to, resetToken stri
 		`<p style="margin:20px 0;">` + EmailButton("重置密码", resetURL, "primary") + `</p>` +
 		EmailInfoBox("如果您没有请求重置密码，请忽略此邮件，您的密码不会被更改。<br><br>此链接 1 小时后失效。如无法点击按钮，请复制以下地址到浏览器：<br><span style=\"color:#6366f1;word-break:break-all;\">"+resetURL+"</span>", "info")
 	html := c.BuildEmailHTML(ctx, "兽剧聚合平台", c.siteURL(), body, "您请求了密码重置")
-	return c.Send(ctx, to, "密码重置 - 兽剧聚合平台", html)
+	return c.SendCritical(ctx, to, "密码重置 - 兽剧聚合平台", html)
 }
 
 // SendNotificationEmail 发送通用通知邮件（HTML 由调用方提供，走统一模板）。
@@ -85,7 +86,7 @@ func (c *Client) SendNewDeviceLoginEmail(ctx context.Context, to string, d Devic
 		`<div style="display:inline-block;background-color:#6366f1;color:#ffffff;padding:16px 40px;border-radius:12px;font-size:32px;font-weight:700;letter-spacing:8px;font-family:'Courier New',monospace;">` + code + `</div></div>` +
 		`<p style="margin:0;color:#94a3b8;font-size:12px;text-align:center;">此验证码 10 分钟内有效</p>`
 	html := c.BuildEmailHTML(ctx, "兽剧聚合平台", c.siteURL(), body, "您的验证码："+code)
-	return c.Send(ctx, to, "新设备登录验证码", html)
+	return c.SendCritical(ctx, to, "新设备登录验证码", html)
 }
 
 // orUnknown 空值返回 "未知"。

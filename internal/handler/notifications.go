@@ -95,7 +95,7 @@ func (h *Notifications) Register(g *gin.RouterGroup) {
 // @Success 200 {string} string "text/event-stream"
 // @Router /notifications/stream [get]
 func (h *Notifications) Stream(c *gin.Context) {
-	userID, ok := h.verifySSETicket(c)
+	userID, sessHash, ok := h.verifySSETicket(c)
 	if !ok {
 		return
 	}
@@ -198,6 +198,12 @@ func (h *Notifications) Stream(c *gin.Context) {
 		case <-timeout.C:
 			return
 		case <-notifyTicker.C:
+			// 会话存活复核（X-d3dfc4a1d5）：票据只在建连时校验一次，若轮询
+			// 期间会话被吊销（登出/改密/管理员下线），本连接必须终止——
+			// 否则 SSE 成为会话吊销的常驻旁路。每 10s 一次定点查询，量级可控。
+			if sess, serr := h.Repos.Sessions.FindByTokenHash(c.Request.Context(), sessHash); serr != nil || !sess.IsActive {
+				return
+			}
 			// 轮询当前用户的新通知并推送 SSE 事件。使用 DB 作为唯一事实来源，
 			// 保证多实例/重启后也能工作；每连接 10s 一次，量级可控。
 			cutoff := time.Now()
@@ -521,24 +527,36 @@ func (b *pushSubscriptionBody) keys() model.PushSubscriptionKeys {
 	}
 }
 
-// verifySSETicket 校验 SSE ticket（verifyJwt + purpose 检查）。
-// 失败时已写入 401 响应，返回 ok=false。
-func (h *Notifications) verifySSETicket(c *gin.Context) (string, bool) {
+// verifySSETicket 校验 SSE ticket（verifyJwt + purpose 检查 + 会话绑定复核）。
+// ticket 的 jti 携带签发时会话的 tokenHash（SSETicket 签发时绑定，X-fb2f0c99a3/
+// X-d3dfc4a1d5）：签发后会话被吊销（登出/改密/管理员下线）则票据立即失效——
+// SSE 连接不再成为会话吊销的旁路。失败时已写入 401 响应，返回 ok=false。
+func (h *Notifications) verifySSETicket(c *gin.Context) (string, string, bool) {
 	ticket := c.Query("ticket")
 	if ticket == "" {
 		errors.AbortCoded(c, 401, "NTF0006", "需要认证", h.Config.IsDev)
-		return "", false
+		return "", "", false
 	}
 	claims, err := h.AuthMW.Signer.Verify(ticket)
 	if err != nil {
 		errors.AbortCoded(c, 401, "NTF0007", "认证信息无效", h.Config.IsDev)
-		return "", false
+		return "", "", false
 	}
 	if claims.Purpose != "sse-ticket" {
 		errors.AbortCoded(c, 401, "NTF0008", "无效的ticket", h.Config.IsDev)
-		return "", false
+		return "", "", false
 	}
-	return claims.ID, true
+	if claims.JTI == "" {
+		// 无会话绑定的旧格式票据：签发端已升级，剩余票据 30s 内自然过期，直接拒。
+		errors.AbortCoded(c, 401, "NTF0008", "无效的ticket", h.Config.IsDev)
+		return "", "", false
+	}
+	sess, serr := h.Repos.Sessions.FindByTokenHash(c.Request.Context(), claims.JTI)
+	if serr != nil || !sess.IsActive || sess.UserID.Hex() != claims.ID {
+		errors.AbortCoded(c, 401, "NTF0008", "无效的ticket", h.Config.IsDev)
+		return "", "", false
+	}
+	return claims.ID, claims.JTI, true
 }
 
 // writeSSEHeaders 写 SSE 响应头（200 + 事件流四件套头，固定契约）。

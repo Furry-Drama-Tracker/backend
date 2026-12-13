@@ -129,7 +129,28 @@ func NewApp(d Deps) *gin.Engine {
 	r.Use(middleware.CORS(d.Config.Server.AllowOrigins))
 	r.Use(middleware.Timeout())
 	r.Use(middleware.SlowLogger(log, d.Config.IsDev))
-	r.Use(middleware.BodyParse())
+	// 备份导入路径的 50MB 体放宽以"已认证 superadmin 会话"为闸（F-b15e17a59c）：
+	// 本中间件先于路由/鉴权执行，无闸的 50MB 预认证解析是内存放大面。
+	// 闸内做轻量校验（令牌签名 + 会话存活 + superadmin 角色），仅命中导入路径时触发。
+	r.Use(middleware.BodyParse(func(c *gin.Context) bool {
+		if !middleware.OnBackupImportPath(c.Request.URL.Path) {
+			return false
+		}
+		token := auth.GetAccessToken(c)
+		if token == "" {
+			return false
+		}
+		claims, err := d.Signer.Verify(token)
+		if err != nil || (claims.Purpose != "" && claims.Purpose != "access") || claims.ID == "" {
+			return false
+		}
+		sess, serr := d.Repos.Sessions.FindByTokenHash(c.Request.Context(), auth.HashToken(token))
+		if serr != nil || !sess.IsActive || sess.UserID.Hex() != claims.ID {
+			return false
+		}
+		u, uerr := d.Repos.Users.FindByID(c.Request.Context(), claims.ID)
+		return uerr == nil && u.Role == middleware.RoleSuperAdmin
+	}))
 	r.Use(middleware.SanitizeInput())
 	r.Use(middleware.SanitizeHeaders())
 
@@ -170,7 +191,17 @@ func NewApp(d Deps) *gin.Engine {
 
 	// 未命中路由：统一 404 JSON 信封（SYS0003），替换 gin 默认的纯文本
 	// "404 page not found"，保证端点不存在也可按错误码/参考号排障。
+	// /api 前缀的未命中流量同样过全局限流（X-5fb176407d）：globalLimiter 挂在
+	// api 组上只覆盖已注册路由，NoRoute 原先裸奔——404 洪泛可绕过限流并
+	// （配合 apitracker）写爆统计集合。独立实例独立桶，不影响业务路由配额。
+	noRouteLimiter := middleware.RateLimit(ratelimit.GlobalSpec, opts)
 	r.NoRoute(func(c *gin.Context) {
+		if strings.HasPrefix(c.Request.URL.Path, "/api/") {
+			noRouteLimiter(c)
+			if c.IsAborted() {
+				return
+			}
+		}
 		errors.AbortCoded(c, http.StatusNotFound, "SYS0003", "接口不存在", d.Config.IsDev)
 	})
 

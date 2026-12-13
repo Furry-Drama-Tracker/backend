@@ -1755,6 +1755,54 @@
       "line": 139
     },
     {
+      "code": "AUT0111",
+      "kind": "NewC",
+      "status": 423,
+      "message": "尝试过于频繁，账号已被锁定，请30分钟后再试",
+      "file": "internal/service/reauth.go",
+      "line": 25
+    },
+    {
+      "code": "AUT0112",
+      "kind": "NewC",
+      "status": 500,
+      "message": "服务器错误",
+      "file": "internal/service/reauth.go",
+      "line": 32
+    },
+    {
+      "code": "AUT0113",
+      "kind": "NewC",
+      "status": 401,
+      "message": "该账户已开启两步验证，请提供当前验证码",
+      "file": "internal/service/reauth.go",
+      "line": 52
+    },
+    {
+      "code": "AUT0114",
+      "kind": "NewC",
+      "status": 500,
+      "message": "服务器错误",
+      "file": "internal/service/reauth.go",
+      "line": 56
+    },
+    {
+      "code": "AUT0116",
+      "kind": "NewC",
+      "status": 401,
+      "message": "验证码无效",
+      "file": "internal/service/reauth.go",
+      "line": 70
+    },
+    {
+      "code": "AUT0117",
+      "kind": "NewC",
+      "status": 500,
+      "message": "服务器错误",
+      "file": "internal/service/reauth.go",
+      "line": 62
+    },
+    {
       "code": "BAK0001",
       "kind": "AbortCoded",
       "status": 403,
@@ -4738,7 +4786,7 @@
       "status": 404,
       "message": "接口不存在",
       "file": "internal/server/app.go",
-      "line": 172
+      "line": 174
     },
     {
       "code": "SYS0500",

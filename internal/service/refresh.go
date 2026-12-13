@@ -130,13 +130,22 @@ func (s *AuthService) RotateRefresh(c *gin.Context, user *model.User, old *model
 		return err
 	}
 	// 轮换防栅：原子取用（VerifyRefreshToken）与插入新会话之间存在窗口，
-	// 改密/重置的 DeactivateAllByUser 可能已提交却扫不到尚未插入的新会话。
-	// 插入后复核 passwordChangedAt：若在本次轮换开始后被更新，立即作废
-	// 刚插入的会话，不让它逃脱吊销。
-	if fresh, ferr := s.Repos.Users.FindByID(c.Request.Context(), user.ID); ferr == nil &&
-		fresh.PasswordChangedAt != nil && fresh.PasswordChangedAt.After(startedAt) {
-		_ = s.Repos.Sessions.DeactivateByTokenHash(c.Request.Context(), auth.HashToken(accessToken), model.RevokePasswordChanged)
-		return errors.NewKeyC("AUT0110", 401, "Refresh token expired", "auth.refreshTokenExpired")
+	// 全量吊销（改密/重置/改邮/管理员下线/重用检测）可能已提交却扫不到
+	// 尚未插入的新会话。插入后复核两个信号：passwordChangedAt（改密/重置/
+	// 改邮，X-693826fc67）与 revocationEpoch（每次 DeactivateAllByUser 推进的
+	// 吊销纪元，覆盖管理员强制下线等非改密类，X-a3b1f5f82e）——任一在本次
+	// 轮换开始后被更新，立即作废刚插入的会话，不让它逃脱吊销。
+	if fresh, ferr := s.Repos.Users.FindByID(c.Request.Context(), user.ID); ferr == nil {
+		epoch := fresh.RevocationEpoch != nil && fresh.RevocationEpoch.After(startedAt)
+		pwChanged := fresh.PasswordChangedAt != nil && fresh.PasswordChangedAt.After(startedAt)
+		if epoch || pwChanged {
+			reason := model.RevokeSecurityFence
+			if pwChanged {
+				reason = model.RevokePasswordChanged
+			}
+			_ = s.Repos.Sessions.DeactivateByTokenHash(c.Request.Context(), auth.HashToken(accessToken), reason)
+			return errors.NewKeyC("AUT0110", 401, "Refresh token expired", "auth.refreshTokenExpired")
+		}
 	}
 	auth.SetAuthCookies(c, accessToken, refreshToken, !s.Config.IsDev)
 	return nil

@@ -166,12 +166,14 @@ type ApiUsageRepo struct{ coll *mongo.Collection }
 func NewApiUsageRepo(coll *mongo.Collection) *ApiUsageRepo { return &ApiUsageRepo{coll: coll} }
 
 // UpsertInc 按 endpoint+date 聚合自增 count（upsert + $inc + $setOnInsert）。
+// updatedAt 每次命中刷新，供 TTL 索引（indexes.go apiusages.updatedAt_1）过期。
 func (r *ApiUsageRepo) UpsertInc(ctx context.Context, endpoint, method, date string, count int64) error {
 	ctx, cancel := context.WithTimeout(ctx, contextTimeout)
 	defer cancel()
 	_, err := r.coll.UpdateOne(ctx,
 		bson.M{"endpoint": endpoint, "date": date},
-		bson.M{"$inc": bson.M{"count": count}, "$setOnInsert": bson.M{"method": method}},
+		bson.M{"$inc": bson.M{"count": count}, "$setOnInsert": bson.M{"method": method},
+			"$set": bson.M{"updatedAt": time.Now()}},
 		options.Update().SetUpsert(true))
 	return err
 }

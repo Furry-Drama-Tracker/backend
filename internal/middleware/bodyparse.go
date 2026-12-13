@@ -56,7 +56,15 @@ func GetBody(c *gin.Context) map[string]any {
 // 非对象 JSON（数组/标量）→ 400 SYS0002（API 请求体必须是 JSON 对象）。
 // 解析结果经 SetBody 存入上下文，供 GetBody / 限流 key 使用；同时把原始体还原到
 // c.Request.Body，保证后续 SanitizeInput（W1）与 handler 的 ShouldBindJSON 可读。
-func BodyParse() gin.HandlerFunc {
+//
+// wideBodyGate 决定是否对备份导入路径放宽体上限（F-b15e17a59c）：放宽必须以
+// "请求来自已认证的 superadmin 会话"为前提——本中间件在管线中先于路由/鉴权
+// 执行，50MB 级预认证解析是一个内存放大面；gate 为 nil 或返回 false 时一律
+// 按默认上限处理（fail-closed）。
+type WideBodyGate func(c *gin.Context) bool
+
+// BodyParse 构造请求体解析中间件；wideBodyGate 可为 nil（不放宽）。
+func BodyParse(wideBodyGate WideBodyGate) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ct := c.ContentType()
 		isJSON := ct == "application/json" || strings.HasSuffix(ct, "+json")
@@ -66,7 +74,7 @@ func BodyParse() gin.HandlerFunc {
 		// 这一层保护 multipart、octet-stream 等非 JSON 请求，避免后续
 		// SanitizeInput / FormFile 无限制读取内存。
 		requestLimit := int64(defaultRequestLimit)
-		if isJSON && onImportPath(c.Request.URL.Path) {
+		if isJSON && OnBackupImportPath(c.Request.URL.Path) && wideBodyGate != nil && wideBodyGate(c) {
 			requestLimit = importRequestLimit
 		}
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, requestLimit)
@@ -77,7 +85,7 @@ func BodyParse() gin.HandlerFunc {
 		}
 
 		limit := int64(defaultBodyLimit)
-		if isJSON && onImportPath(c.Request.URL.Path) {
+		if isJSON && OnBackupImportPath(c.Request.URL.Path) && wideBodyGate != nil && wideBodyGate(c) {
 			limit = importBodyLimit
 		}
 
@@ -137,8 +145,8 @@ func BodyParse() gin.HandlerFunc {
 	}
 }
 
-// onImportPath 判断路径是否命中备份导入前缀（精确或子路径）。
-func onImportPath(path string) bool {
+// OnBackupImportPath 判断路径是否为备份导入（供 BodyParse 放宽闸与其他调用方复用）。
+func OnBackupImportPath(path string) bool {
 	for _, p := range backupImportPrefixes {
 		if path == p || strings.HasPrefix(path, p+"/") {
 			return true

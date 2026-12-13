@@ -1665,6 +1665,13 @@ func (h *Episodes) notifyEpisodeNumberChange(ctx context.Context, episodeID prim
 	if newCurrentEpisodes <= oldCurrentEpisodes {
 		return nil
 	}
+	// 扇出钳制（F-b7868662cf / F-b631943d09）：单次更新对每个粉丝最多发
+	// episodeFanoutDeltaCap 条逐集通知/邮件。集数大幅跳变时逐集通知既无
+	// 用户价值，又是 CPU/邮件量（按量计费）与 notifications 存储的放大面。
+	const episodeFanoutDeltaCap = 100
+	if newCurrentEpisodes-oldCurrentEpisodes > episodeFanoutDeltaCap {
+		newCurrentEpisodes = oldCurrentEpisodes + episodeFanoutDeltaCap
+	}
 	follows, err := h.Repos.Follows.EpisodesFindByEpisode(ctx, episodeID)
 	if err != nil {
 		return err
@@ -2166,12 +2173,20 @@ func toInt(v any) int {
 	}
 }
 
-// toCurrentEpisodes 实现 `currentEpisodes || 0` 宽松语义。
+// episodeCurrentMax 是 currentEpisodes 的写入上界（与集数编号同界）：
+// 入库前钳制，防无界值进入通知/邮件扇出（F-b7868662cf）。
+const episodeCurrentMax = 100000
+
+// toCurrentEpisodes 实现 `currentEpisodes || 0` 宽松语义，并钳制到 [0, episodeCurrentMax]。
 func toCurrentEpisodes(v any) int {
-	if n := toInt(v); n != 0 {
-		return n
+	n := toInt(v)
+	if n < 0 {
+		return 0
 	}
-	return 0
+	if n > episodeCurrentMax {
+		return episodeCurrentMax
+	}
+	return n
 }
 
 // toTotalEpisodes 按既有集合 totalEpisodes 的写入约定：

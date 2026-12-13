@@ -21,6 +21,7 @@ const (
 	RevokeUserRevokedAll  = "user_revoked_all" // 用户"下线其他所有设备"
 	RevokeAdmin           = "admin_revoked"    // 管理员强制下线
 	RevokeExpired         = "expired"          // 超过 30 天无活跃，被 cron 清理
+	RevokeSecurityFence   = "security_fence"   // 签发/轮换后栅栏命中（吊销纪元或改密竞态）
 )
 
 // 认证事件类型（authevents.event 取值）。

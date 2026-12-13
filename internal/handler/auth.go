@@ -272,6 +272,8 @@ func (h *Auth) Me(c *gin.Context) {
 // ---- sse-ticket ----
 
 // SSETicket GET /api/auth/sse-ticket（protect）：30s 有效的 SSE 票据。
+// 票据 jti 携带当前会话的 tokenHash（X-fb2f0c99a3/X-d3dfc4a1d5）：verify 端
+// 与 SSE 轮询循环据此复核会话存活，吊销即失效——SSE 不再绕过会话吊销。
 // @Summary 获取 SSE 票据
 // @Tags 认证
 // @Security bearerAuth
@@ -279,7 +281,17 @@ func (h *Auth) Me(c *gin.Context) {
 // @Router /auth/sse-ticket [get]
 func (h *Auth) SSETicket(c *gin.Context) {
 	user, _ := middleware.GetUser(c)
-	ticket, err := h.Svc.Signer.Sign(user.ID.Hex(), "sse-ticket", 30*time.Second, nil)
+	token := auth.GetAccessToken(c)
+	if token == "" {
+		errors.AbortCoded(c, 401, "AUT0100", "Not authorized, no token", h.Config.IsDev)
+		return
+	}
+	sess, serr := h.Svc.Repos.Sessions.FindByTokenHash(c.Request.Context(), auth.HashToken(token))
+	if serr != nil || !sess.IsActive || sess.UserID != user.ID {
+		errors.AbortCoded(c, 401, "AUT0105", "Not authorized, token revoked", h.Config.IsDev)
+		return
+	}
+	ticket, err := h.Svc.Signer.Sign(user.ID.Hex(), "sse-ticket", 30*time.Second, map[string]string{"jti": sess.TokenHash})
 	if err != nil {
 		errors.Abort500C(c, "AUT0005", "服务器错误", err, h.Config.IsDev)
 		return

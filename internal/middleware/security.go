@@ -40,6 +40,11 @@ func SanitizeInput() gin.HandlerFunc {
 func SanitizeHeaders() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if v := c.Request.Header.Get("Referer"); v != "" {
+			// 预截断（X-3793bbcb75）：超长 Referer 进入 bluemonday → x/net/html
+			// 的解析是认证前的二次方 CPU 放大面；清洗只为回显安全，256 字节足够。
+			if len(v) > 256 {
+				v = v[:256]
+			}
 			c.Request.Header.Set("Referer", security.Sanitize(v))
 		}
 		c.Next()

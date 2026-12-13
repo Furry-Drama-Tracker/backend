@@ -53,6 +53,10 @@ type Client struct {
 	sc  *repository.SiteContentRepo
 
 	target *TargetRate
+	// targetCritical 是安全类邮件（验证码/重置链接/新设备提醒）的独立预算：
+	// 与通知类邮件（追番更新/审核结果/友链申请等）分桶，通知洪泛（如匿名
+	// 重复申请友链）不再挤占安全邮件配额（X-71d946856e）。
+	targetCritical *TargetRate
 
 	mu            sync.Mutex
 	settingsCache *clientCache
@@ -70,7 +74,10 @@ var emailLog = slog.New(slog.NewTextHandler(os.Stderr, nil))
 
 // NewClient 构造邮件客户端。
 func NewClient(cfg *config.Config, sc *repository.SiteContentRepo) *Client {
-	c := &Client{cfg: cfg, sc: sc, target: NewTargetRate(10, time.Hour)}
+	c := &Client{cfg: cfg, sc: sc,
+		target:         NewTargetRate(10, time.Hour),
+		targetCritical: NewTargetRate(30, time.Hour),
+	}
 	c.sendMail = sendViaGoMail
 	return c
 }
@@ -140,11 +147,22 @@ func (c *Client) GetSiteAbout(ctx context.Context) siteAbout {
 	return a
 }
 
-// Send 发送邮件：目标限流 → SMTP；未配置或失败返回 false。
+// Send 发送通知类邮件：目标限流（通知桶）→ SMTP；未配置或失败返回 false。
 // 无论成败均记录一条日志到 stderr（emailLog）。
 func (c *Client) Send(ctx context.Context, to, subject, html string) bool {
+	return c.sendWithBudget(ctx, c.target, to, subject, html)
+}
+
+// SendCritical 发送安全类邮件（验证码/重置链接/新设备提醒）：独立预算桶，
+// 不受通知类洪泛挤占（X-71d946856e）。
+func (c *Client) SendCritical(ctx context.Context, to, subject, html string) bool {
+	return c.sendWithBudget(ctx, c.targetCritical, to, subject, html)
+}
+
+// sendWithBudget 按预算桶发送：目标限流 → SMTP；未配置或失败返回 false。
+func (c *Client) sendWithBudget(ctx context.Context, budget *TargetRate, to, subject, html string) bool {
 	to = toLowerTrim(to)
-	if !c.target.Allow(to) {
+	if !budget.Allow(to) {
 		emailLog.Warn("[Email] skip: target rate-limited", "to", to, "subject", subject)
 		return false
 	}
@@ -185,6 +203,7 @@ func (c *Client) StartCleanup(interval time.Duration) {
 		defer ticker.Stop()
 		for range ticker.C {
 			c.target.Cleanup()
+			c.targetCritical.Cleanup()
 		}
 	}()
 }

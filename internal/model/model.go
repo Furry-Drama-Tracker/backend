@@ -45,6 +45,10 @@ type User struct {
 	IsEmailVerified        bool                   `bson:"isEmailVerified" json:"isEmailVerified"`
 	Role                   string                 `bson:"role" json:"role"`
 	PasswordChangedAt      *time.Time             `bson:"passwordChangedAt" json:"passwordChangedAt"`
+	// RevocationEpoch 是会话吊销纪元：每次 DeactivateAllByUser（管理员下线/
+	// 改邮/重用检测/改密/重置等）刷新。refresh 插入后栅栏与登录签发栅栏
+	// 以它覆盖"非改密类"全量吊销（审计 X-a3b1f5f82e / X-21f6aa2c74）。
+	RevocationEpoch        *time.Time             `bson:"revocationEpoch,omitempty" json:"-"`
 	TwoFactorEnabled       bool                   `bson:"twoFactorEnabled" json:"twoFactorEnabled"`
 	TwoFactorSecret        string                 `bson:"twoFactorSecret" json:"-"`
 	TwoFactorBackupCodes   []string               `bson:"twoFactorBackupCodes" json:"-"`

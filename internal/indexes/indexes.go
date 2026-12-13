@@ -115,6 +115,9 @@ func Ensure(ctx context.Context, db *mongo.Database) error {
 		{coll: "authevents", name: "at_1", keys: bson.D{{Key: "at", Value: 1}}, isTTL: true, ttlSeconds: 30 * 24 * 60 * 60},
 
 		{coll: "apiusages", name: "endpoint_1_date_1", keys: bson.D{{Key: "endpoint", Value: 1}, {Key: "date", Value: 1}}, unique: true},
+		// apiusages TTL（X-5fb176407d）：updatedAt 由 UpsertInc 每次命中刷新，
+		// 180 天无新增的使用统计自动过期，集合不再无界增长。
+		{coll: "apiusages", name: "updatedAt_1", keys: bson.D{{Key: "updatedAt", Value: 1}}, isTTL: true, ttlSeconds: 180 * 24 * 60 * 60},
 		{coll: "sitecontents", name: "key_1", keys: bson.D{{Key: "key", Value: 1}}, unique: true},
 		{coll: "folders", name: "userId_1_type_1", keys: bson.D{{Key: "userId", Value: 1}, {Key: "type", Value: 1}}},
 		{coll: "savedfolders", name: "userId_1", keys: bson.D{{Key: "userId", Value: 1}}},

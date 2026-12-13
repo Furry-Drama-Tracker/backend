@@ -18,11 +18,18 @@ func (h *Auth) reauthPassword(c *gin.Context, currentPassword string) bool {
 		return false
 	}
 	user, _ := middleware.GetUser(c)
+	// 预算占用（F-81cab092be/X-69c1b93830）：比较前占用登录失败预算，
+	// 与登录路径同源——被窃会话不再有无预算的密码猜测神谕。
+	if err := h.Svc.ReserveReauthBudget(c.Request.Context(), user.ID); err != nil {
+		errors.AbortWithAppError(c, err, h.Config.IsDev)
+		return false
+	}
 	u, err := h.Svc.Repos.Users.FindByIDWithAuth(c.Request.Context(), user.ID)
 	if err != nil || !auth.Compare(u.Password, currentPassword) {
 		errors.AbortCoded(c, 400, "PAS0017", "当前密码不正确", h.Config.IsDev)
 		return false
 	}
+	h.Svc.CompleteReauthBudget(c.Request.Context(), user.ID)
 	return true
 }
 

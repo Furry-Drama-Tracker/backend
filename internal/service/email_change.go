@@ -13,7 +13,6 @@ import (
 	"github.com/Furry-Drama-Tracker/backend/internal/email"
 	"github.com/Furry-Drama-Tracker/backend/internal/errors"
 	"github.com/Furry-Drama-Tracker/backend/internal/model"
-	"github.com/Furry-Drama-Tracker/backend/internal/repository"
 )
 
 // ChangeEmail PUT /api/auth/change-email（superAdminProtect，超管强制改邮箱）。
@@ -24,6 +23,10 @@ func (s *AuthService) ChangeEmail(c *gin.Context, userID interface{}, newEmail, 
 	if !EmailRegex.MatchString(newEmail) {
 		return errors.NewC("AUT0006", 400, "邮箱格式不正确")
 	}
+	// 预算占用（F-81cab092be）：比较前占用登录失败预算，与登录路径同源。
+	if err := s.ReserveReauthBudget(ctx, userID); err != nil {
+		return err
+	}
 	user, err := s.Repos.Users.FindByIDWithAuth(ctx, userID)
 	if err != nil {
 		return errors.NewC("AUT0007", 404, "用户不存在")
@@ -31,6 +34,7 @@ func (s *AuthService) ChangeEmail(c *gin.Context, userID interface{}, newEmail, 
 	if !auth.Compare(user.Password, password) {
 		return errors.NewC("AUT0008", 400, "密码不正确")
 	}
+	s.CompleteReauthBudget(ctx, userID)
 	if exists, err := s.Repos.Users.ExistsByEmail(ctx, newEmail); err == nil && exists {
 		return errors.NewC("AUT0009", 400, "该邮箱已被其他账号使用")
 	}
@@ -42,6 +46,7 @@ func (s *AuthService) ChangeEmail(c *gin.Context, userID interface{}, newEmail, 
 	}
 	user.Email = newEmail
 	user.IsEmailVerified = false
+	s.EmailVerifyCodes.DeleteForUser(user.ID.Hex()) // 新码签发前作废旧码(X-7473bcea68)
 	verifyCode := s.EmailVerifyCodes.Mint(code.Entry{
 		UserID:    user.ID.Hex(),
 		Email:     user.Email,
@@ -130,6 +135,7 @@ func (s *AuthService) ResendVerification(ctx context.Context, user *model.User) 
 	if user.IsEmailVerified {
 		return "邮箱已验证", nil
 	}
+	s.EmailVerifyCodes.DeleteForUser(user.ID.Hex()) // 新码签发前作废旧码(X-7473bcea68)
 	verifyCode := s.EmailVerifyCodes.Mint(code.Entry{
 		UserID:    user.ID.Hex(),
 		Email:     user.Email,
@@ -159,6 +165,7 @@ func (s *AuthService) ResendVerificationByEmail(ctx context.Context, emailAddr, 
 	if err != nil || user.IsEmailVerified {
 		return unified, nil
 	}
+	s.EmailVerifyCodes.DeleteForUser(user.ID.Hex()) // 新码签发前作废旧码(X-7473bcea68)
 	verifyCode := s.EmailVerifyCodes.Mint(code.Entry{
 		UserID:    user.ID.Hex(),
 		Email:     user.Email,
@@ -172,7 +179,7 @@ func (s *AuthService) ResendVerificationByEmail(ctx context.Context, emailAddr, 
 }
 
 // RequestEmailChange POST /api/auth/request-email-change（protect）。
-// 锁定感知 + 发确认邮件（链接 1h 有效），流程为固定契约。
+	// 锁定感知 + 发确认邮件（链接 1h 有效），流程为固定契约。
 func (s *AuthService) RequestEmailChange(c *gin.Context, userID interface{}, password, newEmail, altcha string) error {
 	ctx := c.Request.Context()
 	if password == "" || newEmail == "" {
@@ -185,18 +192,27 @@ func (s *AuthService) RequestEmailChange(c *gin.Context, userID interface{}, pas
 	if !EmailRegex.MatchString(newEmail) {
 		return errors.NewC("AUT0027", 400, "邮箱格式不正确")
 	}
+	// 预算占用（F-81cab092be）：锁定门禁 + 比较前占用登录失败预算，与登录路径
+	// 同源（原实现的 IsLocked + Inc 组合从不在比较前强制，语义见 service/reauth.go）。
+	if err := s.ReserveReauthBudget(ctx, userID); err != nil {
+		return err
+	}
 	user, err := s.Repos.Users.FindByIDWithAuth(ctx, userID)
 	if err != nil {
 		return errors.NewC("AUT0028", 404, "用户不存在")
 	}
-	if repository.IsLocked(user) {
-		return errors.NewC("AUT0029", 423, "账号已被锁定，请30分钟后再试")
-	}
 	if !auth.Compare(user.Password, password) {
-		_ = s.Repos.Users.IncLoginAttempts(ctx, user.ID)
 		return errors.NewC("AUT0030", 400, "密码不正确")
 	}
-	_ = s.Repos.Users.ResetLoginAttempts(ctx, user.ID)
+	s.CompleteReauthBudget(ctx, userID)
+	// 2FA 账户改绑邮箱要求第二因素复核（X-a677b815ac）：会话+密码攻击者
+	// 原本可把 2FA 账户的邮箱改到自己的地址，等价于抢走全部恢复通道。
+	// 令牌经 x-2fa-token 头传入（TOTP 或备份码）。
+	if user.TwoFactorEnabled {
+		if err := s.verifyTwoFactorStepUp(ctx, userID, c.GetHeader("x-2fa-token")); err != nil {
+			return err
+		}
+	}
 	if strings.EqualFold(user.Email, newEmail) {
 		return errors.NewC("AUT0031", 400, "新邮箱与当前邮箱相同")
 	}
@@ -257,7 +273,9 @@ func (s *AuthService) VerifyEmailChange(ctx context.Context, token string) (stri
 		return "", errors.NewC("AUT0039", 400, "该邮箱已被其他账号使用")
 	}
 	_ = s.Repos.UsedTokens.MarkUsed(ctx, tokenHash, "email-change", time.Hour)
-	if err := s.Repos.Users.SetEmailVerifiedAndEmail(ctx, user.ID, newEmail); err != nil {
+	// passwordChangedAt 同步推进（X-693826fc67）：失效一切 userID 绑定的
+	// 旧重置链接与邮箱敏感令牌（见 repository.SetEmailVerifiedAndEmail）。
+	if err := s.Repos.Users.SetEmailVerifiedAndEmail(ctx, user.ID, newEmail, time.Now()); err != nil {
 		return "", errors.NewC("AUT0040", 500, "服务器错误")
 	}
 	_ = s.Repos.Sessions.DeactivateAllByUser(ctx, user.ID, model.RevokeEmailChanged)

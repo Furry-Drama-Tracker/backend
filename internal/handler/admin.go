@@ -858,6 +858,28 @@ func (h *Admin) RejectCreatorProfile(c *gin.Context) {
 	c.JSON(200, adminCreatorProfileJSON(updated, nil))
 }
 
+// reserveReauthBudget / completeReauthBudget：密码再认证预算（与 service/reauth.go
+// 同语义的 handler 侧实现——Admin 容器不持有 AuthService）。
+func (h *Admin) reserveReauthBudget(c *gin.Context) error {
+	user, _ := middleware.GetUser(c)
+	u, err := h.Repos.Users.FindByID(c.Request.Context(), user.ID)
+	if err != nil {
+		return errors.NewC("AUT0112", 500, "服务器错误")
+	}
+	if repository.IsLocked(u) {
+		return errors.NewC("AUT0111", 423, "尝试过于频繁，账号已被锁定，请30分钟后再试")
+	}
+	if !h.Repos.Users.TryIncLoginAttempts(c.Request.Context(), user.ID) {
+		return errors.NewC("AUT0111", 423, "尝试过于频繁，账号已被锁定，请30分钟后再试")
+	}
+	return nil
+}
+
+func (h *Admin) completeReauthBudget(c *gin.Context) {
+	user, _ := middleware.GetUser(c)
+	_ = h.Repos.Users.ResetLoginAttempts(c.Request.Context(), user.ID)
+}
+
 // VerifyPassword POST /api/admin/verify-password（adminProtect）。
 // @Summary 校验管理员密码
 // @Tags 管理后台
@@ -877,6 +899,13 @@ func (h *Admin) VerifyPassword(c *gin.Context) {
 		return
 	}
 	user, _ := middleware.GetUser(c)
+	// 预算占用（X-fbc4e07083/F-81cab092be）：比较前占用登录失败预算并执行
+	// 锁定门禁——本路由曾被审计确认消耗计数却从不执行（无限密码神谕 +
+	// 副作用锁定 DoS）。与登录路径同源，语义见 service/reauth.go。
+	if err := h.reserveReauthBudget(c); err != nil {
+		errors.AbortWithAppError(c, err, h.Config.IsDev)
+		return
+	}
 	full, err := h.Repos.Users.FindByIDWithAuth(c.Request.Context(), user.ID)
 	if repository.IsNotFound(err) {
 		errors.AbortCoded(c, 404, "ADM0076", "未找到", h.Config.IsDev)
@@ -887,11 +916,10 @@ func (h *Admin) VerifyPassword(c *gin.Context) {
 		return
 	}
 	if !auth.Compare(full.Password, password) {
-		_ = h.Repos.Users.IncLoginAttempts(c.Request.Context(), user.ID)
 		errors.AbortCoded(c, 400, "ADM0078", "密码错误", h.Config.IsDev)
 		return
 	}
-	_ = h.Repos.Users.ResetLoginAttempts(c.Request.Context(), user.ID)
+	h.completeReauthBudget(c)
 	c.JSON(200, gin.H{"verified": true})
 }
 

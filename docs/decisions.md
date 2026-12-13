@@ -354,3 +354,21 @@
 ## ADR-028 创作者单集播放链接单独审核
 
 取代 ADR-022 的单集链接写入门禁。新增、替换及清空都暂存于单集的 linkReview。公开详情和追更通知仅使用 platformLinks。管理详情通过 manage=1 鉴权并跳过公共缓存。管理员对指定 revision 决策，版本过期返回 409。拒绝保留原因和草稿，通过才原子替换正式链接。其他单集字段及管理员直接编辑流程保持原有权限。先部署后端，无需迁移存量数据。
+
+## ADR-029 安全审计加固批次（认证预算/吊销纪元/放大面钳制）
+
+2026-12 安全审计（79 findings）后对全部 high 与 medium 的落地修复，按根因分组：
+
+- **密码再认证预算统一**：全部 `auth.Compare` 再认证路径（改名/改密/注销/改邮/超管改邮/2FA 开关与关闭与校验/passkey 管理/admin verify-password）在比较前经 `service/reauth.go` 的 `ReserveReauthBudget` 原子占用登录失败预算（IsLocked 423 → TryIncLoginAttempts 423），通过后 `CompleteReauthBudget` 清零——与登录路径同源，消除"被窃会话的无预算密码神谕"（F-81cab092be/X-69c1b93830/F-8f01f4a3e8/X-8c4539699f/X-366fdd0a55/X-fbc4e07083）。
+- **吊销纪元（revocationEpoch）**：`DeactivateAllByUser` 唯一咽喉处同步推进 `users.revocationEpoch`；refresh 插入后栅栏（refresh.go）与登录签发栅栏（IssueSession 新增 `credCheckedAt` 参数 + 插入后复核，AUT0115）以 passwordChangedAt ∪ revocationEpoch 双信号拦截"吊销扫描与插入竞态"（X-a3b1f5f82e/X-21f6aa2c74/X-23bf32c411）。改绑邮箱成功时同 `$set` 推进 passwordChangedAt，userID 绑定的旧重置链接一并失效（X-693826fc67）。
+- **改密/重置驱逐 WebAuthn 凭据**：ChangePassword/ResetPassword 追加 `Passkeys.DeleteByUser`（X-b8dfed85ed）；`UpdatePassword` 同步 `$unset loginAttempts/lockUntil`——身份已验证的所有者动作释放第三方恶意刷出的登录锁（X-823d24948a）。
+- **限流挂载修复**：PasswordResetSpec.Mounts 补 `/users/login-name` 与 `/admin/verify-password`（F-cad7de224c/X-fbc4e07083）；NoRoute 的 `/api/*` 未命中流量过独立全局限流桶 + apiusages 加 updatedAt TTL（180 天）+ 未命中路径固定 `<unmatched>` 标签（X-5fb176407d/F-2835d03665）。
+- **SSE 会话绑定**：sse-ticket 的 jti 携带签发时会话 tokenHash，verify 与 10s 轮询循环双重复核会话存活——SSE 不再是会话吊销的常驻旁路（X-d3dfc4a1d5/X-fb2f0c99a3）。
+- **审核绑定强制**：剧集 approve/reject 的 `expectedUpdatedAt` 从可选改为必传（缺失 400 REV0012，不匹配 409 REV0007）；主题 approve 增加同一绑定（THM0079/THM0080）+ status 条件写；主题 owner 写路径（Update/Delete/Submit）全部条件化（`FindOneAndUpdateWhere`/`FindOneAndDeleteWhere`），读-写窗口内被过审的主题不再按旧快照改写（F-de8c511fff/X-6a9ce01eeb/F-343f25a123）。
+- **放大面钳制**：currentEpisodes 写入钳制 [0,100000] 且单次扇出 delta ≤100（两臂同源封顶，F-b7868662cf/F-b631943d09）；translate 入口文本 ≤2048 字节、缓存条目 key ≤2KB/值 ≤4KB（F-a49cb8b5d3/X-337386a791）；authlog UA/Path/Detail 落库前截断（X-34d0d3d8bd）；Referer 清洗前截断 256 字节 + x/net ≥v0.62.0（X-3793bbcb75）；50MB 备份导入体放宽以"已认证 superadmin 会话"为闸（BodyParse 新增 WideBodyGate，nil 即不放宽，F-b15e17a59c）；安全类邮件（验证码/重置/新设备）独立 30/h 预算桶，通知洪泛不再挤占（X-71d946856e）。
+- **其他**：验证码 Mint 前一律 DeleteForUser（X-7473bcea68）；审核/追番邮件的 title/note 插值 stdhtml 转义（F-40584b5e54）；share-unclassified 响应回传虚拟收藏夹 _id 使分享令牌可吊销（X-8d55496fe7）；2FA 账户改绑邮箱要求第二因素（`x-2fa-token` 头，TOTP/备份码，X-a677b815ac——**前端设置页需同步在改邮表单附加验证码输入**，属已知的前端跟进项）。
+- **取舍 / 兼容性**：
+  - 审核绑定必传与改邮 2FA 复核为**破坏性契约变更**：旧前端审核页/改邮页需同步更新（审核队列表单补 `expectedUpdatedAt`；改邮表单对 2FA 账户补验证码输入）。后端先行部署期间，这两类操作会得到明确的 400/401 提示而非静默危险操作；
+  - PasswordResetSpec 扩容后 `/users/login-name` 与 `/admin/verify-password` 变为 3/1h/IP；配合预算占用，神谕面收紧为"3 次外推 + 账户锁联动"；
+  - NoRoute 限流为独立桶（300/min），不与业务路由共享配额；apiusages TTL 依赖 UpsertInc 的 updatedAt（存量行无该字段，TTL 以其零值 `1970-01-01` 立即过期，等效一次性清空重建，符合"统计非关键数据"定位）；
+  - 新增错误码：AUT0111-0117 / REV0012 / THM0079-0080 / TRA0011，注册表已重生成（759 条）。

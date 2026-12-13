@@ -14,10 +14,23 @@ import (
 	"log/slog"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/Furry-Drama-Tracker/backend/internal/model"
 	"github.com/Furry-Drama-Tracker/backend/internal/repository"
 )
+
+// truncateUTF8 按字节上限截断并对齐 UTF-8 字符边界。
+func truncateUTF8(s string, max int) string {
+	if len(s) <= max {
+		return s
+	}
+	cut := s[:max]
+	for len(cut) > 0 && !utf8.ValidString(cut) {
+		cut = cut[:len(cut)-1]
+	}
+	return cut
+}
 
 // persistTimeout 是落库超时（与请求上下文解耦：响应已返回后仍要写完）。
 const persistTimeout = 3 * time.Second
@@ -44,6 +57,8 @@ func New(log *slog.Logger, repo *repository.AuthEventRepo) *Recorder {
 
 // Record 记录一条事件。nil receiver 安全，调用方无需判空。
 // 落库是 fire-and-forget（失败只记一行 warn），不阻塞也不影响主响应。
+// 攻击者可控字段落库/日志前截断（X-34d0d3d8bd）：UA/Path 可达数百 KB，
+// 未截断会把 authevents（30 天 TTL 窗口内）变成无界放大存储。
 func (r *Recorder) Record(ev model.AuthEvent) {
 	if r == nil {
 		return
@@ -51,6 +66,10 @@ func (r *Recorder) Record(ev model.AuthEvent) {
 	if ev.At.IsZero() {
 		ev.At = time.Now()
 	}
+	ev.UA = truncateUTF8(ev.UA, 256)
+	ev.Path = truncateUTF8(ev.Path, 256)
+	ev.Detail = truncateUTF8(ev.Detail, 512)
+	ev.Reason = truncateUTF8(ev.Reason, 64)
 	if r.log != nil {
 		attrs := make([]any, 0, 16)
 		attrs = append(attrs, "event", ev.Event)
