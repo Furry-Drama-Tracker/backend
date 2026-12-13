@@ -81,16 +81,12 @@ func main() {
 		}
 	}
 	// IP 地域解析默认关闭（见 docs/decisions.md ADR-017）：
-	// 开启后登录/注册/设备确认会把客户端 IP 发给所选数据源
-	// （aliyun=阿里云云市场纯真 API / czdb=纯真离线库，见 ADR-018）。
+	// 开启后只查本地纯真离线库（czdb），客户端 IP 不出服务器（ADR-030）。
 	if cfg.Security.IPRegionEnabled {
-		if cfg.Security.IPRegionProvider == "czdb" {
-			log.Printf("[SECURITY WARN] IP 地域解析已开启（首选 czdb 离线库）：查询走本地库，库未命中/失败时按配置兜底")
+		if cfg.Security.IPRegionCzdbPathV4 == "" && cfg.Security.IPRegionCzdbPathV6 == "" {
+			log.Printf("[SECURITY WARN] IP 地域解析已开启但未配置离线库路径（[security].ip_region_czdb_path_v4/v6 或 IP_REGION_CZDB_PATH_V4/V6），地域将记为 未知")
 		} else {
-			log.Printf("[SECURITY WARN] IP 地域解析已开启（首选阿里云云市场纯真 API）：认证流程会把客户端 IP 发送至该 API，非必要请保持关闭")
-		}
-		if cfg.Security.IPRegionProvider != "czdb" && cfg.Security.IPRegionAppCode == "" {
-			log.Printf("[SECURITY WARN] IP 地域解析未配置 AppCode（[security].ip_region_appcode 或 IP_REGION_APPCODE），aliyun 数据源不可用")
+			log.Printf("[SECURITY WARN] IP 地域解析已开启（纯真离线库 czdb，本地查询不外呼）")
 		}
 	} else {
 		log.Printf("IP 地域解析已禁用（LastLoginRegion 记为 未知）")

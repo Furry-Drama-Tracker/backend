@@ -1,25 +1,21 @@
 // Package ipregion 解析 IP 地域：
 //   - 本地 IP（127.0.0.1 / ::1 / ::ffff:127.0.0.1）直接返回 "本地"
-//   - 数据源二选一作首选（[security].ip_region_provider，见 ADR-018）：
-//       aliyun = 阿里云云市场纯真 IP 地域 API（cmapi00053387，5s 超时）
-//       czdb   = 纯真离线库（github.com/tagphi/czdb-search-golang，MEMORY 模式）
-//     另一数据源配置齐全时自动兜底（首选返回 "未知" 时改走它）
+//   - 唯一数据源是纯真离线库 czdb（github.com/tagphi/czdb-search-golang，
+//     MEMORY 模式）：查询为纯本地内存读，**任何时候都不发起网络外呼**，
+//     客户端 IP 不出服务器（数据出境与对外提供合规，见 ADR-017/ADR-030）
 //   - 输出统一为 "country · province · city · districts" 风格
 //   - 缓存用 hashicorp/golang-lru（上限 1000 条）+ 24h TTL（过期条目在命中时淘汰）
 //
-// 默认装配走 NewDisabled：IP 地域属敏感能力，未显式开启
-// （[security].ip_region_enabled / IP_REGION_ENABLED，见 ADR-017）时一律不外呼。
-// 开启后由 NewConfiguredClient 按配置装配（AppCode/库路径来自 ini 或环境变量）；
+// 默认装配走 NewDisabled：未显式开启（[security].ip_region_enabled /
+// IP_REGION_ENABLED，见 ADR-017）时一律不解析，地域记 "未知"。
+// 开启后由 NewConfiguredClient 按 ini / 环境变量给出的库路径装配；
 // 测试或自定义实现可注入 NewClient(<查询函数>)，service 侧无改动。
 package ipregion
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net"
-	"net/http"
-	"net/url"
 	"strings"
 	"time"
 
@@ -32,10 +28,6 @@ const cacheTTL = 24 * time.Hour
 
 // cacheMax 是地域缓存上限。
 const cacheMax = 1000
-
-// geoAPIURL 是阿里云云市场纯真 IP 地域 API（cmapi00053387）的查询地址。
-// var 仅为测试注入 httptest 地址。
-var geoAPIURL = "https://cz88geo.market.alicloudapi.com/search/ip/geo"
 
 // localIPs 是视为本地的 IP。
 var localIPs = map[string]bool{
@@ -72,14 +64,7 @@ func NewClient(fetch func(ctx context.Context, ip string) string) *Client {
 	return cl
 }
 
-// NewAliyunClient 构造走阿里云云市场纯真 IP 地域 API（cmapi00053387）的客户端。
-// appcode 为云市场 AppCode（[security].ip_region_appcode / IP_REGION_APPCODE，ADR-018）；
-// 为空时不发起任何外呼（地域记 "未知"）。
-func NewAliyunClient(appcode string) *Client {
-	return NewClient(newAliyunFetch(appcode, geoAPIURL))
-}
-
-// NewDisabled 构造不做任何网络外呼的客户端（数据出境合规的默认态，见 ADR-017）：
+// NewDisabled 构造不做任何网络外呼的客户端（默认态，见 ADR-017）：
 // 本地 IP 仍返回 "本地"，其余 IP 一律返回 "未知"。
 func NewDisabled() *Client {
 	return NewClient(nil)
@@ -175,25 +160,16 @@ func (c *Client) WithFallback(fb *Client) *Client {
 	})
 }
 
-// NewConfiguredClient 按 [security] 的 IP 地域配置装配数据源：
-// provider（aliyun 默认 / czdb）选首选，另一数据源配置齐全时兜底；
-// aliyun 需 AppCode，czdb 需库路径（v4/v6 至少一个，密钥缺失或库加载失败
-// 记入返回错误）。无任何可用数据源时返回 nil（调用方应保持 NewDisabled）。
-func NewConfiguredClient(provider, aliyunAppCode, czdbV4Path, czdbV6Path, czdbKey string) (*Client, error) {
-	var aliyun, cz *Client
-	var czErr error
-	if aliyunAppCode != "" {
-		aliyun = NewAliyunClient(aliyunAppCode)
+// NewConfiguredClient 按 [security] 的 IP 地域配置装配数据源。
+//
+// 唯一数据源是**纯真离线库 czdb**（ADR-030：IP 地址不出服务器）：v4/v6 至少
+// 配置一个库路径，查询为纯本地内存读，任何时候都不发起网络外呼。未配置任何
+// 库路径时返回 (nil, nil)，调用方应保持 NewDisabled（地域记 "未知"）。
+func NewConfiguredClient(czdbV4Path, czdbV6Path, czdbKey string) (*Client, error) {
+	if czdbV4Path == "" && czdbV6Path == "" {
+		return nil, nil
 	}
-	if czdbV4Path != "" || czdbV6Path != "" {
-		cz, czErr = NewCzdbClient(czdbV4Path, czdbV6Path, czdbKey)
-	}
-	switch provider {
-	case "czdb":
-		return cz.WithFallback(aliyun), czErr
-	default: // aliyun（含未配置与未知值）
-		return aliyun.WithFallback(cz), czErr
-	}
+	return NewCzdbClient(czdbV4Path, czdbV6Path, czdbKey)
 }
 
 // formatCzdb 把 czdb 输出整理成 "country · province · city · districts" 风格。
@@ -267,55 +243,6 @@ func (c *Client) GetRegion(ctx context.Context, ip string) string {
 	return region
 }
 
-// newAliyunFetch 构造纯真 API 查询函数：GET apiURL?ip=<ip>，鉴权用云市场统一
-// 的 Authorization: APPCODE 头（5s 超时）。apiURL 可替换（测试注入 httptest）。
-// 返回 "country · province · city · districts" 或 "未知"。
-func newAliyunFetch(appcode, apiURL string) func(ctx context.Context, ip string) string {
-	return func(ctx context.Context, ip string) string {
-		if appcode == "" {
-			return "未知"
-		}
-		reqCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-		defer cancel()
-		q := url.Values{}
-		q.Set("ip", ip)
-		req, err := http.NewRequestWithContext(reqCtx, http.MethodGet, apiURL+"?"+q.Encode(), nil)
-		if err != nil {
-			return "未知"
-		}
-		req.Header.Set("Authorization", "APPCODE "+appcode)
-		req.Header.Set("User-Agent", "furry-drama-be-neo")
-		resp, err := http.DefaultClient.Do(req)
-		if err != nil {
-			return "未知"
-		}
-		defer resp.Body.Close()
-		var data struct {
-			Code    int  `json:"code"`
-			Success bool `json:"success"`
-			Data    struct {
-				Country   string `json:"country"`
-				Province  string `json:"province"`
-				City      string `json:"city"`
-				Districts string `json:"districts"`
-			} `json:"data"`
-		}
-		if err := json.NewDecoder(resp.Body).Decode(&data); err != nil {
-			return "未知"
-		}
-		if resp.StatusCode != http.StatusOK || data.Code != 200 || !data.Success {
-			return "未知"
-		}
-		parts := []string{}
-		for _, p := range []string{data.Data.Country, data.Data.Province, data.Data.City, data.Data.Districts} {
-			// 区县级库对缺失的区县会返回字面 "未知"，与空值一并跳过。
-			if p != "" && p != "未知" {
-				parts = append(parts, p)
-			}
-		}
-		if len(parts) == 0 {
-			return "未知"
-		}
-		return strings.Join(parts, " · ")
-	}
-}
+// newAliyunFetch 已随 ADR-030 移除：IP 地域只走离线库，不再向阿里云云市场 API
+// 发送客户端 IP。此处不留占位实现，避免有人误以为外呼通道仍然可用。
+

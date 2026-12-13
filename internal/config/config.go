@@ -145,17 +145,10 @@ type SecurityConfig struct {
 	LoginNameCooldownDays int
 	// LoginNameReserveDays 是旧名保留天数（默认 90，期间他人不可注册该名）。
 	LoginNameReserveDays int
-	// IPRegionEnabled 控制 IP → 地域解析（登录/注册/设备确认记录与提醒邮件）。
-	// 默认 false：该能力会外呼第三方位置服务，默认关闭；
-	// 需要时用 [security].ip_region_enabled 或 IP_REGION_ENABLED 显式开启，
-	// 待换成本地离线库后可放开（见 docs/decisions.md ADR-017/ADR-018）。
+	// IPRegionEnabled 控制 IP → 地域解析（登录/注册记录与提醒邮件）。
+	// 默认 false。开启后只查**本地纯真离线库 czdb**，查询为纯内存读、
+	// 不向任何第三方发送客户端 IP（ADR-030），未配置库路径时地域记 "未知"。
 	IPRegionEnabled bool
-	// IPRegionProvider 是首选数据源：aliyun（默认，阿里云云市场纯真 API）或
-	// czdb（纯真离线库）。另一数据源配置齐全时自动兜底（见 ADR-018）。
-	IPRegionProvider string
-	// IPRegionAppCode 是阿里云云市场纯真 IP 地域 API（cmapi00053387）的鉴权凭证。
-	// ini [security].ip_region_appcode 或环境变量 IP_REGION_APPCODE。
-	IPRegionAppCode string
 	// IPRegionCzdbPathV4 / IPRegionCzdbPathV6 分别是纯真离线库（czdb）的
 	// IPv4/IPv6 库文件路径（.czdb），IPRegionCzdbKey 是配套解密密钥
 	// （两库共用，随库由纯真官方提供）。
@@ -300,7 +293,6 @@ func defaults() *Config {
 			LoginMaxAttempts:      5,
 			LoginLockMinutes:      30,
 			CSRFMaxAgeHours:       24,
-			IPRegionProvider:      "aliyun",
 			LoginNameCooldownDays: 7,
 			LoginNameReserveDays:  90,
 		},
@@ -397,13 +389,8 @@ func applyINI(cfg *Config, data []byte) error {
 	if v := sec.Key("login_name_reserve_days").MustInt(0); v > 0 {
 		cfg.Security.LoginNameReserveDays = v
 	}
-	// 缺省 false：IP 地域解析默认关闭（数据出境合规，ADR-017）。
+	// 缺省 false：IP 地域解析默认关闭（ADR-017）。开启后只查本地 czdb 离线库（ADR-030）。
 	cfg.Security.IPRegionEnabled = sec.Key("ip_region_enabled").MustBool(false)
-	provider := strings.ToLower(strings.TrimSpace(sec.Key("ip_region_provider").String()))
-	if provider != "" {
-		cfg.Security.IPRegionProvider = provider
-	}
-	cfg.Security.IPRegionAppCode = strings.TrimSpace(sec.Key("ip_region_appcode").String())
 	cfg.Security.IPRegionCzdbPathV4 = strings.TrimSpace(sec.Key("ip_region_czdb_path_v4").String())
 	cfg.Security.IPRegionCzdbPathV6 = strings.TrimSpace(sec.Key("ip_region_czdb_path_v6").String())
 	cfg.Security.IPRegionCzdbKey = strings.TrimSpace(sec.Key("ip_region_czdb_key").String())
@@ -462,10 +449,6 @@ func applyEnv(cfg *Config) {
 			cfg.Security.IPRegionEnabled = b
 		}
 	}
-	if v := os.Getenv("IP_REGION_PROVIDER"); v != "" {
-		cfg.Security.IPRegionProvider = strings.ToLower(strings.TrimSpace(v))
-	}
-	setStr(&cfg.Security.IPRegionAppCode, os.Getenv("IP_REGION_APPCODE"))
 	setStr(&cfg.Security.IPRegionCzdbPathV4, os.Getenv("IP_REGION_CZDB_PATH_V4"))
 	setStr(&cfg.Security.IPRegionCzdbPathV6, os.Getenv("IP_REGION_CZDB_PATH_V6"))
 	setStr(&cfg.Security.IPRegionCzdbKey, os.Getenv("IP_REGION_CZDB_KEY"))

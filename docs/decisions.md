@@ -372,3 +372,19 @@
   - PasswordResetSpec 扩容后 `/users/login-name` 与 `/admin/verify-password` 变为 3/1h/IP；配合预算占用，神谕面收紧为"3 次外推 + 账户锁联动"；
   - NoRoute 限流为独立桶（300/min），不与业务路由共享配额；apiusages TTL 依赖 UpsertInc 的 updatedAt（存量行无该字段，TTL 以其零值 `1970-01-01` 立即过期，等效一次性清空重建，符合"统计非关键数据"定位）；
   - 新增错误码：AUT0111-0117 / REV0012 / THM0079-0080 / TRA0011，注册表已重生成（759 条）。
+
+## ADR-030 IP 地域解析只保留纯真离线库（移除阿里云云市场 API 外呼）
+
+ADR-018 曾提供「阿里云云市场纯真 API + czdb 离线库可切换 / 自动兜底」。本决策收窄为**单一离线数据源**：
+
+- **背景**：只要 aliyun 数据源在配置里存活，`ip_region_enabled = true` 就可能把用户 IP 发往 `cz88geo.market.alicloudapi.com`，属对外提供个人信息，需单独同意并列入隐私政策第三方清单。隐私政策起草核查时确认该外呼通道无必要（离线库覆盖足够、无需计费与网络依赖），且「默认关闭」在运维中容易被误开。
+- **变更**：
+  1. 删除 `ipregion` 的 aliyun 实现（`geoAPIURL`、`NewAliyunClient`、`newAliyunFetch`）与 `WithFallback` 兜底装配；`NewConfiguredClient(czdbV4Path, czdbV6Path, czdbKey)` 只装配 czdb，未配置库路径时返回 `(nil, nil)`，调用方保持 `NewDisabled`。
+  2. 移除配置项 `[security].ip_region_provider` / `ip_region_appcode` 与环境变量 `IP_REGION_PROVIDER` / `IP_REGION_APPCODE`（`SecurityConfig` 字段同步删除）。存量 ini 中的这两个键变为无害未知键，可留可删。
+  3. 启动告警改为「已开启但未配离线库路径 → 地域记 未知」，不再提示 AppCode。
+  4. 测试：删除 3 个 aliyun 单测与 aliyun 真实 API 冒烟用例（`IPREGION_ALIYUN_SMOKE_APPCODE`），装配测试改为断言「库加载失败时返回 nil 且不回落任何网络源」。
+- **取舍 / 兼容性**：
+  - `ip_region_enabled` 语义不变（默认 false）；开启后查询为纯内存读，认证流程无网络等待，`lastLoginRegion` 行为对齐原 czdb 路径；
+  - 只能拿到离线库覆盖范围内的地域，库未命中记 `未知`（等同原「两源都未命中」）；
+  - 隐私合规收益：IP 地址不再离开服务器，隐私政策第三方清单可删去该 API，也无需为该场景单独同意；
+  - 部署方需要把 `.czdb` 库文件与密钥放到服务器并按新键配置；未配置时功能静默降级为 `未知`，不影响登录。
